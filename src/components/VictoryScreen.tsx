@@ -1,6 +1,7 @@
 import React from 'react';
 import { Crown, RotateCcw, Sparkles, Star } from 'lucide-react';
-import { drawVictoryWealthScene } from '../game/pixelArt';
+import { getLuxuryCopy } from '../game/mathEngine';
+import { drawLuxuryVictoryScene } from '../game/pixelArt';
 import type { DanceSummary, PrincessAppearance } from '../game/types';
 import { PixelCanvas } from './PixelCanvas';
 
@@ -24,41 +25,50 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
       ? Math.round((summary.correctCount / summary.attemptedCount) * 100)
       : 100;
 
+  const luxury = getLuxuryCopy(summary.luxuryTheme);
+  const isAllegro = summary.stage.difficulty === 'allegro';
+
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col items-center justify-center px-4 py-4 sm:px-6 sm:py-6">
       <div className="pixel-frame w-full bg-[#261724] p-4 sm:p-6">
         <div className="flex flex-col items-center text-center">
-          <div className="flex items-center gap-1.5" aria-label={`${summary.stars} of 3 stars`}>
-            {[1, 2, 3].map((idx) => (
-              <Star
-                key={idx}
-                className={`h-6 w-6 sm:h-7 sm:w-7 ${
-                  idx <= summary.stars
-                    ? 'fill-[#F3CF7A] text-[#F3CF7A]'
-                    : 'text-[#FAF0E6]/20'
-                }`}
-                aria-hidden="true"
-              />
-            ))}
-          </div>
+          {/* Yellow Stars for Adagio, Blue Stars for Allegro (none for Custom Practice Ball) */}
+          {!summary.stage.isCustom && (
+            <div
+              className="flex items-center gap-1.5"
+              aria-label={`${summary.stars} of 3 ${isAllegro ? 'blue' : 'yellow'} stars`}
+            >
+              {[1, 2, 3].map((idx) => (
+                <Star
+                  key={idx}
+                  className={`h-6 w-6 sm:h-7 sm:w-7 ${
+                    idx <= summary.stars
+                      ? isAllegro
+                        ? 'fill-[#5CC8FF] text-[#5CC8FF]'
+                        : 'fill-[#F3CF7A] text-[#F3CF7A]'
+                      : 'text-[#FAF0E6]/20'
+                  }`}
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
+          )}
 
-          <h1 className="mt-2 font-[family-name:var(--font-pixel)] text-xl text-[#FAF0E6] sm:text-3xl [text-wrap:balance]">
-            Fortune Secured!
+          <h1 className="mt-2 font-[family-name:var(--font-pixel)] text-lg text-[#FAF0E6] sm:text-2xl [text-wrap:balance]">
+            {luxury.headline}
           </h1>
-          <p className="mt-1 max-w-lg text-xs sm:text-sm text-[#CFAFB9]">
-            Every suitor at <strong className="text-[#FAF0E6]">{summary.stage.name}</strong> fled
-            in mathematical awe. Your estate, gold, horses, fine art, rare cards, and royal toilet
-            paper hoard remain entirely yours.
-          </p>
+          <p className="mt-1 max-w-lg text-xs sm:text-sm text-[#CFAFB9]">{luxury.caption}</p>
 
-          {/* Rich 16-Bit Wealth Celebration Scene */}
+          {/* Individual 16-Bit Luxury Victory Scene (NO Aura on Princess!) */}
           <div className="mt-3.5 w-full border-2 border-[#0E070D] bg-[#1A0F18] p-1.5">
             <PixelCanvas
               width={192}
               height={112}
-              ariaLabel="16-bit pixel art scene of the princess celebrating surrounded by her mansion, piles of gold, fine art painting, white royal horse, red sports car, rare shiny sports cards, and a pyramid of toilet paper rolls"
+              ariaLabel={`16-bit pixel art scene of the princess celebrating her fortune: ${luxury.headline}`}
               className="aspect-[192/112] w-full"
-              onDraw={(ctx, frame) => drawVictoryWealthScene(ctx, appearance, frame)}
+              onDraw={(ctx, frame) =>
+                drawLuxuryVictoryScene(ctx, appearance, summary.luxuryTheme, frame)
+              }
             />
           </div>
 
@@ -108,7 +118,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
             <button
               type="button"
               onClick={onPlayAgain}
-              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#F3CF7A] px-4 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94]"
+              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#F3CF7A] px-4 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94] cursor-pointer"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
               Play Again
@@ -116,7 +126,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
             <button
               type="button"
               onClick={onChooseStage}
-              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#4A253C] px-4 font-[family-name:var(--font-pixel)] text-xs text-[#FAF0E6] hover:bg-[#5C2F4B]"
+              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#4A253C] px-4 font-[family-name:var(--font-pixel)] text-xs text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
             >
               <Crown className="h-4 w-4 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
               Ballroom Map
@@ -124,7 +134,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
             <button
               type="button"
               onClick={onOpenWardrobe}
-              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#332030] px-4 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D]"
+              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 bg-[#332030] px-4 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D] cursor-pointer"
             >
               <Sparkles className="h-4 w-4 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
               Wardrobe

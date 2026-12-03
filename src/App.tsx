@@ -110,8 +110,8 @@ export default function App() {
   }, [profile]);
 
   useEffect(() => {
-    if (screen === 'TITLE' || screen === 'STAGES' || screen === 'WARDROBE' || screen === 'INTRO') {
-      audioEngine.setTrack('title');
+    if (screen === 'STAGES' || screen === 'WARDROBE' || screen === 'INTRO') {
+      audioEngine.setTrack('royal-waltz');
     }
   }, [screen]);
 
@@ -153,7 +153,7 @@ export default function App() {
   };
 
   const handlePlayFromTitle = () => {
-    audioEngine.unlockAndMaybeStartMusic('title');
+    audioEngine.unlockAndMaybeStartMusic('royal-waltz');
     if (!profile.hasSeenIntro) {
       setScreen('INTRO');
     } else {
@@ -162,7 +162,7 @@ export default function App() {
   };
 
   const handleIntroComplete = () => {
-    audioEngine.unlockAndMaybeStartMusic('title');
+    audioEngine.unlockAndMaybeStartMusic('royal-waltz');
     setProfile((prev) => ({ ...prev, hasSeenIntro: true }));
     setScreen('STAGES');
   };
@@ -175,24 +175,25 @@ export default function App() {
   };
 
   const handleDanceFinish = (rawSummary: DanceSummary) => {
-    const accuracy =
-      rawSummary.attemptedCount > 0
-        ? Math.round((rawSummary.correctCount / rawSummary.attemptedCount) * 100)
-        : 100;
-
     const nextTotalDismissed = profile.totalSuitorsDismissed + rawSummary.suitorsDismissed;
     const nextHighestStreak = Math.max(profile.highestStreakEver, rawSummary.bestStreak);
     const nextTotalWins = profile.totalWins + (rawSummary.won ? 1 : 0);
 
     const prevRecord = profile.stageRecords[rawSummary.stage.id];
+    const isAllegro = rawSummary.stage.difficulty === 'allegro';
+
     const nextStageRecords = rawSummary.stage.isCustom
       ? profile.stageRecords
       : {
           ...profile.stageRecords,
           [rawSummary.stage.id]: {
             cleared: Boolean(prevRecord?.cleared || rawSummary.won),
-            bestStars: Math.max(prevRecord?.bestStars ?? 0, rawSummary.stars),
-            bestAccuracy: Math.max(prevRecord?.bestAccuracy ?? 0, rawSummary.won ? accuracy : 0),
+            adagioStars: isAllegro
+              ? (prevRecord?.adagioStars ?? 0)
+              : Math.max(prevRecord?.adagioStars ?? 0, rawSummary.stars),
+            allegroStars: isAllegro
+              ? Math.max(prevRecord?.allegroStars ?? 0, rawSummary.stars)
+              : (prevRecord?.allegroStars ?? 0),
             bestStreak: Math.max(prevRecord?.bestStreak ?? 0, rawSummary.bestStreak),
           },
         };
@@ -228,7 +229,7 @@ export default function App() {
   };
 
   const handleOpenWardrobe = (from: GameScreen) => {
-    audioEngine.unlockAndMaybeStartMusic('title');
+    audioEngine.unlockAndMaybeStartMusic('royal-waltz');
     setWardrobeReturnScreen(from);
     setScreen('WARDROBE');
   };
@@ -241,7 +242,7 @@ export default function App() {
           onPlay={handlePlayFromTitle}
           onOpenWardrobe={() => handleOpenWardrobe('TITLE')}
           onWatchIntro={() => {
-            audioEngine.unlockAndMaybeStartMusic('title');
+            audioEngine.unlockAndMaybeStartMusic('royal-waltz');
             setScreen('INTRO');
           }}
           onToggleMusic={handleToggleMusic}
@@ -258,7 +259,6 @@ export default function App() {
         <StageSelectScreen
           profile={profile}
           onStartStage={handleStartStage}
-          onOpenWardrobe={() => handleOpenWardrobe('STAGES')}
           onBack={() => setScreen('TITLE')}
         />
       )}

@@ -8,7 +8,9 @@ export type GameScreen =
   | 'WEDDING'
   | 'WARDROBE';
 
-export type DanceSpeed = 'relaxed' | 'standard' | 'brisk';
+export type DanceDifficulty = 'adagio' | 'allegro';
+
+export type StageWingId = 'times-tables' | 'algebra' | 'geometry' | 'game-24';
 
 export type StageThemeId =
   | 'tea-parlor'
@@ -18,18 +20,42 @@ export type StageThemeId =
   | 'card-parlor';
 
 export type MusicTrackId =
-  | 'title'
-  | 'tea-parlor'
-  | 'rose-conservatory'
-  | 'gilded-ballroom'
-  | 'grand-gala'
-  | 'game-24';
+  | 'royal-waltz'
+  | 'moonlight-sonata'
+  | 'fur-elise'
+  | 'canon-in-d'
+  | 'turkish-march'
+  | 'eine-kleine'
+  | 'minuet-in-g'
+  | 'toccata-fugue'
+  | 'spring-vivaldi'
+  | 'winter-vivaldi'
+  | 'blue-danube'
+  | 'swan-lake'
+  | 'sugar-plum'
+  | 'hall-mountain-king'
+  | 'ode-to-joy'
+  | 'clair-de-lune'
+  | 'gymnopedie'
+  | 'carmen-habanera'
+  | 'william-tell'
+  | 'hungarian-dance';
+
+export type LuxuryThemeId =
+  | 'gold'
+  | 'horses'
+  | 'jewels'
+  | 'cars'
+  | 'mansion'
+  | 'jets'
+  | 'toilet-paper';
 
 export type Game24Mode = 'classic' | 'possible-only';
 
 export type QuestionBankKind =
   | 'times-tables'
-  | 'linear-equations'
+  | 'linear-basic'
+  | 'linear-advanced'
   | 'basic-geometry'
   | 'advanced-geometry';
 
@@ -55,7 +81,7 @@ export interface HairStyleOption {
   id: string;
   name: string;
   starter: boolean;
-  unlockHint?: string;
+  requiredStars?: number;
 }
 
 export interface HairColorOption {
@@ -65,7 +91,7 @@ export interface HairColorOption {
   highlight: string;
   shadow: string;
   starter: boolean;
-  unlockHint?: string;
+  requiredStars?: number;
 }
 
 export interface DressOption {
@@ -76,7 +102,7 @@ export interface DressOption {
   trim: string;
   accent: string;
   starter: boolean;
-  unlockHint?: string;
+  requiredStars?: number;
 }
 
 export interface AccessoryOption {
@@ -85,18 +111,19 @@ export interface AccessoryOption {
   color: string;
   accent: string;
   starter: boolean;
-  unlockHint?: string;
+  requiredStars?: number;
 }
 
 export interface StageDefinition {
   id: string;
+  wingId: StageWingId;
   name: string;
   subtitle: string;
   themeId: StageThemeId;
   musicTrackId: MusicTrackId;
   tables: number[];
   suitorCount: number;
-  speed: DanceSpeed;
+  difficulty: DanceDifficulty;
   suitorThinkMs: number;
   fastAnswerMs: number;
   isCustom?: boolean;
@@ -111,7 +138,7 @@ export interface StageDefinition {
 export interface CustomBallConfig {
   tables: number[];
   suitorCount: number;
-  speed: DanceSpeed;
+  difficulty: DanceDifficulty;
 }
 
 export interface QuestionDiagram {
@@ -172,8 +199,8 @@ export interface SuitorProfile {
 
 export interface StageRecord {
   cleared: boolean;
-  bestStars: number;
-  bestAccuracy: number;
+  adagioStars: number; // 0..3 (Yellow stars)
+  allegroStars: number; // 0..3 (Blue stars, superimposed on yellow)
   bestStreak: number;
 }
 
@@ -207,5 +234,6 @@ export interface DanceSummary {
   stars: number;
   winningSuitor: SuitorProfile;
   lossRemark: string;
+  luxuryTheme: LuxuryThemeId;
   newlyUnlockedNames: string[];
 }

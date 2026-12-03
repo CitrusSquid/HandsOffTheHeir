@@ -2,126 +2,225 @@ import questionsData from '../data/questions.json';
 import suitorsData from '../data/suitors.json';
 import type {
   CustomBallConfig,
-  DanceSpeed,
+  DanceDifficulty,
   Game24Mode,
+  LuxuryThemeId,
   MathProblem,
   MathTopicModule,
   QuestionBankKind,
   QuestionDiagram,
   StageDefinition,
+  StageWingId,
   SuitorProfile,
 } from './types';
 
 export const MATH_TOPICS: MathTopicModule[] = questionsData.topics as MathTopicModule[];
 
-export const SPEED_TIMINGS: Record<
-  DanceSpeed,
-  { label: string; suitorThinkMs: number; fastAnswerMs: number; description: string }
+export const STANDARD_DIFFICULTY_TIMINGS: Record<
+  DanceDifficulty,
+  { label: string; shortTime: string; suitorThinkMs: number; fastAnswerMs: number }
 > = {
-  relaxed: {
-    label: 'Relaxed Waltz',
-    suitorThinkMs: 11500,
-    fastAnswerMs: 4200,
-    description: 'Generous thinking time for building confidence',
+  adagio: {
+    label: 'Adagio',
+    shortTime: '20s',
+    suitorThinkMs: 20000,
+    fastAnswerMs: 6500,
   },
-  standard: {
-    label: 'Royal Tempo',
-    suitorThinkMs: 8500,
-    fastAnswerMs: 3200,
-    description: 'Balanced ballroom rhythm for sharp recall',
-  },
-  brisk: {
-    label: 'Grand Allegro',
-    suitorThinkMs: 6500,
-    fastAnswerMs: 2500,
-    description: 'Fast-paced gala for quick aura streaks',
+  allegro: {
+    label: 'Allegro',
+    shortTime: '6s',
+    suitorThinkMs: 6000,
+    fastAnswerMs: 2800,
   },
 };
+
+export const EXTENDED_DIFFICULTY_TIMINGS: Record<
+  DanceDifficulty,
+  { label: string; shortTime: string; suitorThinkMs: number; fastAnswerMs: number }
+> = {
+  adagio: {
+    label: 'Adagio',
+    shortTime: '40s',
+    suitorThinkMs: 40000,
+    fastAnswerMs: 15000,
+  },
+  allegro: {
+    label: 'Allegro',
+    shortTime: '20s',
+    suitorThinkMs: 20000,
+    fastAnswerMs: 8000,
+  },
+};
+
+export const GAME24_DIFFICULTY_TIMINGS: Record<
+  DanceDifficulty,
+  { label: string; shortTime: string; suitorThinkMs: number; fastAnswerMs: number }
+> = {
+  adagio: {
+    label: 'Adagio',
+    shortTime: '2 min',
+    suitorThinkMs: 120000,
+    fastAnswerMs: 32000,
+  },
+  allegro: {
+    label: 'Allegro',
+    shortTime: '1 min',
+    suitorThinkMs: 60000,
+    fastAnswerMs: 18000,
+  },
+};
+
+export function getTimingsForWing(wingId: StageWingId) {
+  if (wingId === 'game-24') return GAME24_DIFFICULTY_TIMINGS;
+  if (wingId === 'algebra' || wingId === 'geometry') return EXTENDED_DIFFICULTY_TIMINGS;
+  return STANDARD_DIFFICULTY_TIMINGS;
+}
+
+export interface StageWingMeta {
+  id: StageWingId;
+  name: string;
+  subtitle: string;
+  accent: string;
+}
+
+export const STAGE_WINGS: StageWingMeta[] = [
+  {
+    id: 'times-tables',
+    name: 'Multiplication Wing',
+    subtitle: 'Times tables ballrooms & custom practice',
+    accent: '#E07A9B',
+  },
+  {
+    id: 'algebra',
+    name: 'Algebra Wing',
+    subtitle: 'Linear equations & solving for x',
+    accent: '#9A88C9',
+  },
+  {
+    id: 'geometry',
+    name: 'Geometry & Circles',
+    subtitle: 'Area, angles, circles & Pythagoras',
+    accent: '#5CC8FF',
+  },
+  {
+    id: 'game-24',
+    name: '24 Card Parlor',
+    subtitle: 'Make 24 with 4 cards (1–10) & BODMAS',
+    accent: '#F3CF7A',
+  },
+];
 
 export const BALLROOM_STAGES: StageDefinition[] = [
   {
     id: 'tea-parlor',
+    wingId: 'times-tables',
     name: 'The Tea Parlor',
     subtitle: '2×, 3×, and 4× Tables',
     themeId: 'tea-parlor',
-    musicTrackId: 'tea-parlor',
+    musicTrackId: 'minuet-in-g',
     tables: [2, 3, 4],
     suitorCount: 10,
-    speed: 'relaxed',
-    suitorThinkMs: SPEED_TIMINGS.relaxed.suitorThinkMs,
-    fastAnswerMs: SPEED_TIMINGS.relaxed.fastAnswerMs,
+    difficulty: 'adagio',
+    suitorThinkMs: STANDARD_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: STANDARD_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'times-tables',
   },
   {
     id: 'rose-conservatory',
+    wingId: 'times-tables',
     name: 'The Rose Conservatory',
     subtitle: '5×, 6×, and 7× Tables',
     themeId: 'rose-conservatory',
-    musicTrackId: 'rose-conservatory',
+    musicTrackId: 'spring-vivaldi',
     tables: [5, 6, 7],
     suitorCount: 12,
-    speed: 'standard',
-    suitorThinkMs: SPEED_TIMINGS.standard.suitorThinkMs,
-    fastAnswerMs: SPEED_TIMINGS.standard.fastAnswerMs,
+    difficulty: 'adagio',
+    suitorThinkMs: STANDARD_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: STANDARD_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'times-tables',
   },
   {
     id: 'gilded-ballroom',
+    wingId: 'times-tables',
     name: 'The Gilded Ballroom',
     subtitle: '8×, 9×, and 10× Tables',
     themeId: 'gilded-ballroom',
-    musicTrackId: 'gilded-ballroom',
+    musicTrackId: 'blue-danube',
     tables: [8, 9, 10],
     suitorCount: 14,
-    speed: 'standard',
-    suitorThinkMs: SPEED_TIMINGS.standard.suitorThinkMs,
-    fastAnswerMs: SPEED_TIMINGS.standard.fastAnswerMs,
+    difficulty: 'adagio',
+    suitorThinkMs: STANDARD_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: STANDARD_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'times-tables',
   },
   {
     id: 'grand-gala',
+    wingId: 'times-tables',
     name: 'The Grand Royal Gala',
     subtitle: 'Full 2× through 12× Mastery',
     themeId: 'grand-gala',
-    musicTrackId: 'grand-gala',
+    musicTrackId: 'turkish-march',
     tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     suitorCount: 16,
-    speed: 'brisk',
-    suitorThinkMs: SPEED_TIMINGS.brisk.suitorThinkMs,
-    fastAnswerMs: SPEED_TIMINGS.brisk.fastAnswerMs,
+    difficulty: 'adagio',
+    suitorThinkMs: STANDARD_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: STANDARD_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'times-tables',
   },
 ];
 
-export const HIGHER_MATH_STAGES: StageDefinition[] = [
+export const ALGEBRA_STAGES: StageDefinition[] = [
   {
     id: 'linear-salon',
+    wingId: 'algebra',
     name: 'The Algebra Salon',
-    subtitle: 'Linear Equations (Solve for x)',
+    subtitle: 'One & Two-Step Linear Equations',
     themeId: 'rose-conservatory',
-    musicTrackId: 'rose-conservatory',
+    musicTrackId: 'fur-elise',
     tables: [],
     suitorCount: 10,
-    speed: 'relaxed',
-    suitorThinkMs: 22000,
-    fastAnswerMs: 8000,
-    questionKind: 'linear-equations',
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    questionKind: 'linear-basic',
     usesQuestionPanel: false,
     allowDecimal: true,
     allowNegative: true,
     calculatorRecommended: false,
   },
   {
-    id: 'geometry-gallery',
-    name: 'The Geometry Gallery',
-    subtitle: 'Area, Angles, Parallel & Perpendicular Lines',
+    id: 'linear-conservatory',
+    wingId: 'algebra',
+    name: 'The Sovereign Equation Hall',
+    subtitle: 'Multi-Step, Negatives & Decimals',
     themeId: 'gilded-ballroom',
-    musicTrackId: 'gilded-ballroom',
+    musicTrackId: 'moonlight-sonata',
     tables: [],
     suitorCount: 10,
-    speed: 'relaxed',
-    suitorThinkMs: 30000,
-    fastAnswerMs: 11000,
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    questionKind: 'linear-advanced',
+    usesQuestionPanel: false,
+    allowDecimal: true,
+    allowNegative: true,
+    calculatorRecommended: false,
+  },
+];
+
+export const GEOMETRY_STAGES: StageDefinition[] = [
+  {
+    id: 'geometry-gallery',
+    wingId: 'geometry',
+    name: 'The Geometry Gallery',
+    subtitle: 'Area, Angles, Parallel & Perpendicular',
+    themeId: 'gilded-ballroom',
+    musicTrackId: 'canon-in-d',
+    tables: [],
+    suitorCount: 10,
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'basic-geometry',
     usesQuestionPanel: true,
     allowDecimal: true,
@@ -130,15 +229,16 @@ export const HIGHER_MATH_STAGES: StageDefinition[] = [
   },
   {
     id: 'circles-pythagoras',
+    wingId: 'geometry',
     name: 'The Celestial Observatory',
-    subtitle: 'Circles, Radius, Diameter & Pythagoras (1 d.p.)',
+    subtitle: 'Circles, Radius, Diameter & Pythagoras',
     themeId: 'grand-gala',
-    musicTrackId: 'grand-gala',
+    musicTrackId: 'swan-lake',
     tables: [],
     suitorCount: 10,
-    speed: 'relaxed',
-    suitorThinkMs: 42000,
-    fastAnswerMs: 15000,
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'advanced-geometry',
     usesQuestionPanel: true,
     allowDecimal: true,
@@ -147,23 +247,62 @@ export const HIGHER_MATH_STAGES: StageDefinition[] = [
   },
 ];
 
-export function build24Stage(mode: Game24Mode): StageDefinition {
-  return {
-    id: mode === 'classic' ? 'game24-classic' : 'game24-possible',
-    name: mode === 'classic' ? '24 Parlor: Classic' : '24 Parlor: Possible Only',
-    subtitle:
-      mode === 'classic'
-        ? '4 Cards · Make 24 or call Impossible'
-        : '4 Cards · Every hand is guaranteed solvable',
+export const GAME24_STAGES: StageDefinition[] = [
+  {
+    id: 'game24-classic',
+    wingId: 'game-24',
+    name: '24 Parlor: Classic',
+    subtitle: '4 Cards (1–10) · Reach 24 or call Impossible',
     themeId: 'card-parlor',
-    musicTrackId: 'game-24',
+    musicTrackId: 'carmen-habanera',
     tables: [],
     suitorCount: 8,
-    speed: 'relaxed',
-    suitorThinkMs: 42000,
-    fastAnswerMs: 16000,
-    game24Mode: mode,
+    difficulty: 'adagio',
+    suitorThinkMs: GAME24_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: GAME24_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    game24Mode: 'classic',
+  },
+  {
+    id: 'game24-possible',
+    wingId: 'game-24',
+    name: '24 Parlor: Possible Only',
+    subtitle: '4 Cards (1–10) · Every hand can make 24',
+    themeId: 'card-parlor',
+    musicTrackId: 'sugar-plum',
+    tables: [],
+    suitorCount: 8,
+    difficulty: 'adagio',
+    suitorThinkMs: GAME24_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: GAME24_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    game24Mode: 'possible-only',
+  },
+];
+
+export const ALL_STAGES: StageDefinition[] = [
+  ...BALLROOM_STAGES,
+  ...ALGEBRA_STAGES,
+  ...GEOMETRY_STAGES,
+  ...GAME24_STAGES,
+];
+
+export function getStagesForWing(wingId: StageWingId): StageDefinition[] {
+  return ALL_STAGES.filter((s) => s.wingId === wingId);
+}
+
+export function withDifficulty(stage: StageDefinition, difficulty: DanceDifficulty): StageDefinition {
+  const timings = getTimingsForWing(stage.wingId)[difficulty];
+
+  return {
+    ...stage,
+    difficulty,
+    suitorThinkMs: timings.suitorThinkMs,
+    fastAnswerMs: timings.fastAnswerMs,
   };
+}
+
+export function build24Stage(mode: Game24Mode, difficulty: DanceDifficulty = 'adagio'): StageDefinition {
+  const base = GAME24_STAGES.find((s) => s.game24Mode === mode) ?? GAME24_STAGES[0];
+  return withDifficulty(base, difficulty);
 }
 
 export function buildCustomStage(config: CustomBallConfig): StageDefinition {
@@ -171,7 +310,7 @@ export function buildCustomStage(config: CustomBallConfig): StageDefinition {
     .filter((n) => n >= 1 && n <= 12)
     .sort((a, b) => a - b);
   const tables = cleanTables.length > 0 ? cleanTables : [2, 3, 4, 5];
-  const timing = SPEED_TIMINGS[config.speed];
+  const timing = STANDARD_DIFFICULTY_TIMINGS[config.difficulty];
   const tableLabel =
     tables.length === 12
       ? 'All 1×–12× Tables'
@@ -181,13 +320,14 @@ export function buildCustomStage(config: CustomBallConfig): StageDefinition {
 
   return {
     id: 'custom-ball',
-    name: 'Custom Royal Ball',
+    wingId: 'times-tables',
+    name: 'Custom Times Tables Ball',
     subtitle: tableLabel,
     themeId: 'grand-gala',
-    musicTrackId: 'gilded-ballroom',
+    musicTrackId: 'eine-kleine',
     tables,
     suitorCount: config.suitorCount,
-    speed: config.speed,
+    difficulty: config.difficulty,
     suitorThinkMs: timing.suitorThinkMs,
     fastAnswerMs: timing.fastAnswerMs,
     isCustom: true,
@@ -195,9 +335,61 @@ export function buildCustomStage(config: CustomBallConfig): StageDefinition {
   };
 }
 
+export interface LuxuryThemeCopy {
+  id: LuxuryThemeId;
+  headline: string;
+  caption: string;
+}
+
+export const LUXURY_THEMES: LuxuryThemeCopy[] = [
+  {
+    id: 'gold',
+    headline: 'Mountains of Sovereign Gold!',
+    caption: 'Every suitor fled before midnight, leaving the royal treasury vaults gleaming and 100% yours.',
+  },
+  {
+    id: 'horses',
+    headline: 'Championship Royal Stables!',
+    caption: 'No tedious prince required—you celebrated your fortune with an entire stable of prize-winning thoroughbreds.',
+  },
+  {
+    id: 'jewels',
+    headline: 'The Crown Jewel Collection!',
+    caption: 'Sapphires, rubies, and museum-grade emeralds—bought outright with your own brilliantly guarded fortune.',
+  },
+  {
+    id: 'cars',
+    headline: 'Your Private Supercar Garage!',
+    caption: 'While the dukes are still counting on their fingers, you just picked up a custom ruby-red hypercar.',
+  },
+  {
+    id: 'mansion',
+    headline: 'Your Grand Private Chateau!',
+    caption: 'Forty-two bedrooms, zero unsolicited proposals, and a marble library all to yourself.',
+  },
+  {
+    id: 'jets',
+    headline: 'Your Own Squadron of Fighter Jets!',
+    caption: 'Forget royal carriages—with your untouched inheritance, you commissioned supersonic golden fighter jets.',
+  },
+  {
+    id: 'toilet-paper',
+    headline: 'A Monumental Pyramid of Luxury 5-Ply!',
+    caption: 'The ultimate flex of unbothered royal prosperity: a towering palace reserve of velvet-soft quilted toilet paper.',
+  },
+];
+
+export function pickRandomLuxuryTheme(): LuxuryThemeId {
+  return LUXURY_THEMES[Math.floor(Math.random() * LUXURY_THEMES.length)].id;
+}
+
+export function getLuxuryCopy(id: LuxuryThemeId): LuxuryThemeCopy {
+  return LUXURY_THEMES.find((t) => t.id === id) ?? LUXURY_THEMES[0];
+}
+
 /**
  * Validates player input against a MathProblem.
- * For decimal/geometry/circles/Pythagoras questions, accepts answers accurate to 1 decimal place!
+ * For decimal/geometry/circles/Pythagoras questions, accepts answers accurate to 1 decimal place.
  */
 export function checkMathAnswer(problem: MathProblem, rawInput: string): boolean {
   const cleaned = rawInput.trim();
@@ -213,7 +405,6 @@ export function checkMathAnswer(problem: MathProblem, rawInput: string): boolean
   const target = problem.numericAnswer ?? Number(problem.expectedAnswer);
   if (Number.isNaN(target)) return false;
 
-  // Accept exact 1-decimal-place match OR within ±0.06 tolerance (handles both 1 d.p. rounded and more exact entries)
   const rounded1dpMatch = Math.round(parsed * 10) === Math.round(target * 10);
   const closeEnough = Math.abs(parsed - target) <= 0.06;
   return rounded1dpMatch || closeEnough;
@@ -334,10 +525,6 @@ interface RawBankItem {
   explanation: string;
 }
 
-/**
- * JSON-backed Question Bank Engine for Linear Equations, Basic Geometry, and Circles & Pythagoras.
- * Shuffles without immediate repetition and increases weight of missed items for mastery.
- */
 export class JsonQuestionBankEngine implements MathProblemProvider {
   private kind: Exclude<QuestionBankKind, 'times-tables'>;
   private fastThresholdMs: number;
@@ -350,8 +537,13 @@ export class JsonQuestionBankEngine implements MathProblemProvider {
     this.kind = kind;
     this.fastThresholdMs = fastThresholdMs;
 
-    if (kind === 'linear-equations') {
-      this.items = questionsData.linearEquations as RawBankItem[];
+    const allLinear = questionsData.linearEquations as RawBankItem[];
+    const mid = Math.ceil(allLinear.length / 2);
+
+    if (kind === 'linear-basic') {
+      this.items = allLinear.slice(0, mid);
+    } else if (kind === 'linear-advanced') {
+      this.items = allLinear.slice(mid);
     } else if (kind === 'basic-geometry') {
       this.items = questionsData.basicGeometry as RawBankItem[];
     } else {
@@ -370,7 +562,7 @@ export class JsonQuestionBankEngine implements MathProblemProvider {
 
   public nextProblem(): MathProblem {
     this.counter += 1;
-    const windowSize = Math.min(10, Math.floor(this.items.length * 0.55));
+    const windowSize = Math.min(8, Math.floor(this.items.length * 0.5));
     const recentSet = new Set(this.recentIds.slice(-windowSize));
     const eligible = this.items.filter((item) => !recentSet.has(item.id));
     const pool = eligible.length > 0 ? eligible : this.items;
@@ -391,7 +583,7 @@ export class JsonQuestionBankEngine implements MathProblemProvider {
       this.recentIds.shift();
     }
 
-    const isLinear = this.kind === 'linear-equations';
+    const isLinear = this.kind === 'linear-basic' || this.kind === 'linear-advanced';
     return {
       id: `${picked.id}-${Date.now()}-${this.counter}`,
       topicId: this.kind,

@@ -1,9 +1,16 @@
 import type { AudioPrefs, MusicTrackId } from './types';
 
 const NOTE_FREQ: Record<string, number> = {
+  E2: 82.41,
+  F2: 87.31,
+  Fs2: 92.5,
+  G2: 98.0,
+  Gs2: 103.83,
   A2: 110.0,
+  Bb2: 116.54,
   B2: 123.47,
   C3: 130.81,
+  Cs3: 138.59,
   D3: 146.83,
   Eb3: 155.56,
   E3: 164.81,
@@ -39,7 +46,40 @@ const NOTE_FREQ: Record<string, number> = {
   Bb5: 932.33,
   B5: 987.77,
   C6: 1046.5,
+  Cs6: 1108.73,
+  D6: 1174.66,
+  Eb6: 1244.51,
+  E6: 1318.51,
 };
+
+export interface MusicCatalogEntry {
+  id: MusicTrackId;
+  title: string;
+  composer: string;
+}
+
+export const MUSIC_CATALOG: MusicCatalogEntry[] = [
+  { id: 'royal-waltz', title: 'Royal Salon Waltz', composer: 'Court Original' },
+  { id: 'moonlight-sonata', title: 'Moonlight Sonata', composer: 'Beethoven' },
+  { id: 'fur-elise', title: 'Für Elise', composer: 'Beethoven' },
+  { id: 'canon-in-d', title: 'Canon in D', composer: 'Pachelbel' },
+  { id: 'turkish-march', title: 'Turkish March', composer: 'Mozart' },
+  { id: 'eine-kleine', title: 'Eine Kleine Nachtmusik', composer: 'Mozart' },
+  { id: 'minuet-in-g', title: 'Minuet in G', composer: 'Bach / Petzold' },
+  { id: 'toccata-fugue', title: 'Toccata & Fugue in D Minor', composer: 'J.S. Bach' },
+  { id: 'spring-vivaldi', title: 'The Four Seasons: Spring', composer: 'Vivaldi' },
+  { id: 'winter-vivaldi', title: 'The Four Seasons: Winter', composer: 'Vivaldi' },
+  { id: 'blue-danube', title: 'The Blue Danube Waltz', composer: 'J. Strauss II' },
+  { id: 'swan-lake', title: 'Swan Lake Theme', composer: 'Tchaikovsky' },
+  { id: 'sugar-plum', title: 'Dance of the Sugar Plum Fairy', composer: 'Tchaikovsky' },
+  { id: 'hall-mountain-king', title: 'In the Hall of the Mountain King', composer: 'Grieg' },
+  { id: 'ode-to-joy', title: 'Ode to Joy', composer: 'Beethoven' },
+  { id: 'clair-de-lune', title: 'Clair de Lune', composer: 'Debussy' },
+  { id: 'gymnopedie', title: 'Gymnopédie No. 1', composer: 'Satie' },
+  { id: 'carmen-habanera', title: 'Habanera (Carmen)', composer: 'Bizet' },
+  { id: 'william-tell', title: 'William Tell Overture', composer: 'Rossini' },
+  { id: 'hungarian-dance', title: 'Hungarian Dance No. 5', composer: 'Brahms' },
+];
 
 interface TrackScore {
   beatMs: number;
@@ -50,138 +90,432 @@ interface TrackScore {
   harmony?: Array<string | null>;
 }
 
-// 96-beat (32 full bars in 3/4) Grand Royal Salon Waltz — much longer initial & Tea Parlor track!
-const ROYAL_SALON_WALTZ: TrackScore = {
-  beatMs: 300,
-  melodyWave: 'triangle',
-  bassWave: 'sine',
-  melody: [
-    // Section A (Bars 1-8): Graceful C major royal waltz
-    'E5', 'G5', 'C5',   'D5', 'F5', 'B4',   'C5', 'E5', 'G5',   'A5', 'G5', 'E5',
-    'F5', 'A5', 'D5',   'E5', 'G5', 'C5',   'D5', 'E5', 'D5',   'C5', null, 'G4',
-    // Section A' (Bars 9-16): Climbing ornate variation
-    'E5', 'G5', 'C6',   'B5', 'A5', 'G5',   'A5', 'F5', 'D5',   'G5', 'E5', 'C5',
-    'F5', 'D5', 'B4',   'E5', 'C5', 'A4',   'D5', 'G5', 'B4',   'C5', null, 'E5',
-    // Section B (Bars 17-24): Expressive A minor / F major ballroom bridge
-    'A5', 'E5', 'C5',   'B5', 'E5', 'Gs4',  'A5', 'G5', 'F5',   'E5', null, 'C5',
-    'D5', 'F5', 'A5',   'G5', 'E5', 'C5',   'B4', 'D5', 'G5',   'E5', 'D5', 'C5',
-    // Section C (Bars 25-32): Sparkling finale returning home
-    'G5', 'A5', 'B5',   'C6', 'G5', 'E5',   'F5', 'G5', 'A5',   'G5', 'E5', 'C5',
-    'D5', 'F5', 'A5',   'G5', 'B4', 'D5',   'C5', 'E5', 'G5',   'C5', null, null,
-  ],
-  bass: [
-    'C3', 'G3', 'G3',   'G3', 'D4', 'D4',   'A3', 'E4', 'E4',   'E3', 'B3', 'B3',
-    'F3', 'C4', 'C4',   'C3', 'G3', 'G3',   'G3', 'B3', 'D4',   'C3', 'G3', 'E3',
-    'C3', 'G3', 'G3',   'E3', 'B3', 'B3',   'F3', 'C4', 'C4',   'C3', 'G3', 'G3',
-    'D3', 'A3', 'A3',   'A3', 'E4', 'E4',   'G3', 'D4', 'D4',   'C3', 'G3', 'G3',
-    'A2', 'E3', 'E3',   'E3', 'B3', 'B3',   'F3', 'C4', 'C4',   'C3', 'G3', 'G3',
-    'D3', 'A3', 'A3',   'C3', 'G3', 'G3',   'G3', 'D4', 'D4',   'C3', 'G3', 'E3',
-    'G3', 'D4', 'D4',   'C3', 'G3', 'G3',   'F3', 'C4', 'C4',   'C3', 'G3', 'G3',
-    'D3', 'A3', 'A3',   'G3', 'D4', 'D4',   'C3', 'G3', 'E3',   'C3', null, 'G3',
-  ],
-  harmony: [
-    'C4', null, 'E4',   'B3', null, 'D4',   'A3', null, 'C4',   'B3', null, 'E4',
-    'A3', null, 'C4',   'G3', null, 'C4',   'B3', null, 'G3',   'E4', null, null,
-    'E4', null, 'G4',   'D4', null, 'G4',   'C4', null, 'F4',   'E4', null, 'G4',
-    'A3', null, 'D4',   'C4', null, 'E4',   'B3', null, 'D4',   'E4', null, null,
-    'C4', null, 'E4',   'B3', null, 'E4',   'A3', null, 'C4',   'G3', null, 'C4',
-    'A3', null, 'D4',   'G3', null, 'C4',   'B3', null, 'D4',   'G3', null, null,
-    'B3', null, 'D4',   'E4', null, 'G4',   'A3', null, 'C4',   'G3', null, 'E4',
-    'F3', null, 'A3',   'B3', null, 'D4',   'E4', null, 'G4',   'E4', null, null,
-  ],
-};
-
-// Stage 2: Rose Conservatory — Moonlit Glasshouse Minuet (G Major / E Minor)
-const ROSE_CONSERVATORY_MINUET: TrackScore = {
-  beatMs: 280,
-  melodyWave: 'sine',
-  bassWave: 'triangle',
-  melody: [
-    'D5', 'G5', 'Fs5',  'G5', 'B5', 'D5',   'E5', 'G5', 'C5',   'B4', 'D5', 'G4',
-    'A4', 'C5', 'E5',   'D5', 'Fs5', 'A5',  'G5', 'Fs5', 'E5',  'D5', null, 'B4',
-    'E5', 'G5', 'B5',   'A5', 'G5', 'Fs5',  'G5', 'E5', 'B4',   'C5', 'E5', 'A4',
-    'B4', 'D5', 'G5',   'A5', 'Fs5', 'D5',  'G5', 'D5', 'B4',   'G4', null, null,
-  ],
-  bass: [
-    'G3', 'D4', 'D4',   'B2', 'G3', 'G3',   'C3', 'G3', 'G3',   'G3', 'D4', 'D4',
-    'A2', 'E3', 'E3',   'D3', 'A3', 'A3',   'E3', 'B3', 'B3',   'D3', 'A3', 'Fs3',
-    'E3', 'B3', 'B3',   'D3', 'A3', 'A3',   'E3', 'B3', 'B3',   'A2', 'E3', 'E3',
-    'G3', 'D4', 'D4',   'D3', 'A3', 'A3',   'G3', 'D4', 'B3',   'G3', null, 'D3',
-  ],
-};
-
-// Stage 3: Gilded Ballroom — Stately D Minor Baroque Gavotte
-const GILDED_BALLROOM_GAVOTTE: TrackScore = {
-  beatMs: 255,
-  melodyWave: 'square',
-  bassWave: 'triangle',
-  melody: [
-    'A5', 'F5', 'D5', 'A4',   'Bb4', 'D5', 'G5', 'F5',
-    'E5', 'Cs5', 'A4', 'E5',  'F5', 'D5', 'A4', null,
-    'D5', 'F5', 'A5', 'G5',   'F5', 'E5', 'D5', 'C5',
-    'Bb4', 'D5', 'F5', 'E5',  'A4', 'Cs5', 'E5', null,
-    'F5', 'A5', 'C6', 'A5',   'G5', 'Bb5', 'A5', 'G5',
-    'F5', 'E5', 'D5', 'Cs5',  'D5', 'F5', 'A5', null,
-  ],
-  bass: [
-    'D3', 'A3', 'F3', 'A3',   'G3', 'D4', 'Bb3', 'D4',
-    'A2', 'E3', 'A3', 'E3',   'D3', 'A3', 'D3', 'A3',
-    'D3', 'A3', 'F3', 'A3',   'C3', 'G3', 'E3', 'G3',
-    'Bb2', 'F3', 'D3', 'F3',  'A2', 'E3', 'A3', 'E3',
-    'F3', 'C4', 'A3', 'C4',   'G3', 'D4', 'Bb3', 'D4',
-    'A2', 'E3', 'A3', 'E3',   'D3', 'A3', 'D3', null,
-  ],
-};
-
-// Stage 4: Grand Royal Gala — Energetic A Minor Masquerade Allegro
-const GRAND_GALA_ALLEGRO: TrackScore = {
-  beatMs: 225,
-  melodyWave: 'triangle',
-  bassWave: 'square',
-  melody: [
-    'E5', 'A5', 'B5',   'C6', 'B5', 'A5',   'Gs5', 'B5', 'E5',  'A5', 'E5', 'C5',
-    'D5', 'F5', 'A5',   'G5', 'E5', 'C5',   'B4', 'E5', 'Gs5',  'A5', null, 'E5',
-    'C6', 'B5', 'A5',   'G5', 'F5', 'E5',   'F5', 'A5', 'D5',   'E5', 'G5', 'C5',
-    'D5', 'B4', 'Gs4',  'E5', 'C5', 'A4',   'B4', 'E5', 'Gs5',  'A5', null, null,
-  ],
-  bass: [
-    'A2', 'E3', 'A3',   'A2', 'E3', 'A3',   'E3', 'B3', 'Gs3',  'A2', 'E3', 'A3',
-    'D3', 'A3', 'F3',   'C3', 'G3', 'E3',   'E3', 'B3', 'Gs3',  'A2', 'E3', 'A3',
-    'A2', 'E3', 'A3',   'C3', 'G3', 'C4',   'D3', 'A3', 'F3',   'C3', 'G3', 'E3',
-    'E3', 'B3', 'Gs3',  'A2', 'E3', 'A3',   'E3', 'B3', 'Gs3',  'A2', null, 'E3',
-  ],
-};
-
-// 24 Card Parlor — Playful F Major Chamber Rag
-const GAME24_PARLOR_THEME: TrackScore = {
-  beatMs: 260,
-  melodyWave: 'triangle',
-  bassWave: 'sine',
-  melody: [
-    'C5', 'F5', 'A5', 'G5',   'F5', 'D5', 'C5', null,
-    'D5', 'F5', 'Bb5', 'A5',  'G5', 'E5', 'C5', null,
-    'A4', 'C5', 'F5', 'A5',   'G5', 'F5', 'E5', 'D5',
-    'C5', 'E5', 'G5', 'Bb4',  'A4', 'C5', 'F5', null,
-    'Bb5', 'A5', 'G5', 'F5',  'E5', 'G5', 'C5', null,
-    'A5', 'G5', 'F5', 'D5',   'C5', 'G5', 'F5', null,
-  ],
-  bass: [
-    'F3', 'C4', 'A3', 'C4',   'F3', 'C4', 'A3', 'C4',
-    'Bb3', 'F4', 'D4', 'F4',  'C3', 'G3', 'E3', 'G3',
-    'F3', 'C4', 'A3', 'C4',   'G3', 'D4', 'Bb3', 'D4',
-    'C3', 'G3', 'E3', 'G3',   'F3', 'C4', 'F3', 'C4',
-    'Bb3', 'F4', 'D4', 'F4',  'C3', 'G3', 'E3', 'G3',
-    'D3', 'A3', 'Bb3', 'F3',  'C3', 'G3', 'F3', null,
-  ],
-};
-
 const TRACKS: Record<MusicTrackId, TrackScore> = {
-  title: ROYAL_SALON_WALTZ,
-  'tea-parlor': ROYAL_SALON_WALTZ,
-  'rose-conservatory': ROSE_CONSERVATORY_MINUET,
-  'gilded-ballroom': GILDED_BALLROOM_GAVOTTE,
-  'grand-gala': GRAND_GALA_ALLEGRO,
-  'game-24': GAME24_PARLOR_THEME,
+  // 1. Grand Royal Salon Waltz (96-beat court original)
+  'royal-waltz': {
+    beatMs: 295,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'E5', 'G5', 'C5',   'D5', 'F5', 'B4',   'C5', 'E5', 'G5',   'A5', 'G5', 'E5',
+      'F5', 'A5', 'D5',   'E5', 'G5', 'C5',   'D5', 'E5', 'D5',   'C5', null, 'G4',
+      'E5', 'G5', 'C6',   'B5', 'A5', 'G5',   'A5', 'F5', 'D5',   'G5', 'E5', 'C5',
+      'F5', 'D5', 'B4',   'E5', 'C5', 'A4',   'D5', 'G5', 'B4',   'C5', null, 'E5',
+      'A5', 'E5', 'C5',   'B5', 'E5', 'Gs4',  'A5', 'G5', 'F5',   'E5', null, 'C5',
+      'D5', 'F5', 'A5',   'G5', 'E5', 'C5',   'B4', 'D5', 'G5',   'E5', 'D5', 'C5',
+      'G5', 'A5', 'B5',   'C6', 'G5', 'E5',   'F5', 'G5', 'A5',   'G5', 'E5', 'C5',
+      'D5', 'F5', 'A5',   'G5', 'B4', 'D5',   'C5', 'E5', 'G5',   'C5', null, null,
+    ],
+    bass: [
+      'C3', 'G3', 'G3',   'G3', 'D4', 'D4',   'A3', 'E4', 'E4',   'E3', 'B3', 'B3',
+      'F3', 'C4', 'C4',   'C3', 'G3', 'G3',   'G3', 'B3', 'D4',   'C3', 'G3', 'E3',
+      'C3', 'G3', 'G3',   'E3', 'B3', 'B3',   'F3', 'C4', 'C4',   'C3', 'G3', 'G3',
+      'D3', 'A3', 'A3',   'A3', 'E4', 'E4',   'G3', 'D4', 'D4',   'C3', 'G3', 'G3',
+      'A2', 'E3', 'E3',   'E3', 'B3', 'B3',   'F3', 'C4', 'C4',   'C3', 'G3', 'G3',
+      'D3', 'A3', 'A3',   'C3', 'G3', 'G3',   'G3', 'D4', 'D4',   'C3', 'G3', 'E3',
+      'G3', 'D4', 'D4',   'C3', 'G3', 'G3',   'F3', 'C4', 'C4',   'C3', 'G3', 'G3',
+      'D3', 'A3', 'A3',   'G3', 'D4', 'D4',   'C3', 'G3', 'E3',   'C3', null, 'G3',
+    ],
+    harmony: [
+      'C4', null, 'E4',   'B3', null, 'D4',   'A3', null, 'C4',   'B3', null, 'E4',
+      'A3', null, 'C4',   'G3', null, 'C4',   'B3', null, 'G3',   'E4', null, null,
+      'E4', null, 'G4',   'D4', null, 'G4',   'C4', null, 'F4',   'E4', null, 'G4',
+      'A3', null, 'D4',   'C4', null, 'E4',   'B3', null, 'D4',   'E4', null, null,
+      'C4', null, 'E4',   'B3', null, 'E4',   'A3', null, 'C4',   'G3', null, 'C4',
+      'A3', null, 'D4',   'G3', null, 'C4',   'B3', null, 'D4',   'G3', null, null,
+      'B3', null, 'D4',   'E4', null, 'G4',   'A3', null, 'C4',   'G3', null, 'E4',
+      'F3', null, 'A3',   'B3', null, 'D4',   'E4', null, 'G4',   'E4', null, null,
+    ],
+  },
+
+  // 2. Moonlight Sonata (Beethoven — hypnotic C# minor triplets)
+  'moonlight-sonata': {
+    beatMs: 265,
+    melodyWave: 'sine',
+    bassWave: 'triangle',
+    melody: [
+      'Gs4', 'Cs5', 'E5',  'Gs4', 'Cs5', 'E5',  'Gs4', 'Cs5', 'E5',  'Gs4', 'Cs5', 'E5',
+      'Gs4', 'Cs5', 'E5',  'Gs4', 'Cs5', 'E5',  'Gs4', 'Cs5', 'E5',  'Gs4', 'Cs5', 'E5',
+      'A4',  'Cs5', 'E5',  'A4',  'Cs5', 'E5',  'A4',  'D5',  'Fs5', 'A4',  'D5',  'Fs5',
+      'Gs4', 'Cs5', 'E5',  'Gs4', 'B4',  'Ds5', 'Gs4', 'Cs5', 'E5',  'Gs5', null,  'Gs5',
+      'Gs5', 'Cs5', 'E5',  'A5',  'Cs5', 'E5',  'Gs5', 'Cs5', 'E5',  'Fs5', 'B4',  'Ds5',
+      'E5',  'Gs4', 'Cs5', 'Ds5', 'Gs4', 'B4',  'Cs5', 'Gs4', 'Cs5', 'E5',  null,  null,
+    ].map((n) => (n === 'Ds5' ? 'Eb5' : n)),
+    bass: [
+      'Cs3', null, null, 'Cs3', null, null, 'Cs3', null, null, 'Cs3', null, null,
+      'B2',  null, null, 'B2',  null, null, 'B2',  null, null, 'B2',  null, null,
+      'A2',  null, null, 'A2',  null, null, 'Fs2', null, null, 'Fs2', null, null,
+      'Gs2', null, null, 'Gs2', null, null, 'Cs3', null, null, 'Cs3', null, null,
+      'Cs3', null, null, 'A2',  null, null, 'E3',  null, null, 'B2',  null, null,
+      'Cs3', null, null, 'Gs2', null, null, 'Cs3', null, null, 'Cs3', null, null,
+    ],
+  },
+
+  // 3. Für Elise (Beethoven — iconic A minor motif)
+  'fur-elise': {
+    beatMs: 215,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'E5', 'Eb5', 'E5', 'Eb5', 'E5', 'B4', 'D5', 'C5', 'A4', null, 'C4', 'E4', 'A4', 'B4', null, 'E4',
+      'Gs4', 'B4', 'C5', null, 'E4', 'E5', 'Eb5', 'E5', 'Eb5', 'E5', 'B4', 'D5', 'C5', 'A4', null, 'C4',
+      'E4', 'A4', 'B4', null, 'E4', 'C5', 'B4', 'A4', null, 'B4', 'C5', 'D5', 'E5', null, 'G4', 'F5',
+      'E5', 'D5', null, 'F4', 'E5', 'D5', 'C5', null, 'E4', 'D5', 'C5', 'B4', null, 'E4', 'E5', null,
+    ],
+    bass: [
+      null, null, null, null, null, null, null, null, 'A2', 'E3', 'A3', null, null, 'E2', 'E3', 'Gs3',
+      null, null, 'A2', 'E3', 'A3', null, null, null, null, null, null, null, null, 'A2', 'E3', 'A3',
+      null, null, 'E2', 'E3', 'Gs3', null, null, 'A2', 'E3', 'A3', null, null, 'C3', 'G3', 'C4', null,
+      'G2', 'G3', 'B3', null, 'A2', 'E3', 'A3', null, 'E2', 'E3', 'Gs3', null, 'E3', null, null, null,
+    ],
+  },
+
+  // 4. Canon in D (Pachelbel — beloved Baroque sequence)
+  'canon-in-d': {
+    beatMs: 280,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'Fs5', null, 'E5', null, 'D5', null, 'Cs5', null, 'B4', null, 'A4', null, 'B4', null, 'Cs5', null,
+      'D5', 'Fs5', 'A5', 'G5', 'Fs5', 'D5', 'Fs5', 'E5', 'D5', 'B4', 'D5', 'A5', 'G5', 'B5', 'A5', 'G5',
+      'Fs5', 'D5', 'E5', 'Cs5', 'D5', 'Fs5', 'A5', 'A4', 'B4', 'G4', 'A4', 'Fs4', 'G4', 'D5', 'Cs5', 'E5',
+      'D5', 'Fs5', 'G5', 'E5', 'Fs5', 'D5', 'A5', 'G5', 'Fs5', 'G5', 'Fs5', 'E5', 'D5', null, null, null,
+    ],
+    bass: [
+      'D3', null, 'A2', null, 'B2', null, 'Fs2', null, 'G2', null, 'D2' in NOTE_FREQ ? 'D2' : 'D3', null, 'G2', null, 'A2', null,
+      'D3', 'A3', 'A2', 'E3', 'B2', 'Fs3', 'Fs2', 'Cs3', 'G2', 'D3', 'D3', 'A3', 'G2', 'D3', 'A2', 'E3',
+      'D3', 'Fs3', 'A2', 'E3', 'B2', 'D3', 'Fs2', 'Cs3', 'G2', 'B2', 'D3', 'Fs3', 'G2', 'B2', 'A2', 'Cs3',
+      'D3', 'A3', 'A2', 'E3', 'B2', 'Fs3', 'Fs2', 'Cs3', 'G2', 'D3', 'D3', 'A2', 'D3', null, null, null,
+    ],
+    harmony: [
+      'D4', null, 'Cs4', null, 'B3', null, 'A3', null, 'G3', null, 'Fs3', null, 'G3', null, 'A3', null,
+      'Fs4', null, 'E4', null, 'D4', null, 'Cs4', null, 'B3', null, 'A3', null, 'B3', null, 'Cs4', null,
+      'D4', null, 'Cs4', null, 'D4', null, 'Cs4', null, 'B3', null, 'A3', null, 'B3', null, 'A3', null,
+      'A4', null, 'G4', null, 'Fs4', null, 'E4', null, 'D4', null, 'D4', null, 'Fs4', null, null, null,
+    ],
+  },
+
+  // 5. Turkish March / Rondo Alla Turca (Mozart — lively A minor!)
+  'turkish-march': {
+    beatMs: 175,
+    melodyWave: 'square',
+    bassWave: 'triangle',
+    melody: [
+      'B4', 'A4', 'Gs4', 'A4', 'C5', null, 'D5', 'C5', 'B4', 'C5', 'E5', null,
+      'F5', 'E5', 'Eb5', 'E5', 'B5', 'A5', 'Gs5', 'A5', 'B5', 'A5', 'Gs5', 'A5',
+      'C6', null, 'A5', 'C6', 'G5', 'A5', 'B5', 'A5', 'G5', 'A5', 'B5', 'A5',
+      'G5', 'Fs5', 'E5', null, 'B4', 'A4', 'Gs4', 'A4', 'C5', null, 'A4', null,
+    ],
+    bass: [
+      null, null, null, null, 'A2', 'E3', null, null, null, null, 'A2', 'E3',
+      null, null, null, null, 'A2', 'E3', 'A3', 'E3', 'A2', 'E3', 'A3', 'E3',
+      'A2', 'E3', 'A3', 'E3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3',
+      'B2', 'Fs3', 'E3', null, 'A2', 'E3', 'A2', 'E3', 'A2', 'E3', 'A2', null,
+    ],
+  },
+
+  // 6. Eine Kleine Nachtmusik (Mozart — sparkling G major!)
+  'eine-kleine': {
+    beatMs: 195,
+    melodyWave: 'triangle',
+    bassWave: 'square',
+    melody: [
+      'G5', null, 'D5', 'G5', null, 'D5', 'G5', 'D5', 'G5', 'B5', 'D6', null,
+      'C6', null, 'A5', 'C6', null, 'A5', 'C6', 'A5', 'Fs5', 'A5', 'D5', null,
+      'G5', 'G5', 'G5', 'B5', 'A5', 'G5', 'G5', 'Fs5', 'Fs5', 'A5', 'C6', 'Fs5',
+      'A5', 'G5', 'G5', 'B5', 'A5', 'G5', 'Fs5', 'E5', 'D5', 'G5', null, null,
+    ],
+    bass: [
+      'G3', null, 'D3', 'G3', null, 'D3', 'G3', 'D3', 'G3', 'B3', 'D4', null,
+      'D3', null, 'A3', 'D3', null, 'A3', 'D3', 'Fs3', 'A3', 'Fs3', 'D3', null,
+      'G3', 'D4', 'B3', 'D4', 'C3', 'G3', 'D3', 'A3', 'D3', 'A3', 'Fs3', 'A3',
+      'G3', 'D4', 'B3', 'D4', 'C3', 'E3', 'D3', 'Fs3', 'G3', 'G2', null, null,
+    ],
+  },
+
+  // 7. Minuet in G (Bach / Petzold — courtly 3/4)
+  'minuet-in-g': {
+    beatMs: 255,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'D5', null, 'G4', 'A4', 'B4', 'C5', 'D5', null, 'G4', null, 'G4', null,
+      'E5', null, 'C5', 'D5', 'E5', 'Fs5', 'G5', null, 'G4', null, 'G4', null,
+      'C5', null, 'D5', 'C5', 'B4', 'A4', 'B4', null, 'C5', 'B4', 'A4', 'G4',
+      'Fs4', null, 'G4', 'A4', 'B4', 'G4', 'A4', null, null, null, null, null,
+    ],
+    bass: [
+      'G3', null, 'B3', null, 'D4', null, 'B3', null, 'G3', null, 'B3', null,
+      'C3', null, 'E3', null, 'G3', null, 'B3', null, 'G3', null, 'B3', null,
+      'A3', null, 'Fs3', null, 'G3', null, 'G3', null, 'B3', null, 'G3', null,
+      'D3', null, 'Fs3', null, 'A3', null, 'D3', 'A3', 'Fs3', 'D3', null, null,
+    ],
+  },
+
+  // 8. Toccata & Fugue in D Minor (Bach — dramatic Baroque organ)
+  'toccata-fugue': {
+    beatMs: 205,
+    melodyWave: 'sawtooth',
+    bassWave: 'square',
+    melody: [
+      'A5', 'G5', 'A5', null, 'G5', 'F5', 'E5', 'D5', 'Cs5', null, 'D5', null, null, null, null, null,
+      'A4', 'G4', 'A4', null, 'E4', 'F4', 'Cs4', 'D4', null, null, null, null, 'D5', 'F5', 'A5', 'D6',
+      'Cs6', 'A5', 'G5', 'E5', 'F5', 'D5', 'A4', 'F4', 'G4', 'Bb4', 'D5', 'G5', 'E5', 'Cs5', 'A4', 'E5',
+      'F5', 'A5', 'D6', 'C6', 'Bb5', 'A5', 'G5', 'F5', 'E5', 'D5', 'Cs5', 'E5', 'D5', null, null, null,
+    ],
+    bass: [
+      'D3', null, 'D3', null, null, null, null, null, 'A2', null, 'D3', null, 'D3', 'A2', 'F2', 'D3',
+      'A2', null, 'A2', null, null, null, 'A2', 'D3', null, 'D3', 'F3', 'A3', 'D3', null, 'F3', null,
+      'A2', null, 'Cs3', null, 'D3', null, 'F3', null, 'G2', null, 'Bb2', null, 'A2', null, 'E3', null,
+      'D3', 'A3', 'F3', 'A3', 'G2', 'D3', 'Bb2', 'D3', 'A2', 'E3', 'A2', 'E3', 'D3', null, null, null,
+    ],
+  },
+
+  // 9. Vivaldi — Spring (bright E major allegro)
+  'spring-vivaldi': {
+    beatMs: 200,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'E5', 'Gs5', 'Gs5', 'Gs5', 'Fs5', 'E5', 'B5', null, 'B5', 'A5', 'Gs5', 'Gs5', 'Gs5', 'Fs5', 'E5', 'B5',
+      null, 'B5', 'A5', 'Gs5', 'A5', 'B5', 'A5', 'Gs5', 'Fs5', 'Eb5', 'B4', null, 'E5', 'Gs5', 'Gs5', 'Gs5',
+      'Fs5', 'E5', 'B5', null, 'B5', 'A5', 'Gs5', 'Gs5', 'Gs5', 'Fs5', 'E5', 'B5', 'Gs5', 'Fs5', 'E5', null,
+    ],
+    bass: [
+      'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3',
+      'E3', 'B3', 'E3', 'B3', 'A2', 'E3', 'B2', 'Fs3', 'B2', 'Fs3', 'B2', null, 'E3', 'B3', 'E3', 'B3',
+      'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'E3', 'B3', 'A2', 'B2', 'E3', 'B3', 'B2', 'Fs3', 'E3', null,
+    ],
+  },
+
+  // 10. Vivaldi — Winter (crisp F minor shivering strings)
+  'winter-vivaldi': {
+    beatMs: 175,
+    melodyWave: 'sawtooth',
+    bassWave: 'triangle',
+    melody: [
+      'C5', 'C5', 'C5', 'C5', 'C5', 'C5', 'C5', 'C5', 'Db5', 'Db5', 'Db5', 'Db5', 'Db5', 'Db5', 'Db5', 'Db5',
+      'E5', 'E5', 'E5', 'E5', 'F5', 'F5', 'F5', 'F5', 'G5', 'F5', 'Eb5', 'Db5', 'C5', 'Bb4', 'Ab4', 'G4',
+      'F5', 'C5', 'Ab5', 'F5', 'G5', 'Eb5', 'Bb5', 'G5', 'Ab5', 'F5', 'C6', 'Ab5', 'G5', 'F5', 'E5', 'C5',
+    ].map((n) => (n === 'Db5' ? 'Cs5' : n === 'Ab4' ? 'Gs4' : n === 'Ab5' ? 'Gs5' : n)),
+    bass: [
+      'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3',
+      'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'F3', 'C3', 'C3', 'C3', 'C3', 'C3', 'C3', 'C3', 'C3',
+      'F3', 'C4', 'F3', 'C4', 'Eb3', 'Bb3', 'Eb3', 'Bb3', 'Cs3', 'Gs3', 'Cs3', 'Gs3', 'C3', 'G3', 'C3', null,
+    ],
+  },
+
+  // 11. The Blue Danube Waltz (Strauss — sweeping Viennese 3/4!)
+  'blue-danube': {
+    beatMs: 255,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'D5', 'Fs5', 'A5',  'A5', null, 'A5',  'Fs5', null, 'Fs5',  'D5', null, null,
+      'D5', 'Fs5', 'A5',  'A5', null, 'A5',  'G5',  null, 'G5',   'E5', null, null,
+      'Cs5', 'E5', 'B5',  'B5', null, 'B5',  'G5',  null, 'G5',   'E5', null, null,
+      'Cs5', 'E5', 'B5',  'B5', null, 'B5',  'A5',  null, 'Fs5',  'D5', null, null,
+    ],
+    bass: [
+      'D3', 'A3', 'A3',   'D3', 'A3', 'A3',  'D3', 'A3', 'A3',    'D3', 'A3', 'A3',
+      'D3', 'A3', 'A3',   'A2', 'E3', 'E3',  'A2', 'E3', 'E3',    'A2', 'E3', 'E3',
+      'A2', 'E3', 'E3',   'A2', 'E3', 'E3',  'A2', 'E3', 'E3',    'A2', 'E3', 'E3',
+      'A2', 'E3', 'E3',   'A2', 'E3', 'E3',  'D3', 'A3', 'A3',    'D3', 'A3', 'D3',
+    ],
+    harmony: [
+      null, 'D4', 'Fs4',  null, 'D4', 'Fs4', null, 'D4', 'Fs4',   null, 'D4', 'Fs4',
+      null, 'D4', 'Fs4',  null, 'Cs4', 'G4', null, 'Cs4', 'G4',   null, 'Cs4', 'G4',
+      null, 'Cs4', 'G4',  null, 'Cs4', 'G4', null, 'Cs4', 'G4',   null, 'Cs4', 'G4',
+      null, 'Cs4', 'G4',  null, 'Cs4', 'G4', null, 'D4', 'Fs4',   null, 'Fs4', null,
+    ],
+  },
+
+  // 12. Swan Lake Theme (Tchaikovsky — sweeping B minor ballet)
+  'swan-lake': {
+    beatMs: 285,
+    melodyWave: 'sine',
+    bassWave: 'triangle',
+    melody: [
+      'Fs5', null, null, 'B4', 'Cs5', 'D5', 'E5', 'Fs5', null, 'D5', 'Fs5', null,
+      'D5', 'Fs5', null, 'B4', 'D5', 'B4', 'G4', 'D5', 'B4', null, null, 'E5',
+      'D5', 'Cs5', 'Fs5', null, null, 'B4', 'Cs5', 'D5', 'E5', 'Fs5', null, 'D5',
+      'Fs5', null, 'D5', 'G5', 'Fs5', 'E5', 'D5', 'Cs5', 'B4', null, null, null,
+    ],
+    bass: [
+      'B2', 'Fs3', 'B3', 'Fs3', 'B2', 'Fs3', 'B3', 'Fs3', 'B2', 'Fs3', 'B3', 'Fs3',
+      'G2', 'D3', 'G3', 'D3', 'E2', 'B2', 'E3', 'B2', 'B2', 'Fs3', 'B3', 'Fs3',
+      'Fs2', 'Cs3', 'B2', 'Fs3', 'B3', 'Fs3', 'B2', 'Fs3', 'B3', 'Fs3', 'B2', 'Fs3',
+      'G2', 'D3', 'E2', 'B2', 'Fs2', 'Cs3', 'Fs3', 'Cs3', 'B2', 'Fs3', 'B2', null,
+    ],
+  },
+
+  // 13. Dance of the Sugar Plum Fairy (Tchaikovsky — celesta E minor!)
+  'sugar-plum': {
+    beatMs: 230,
+    melodyWave: 'sine',
+    bassWave: 'triangle',
+    melody: [
+      null, 'G5', 'E5', 'G5', 'Fs5', null, 'Eb5', null, 'E5', null, 'D5', 'D5', 'D5', null, 'Cs5', 'Cs5',
+      'Cs5', null, 'C5', 'C5', 'C5', null, 'B4', 'E5', 'C5', 'E5', 'B4', null, null, null, null, null,
+      null, 'G5', 'E5', 'G5', 'B5', null, 'G5', null, 'Fs5', null, 'E5', 'Eb5', 'E5', null, 'B4', null,
+      'C5', 'D5', 'E5', 'Fs5', 'G5', 'A5', 'B5', 'G5', 'Fs5', 'Eb5', 'E5', null, null, null, null, null,
+    ],
+    bass: [
+      'E3', null, 'B3', null, 'E3', null, 'B2', null, 'E3', null, 'G3', null, 'E3', null, 'A3', null,
+      'E3', null, 'A3', null, 'C3', null, 'B2', null, 'A2', null, 'B2', null, 'E3', 'B2', 'E3', null,
+      'E3', null, 'B3', null, 'G3', null, 'E3', null, 'B2', null, 'E3', null, 'G3', null, 'B2', null,
+      'A2', null, 'C3', null, 'B2', null, 'E3', null, 'B2', null, 'E3', null, 'E3', null, null, null,
+    ],
+  },
+
+  // 14. In the Hall of the Mountain King (Grieg — sneaky B minor march)
+  'hall-mountain-king': {
+    beatMs: 215,
+    melodyWave: 'square',
+    bassWave: 'triangle',
+    melody: [
+      'B3', 'Cs4', 'D4', 'E4', 'Fs4', 'D4', 'Fs4', null,
+      'F4', 'Cs4', 'F4', null, 'E4', 'C4', 'E4', null,
+      'B3', 'Cs4', 'D4', 'E4', 'Fs4', 'D4', 'Fs4', 'B4',
+      'A4', 'Fs4', 'D4', 'Fs4', 'A4', null, null, null,
+      'B4', 'Cs5', 'D5', 'E5', 'Fs5', 'D5', 'Fs5', null,
+      'G5', 'E5', 'G5', null, 'Fs5', 'D5', 'Fs5', null,
+      'B4', 'Cs5', 'D5', 'E5', 'Fs5', 'D5', 'Fs5', 'B5',
+      'A5', 'Fs5', 'D5', 'Fs5', 'B4', null, null, null,
+    ],
+    bass: [
+      'B2', null, 'Fs2', null, 'B2', null, 'Fs2', null,
+      'B2', null, 'Fs2', null, 'B2', null, 'Fs2', null,
+      'B2', null, 'Fs2', null, 'B2', null, 'Fs2', null,
+      'D3', null, 'A2', null, 'D3', null, 'A2', null,
+      'B2', 'Fs3', 'B2', 'Fs3', 'B2', 'Fs3', 'B2', 'Fs3',
+      'E3', 'B3', 'E3', 'B3', 'B2', 'Fs3', 'B2', 'Fs3',
+      'B2', 'Fs3', 'B2', 'Fs3', 'B2', 'Fs3', 'B2', 'Fs3',
+      'Fs2', 'Cs3', 'Fs2', 'Cs3', 'B2', null, null, null,
+    ],
+  },
+
+  // 15. Ode to Joy (Beethoven — triumphant D major anthem)
+  'ode-to-joy': {
+    beatMs: 260,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'Fs5', 'Fs5', 'G5', 'A5',  'A5', 'G5', 'Fs5', 'E5',
+      'D5', 'D5', 'E5', 'Fs5',   'Fs5', null, 'E5', 'E5',
+      'Fs5', 'Fs5', 'G5', 'A5',  'A5', 'G5', 'Fs5', 'E5',
+      'D5', 'D5', 'E5', 'Fs5',   'E5', null, 'D5', 'D5',
+      'E5', 'E5', 'Fs5', 'D5',   'E5', 'Fs5', 'G5', 'Fs5',
+      'D5', 'E5', 'Fs5', 'G5',   'Fs5', 'E5', 'D5', 'E5',
+      'Fs5', 'Fs5', 'G5', 'A5',  'A5', 'G5', 'Fs5', 'E5',
+      'D5', 'D5', 'E5', 'Fs5',   'E5', null, 'D5', null,
+    ],
+    bass: [
+      'D3', 'A3', 'D3', 'A3',    'D3', 'A3', 'A2', 'E3',
+      'D3', 'A3', 'D3', 'A3',    'A2', 'E3', 'A2', 'E3',
+      'D3', 'A3', 'D3', 'A3',    'D3', 'A3', 'A2', 'E3',
+      'D3', 'A3', 'G2', 'D3',    'A2', 'E3', 'D3', 'A3',
+      'A2', 'E3', 'D3', 'A3',    'A2', 'E3', 'D3', 'A3',
+      'G2', 'D3', 'A2', 'E3',    'D3', 'G2', 'A2', 'A2',
+      'D3', 'A3', 'D3', 'A3',    'D3', 'A3', 'A2', 'E3',
+      'D3', 'A3', 'G2', 'D3',    'A2', 'E3', 'D3', null,
+    ],
+  },
+
+  // 16. Clair de Lune (Debussy — dreamy impressionist arpeggios in D♭ / C# major)
+  'clair-de-lune': {
+    beatMs: 315,
+    melodyWave: 'sine',
+    bassWave: 'sine',
+    melody: [
+      null, 'F5', 'Cs5', null, 'Eb5', 'Cs5', 'Eb5', 'Cs5', null, 'C5', 'Cs5', 'C5',
+      'Bb4', 'C5', 'Bb4', null, 'Gs4', 'Bb4', 'Gs4', 'F4', 'Gs4', 'F4', null, null,
+      null, 'F5', 'Eb5', 'Cs5', 'F5', 'Eb5', 'Cs5', 'Bb4', 'Cs5', 'Bb4', 'Gs4', null,
+      'F4', 'Gs4', 'C5', 'Eb5', 'F5', 'Gs5', 'F5', 'Eb5', 'Cs5', null, null, null,
+    ],
+    bass: [
+      'Cs3', 'Gs3', 'F4', null, 'Cs3', 'Gs3', 'F4', null, 'C3', 'Gs3', 'Eb4', null,
+      'Bb2', 'F3', 'Cs4', null, 'Gs2', 'Eb3', 'C4', null, 'Fs2', 'Cs3', 'Bb3', null,
+      'F2', 'C3', 'Gs3', null, 'Bb2', 'F3', 'Cs4', null, 'Eb3', 'Bb3', 'G4', null,
+      'Gs2', 'Eb3', 'C4', null, 'Cs3', 'Gs3', 'F4', null, 'Cs3', null, null, null,
+    ],
+  },
+
+  // 17. Gymnopédie No. 1 (Satie — serene minimalist waltz)
+  'gymnopedie': {
+    beatMs: 340,
+    melodyWave: 'sine',
+    bassWave: 'triangle',
+    melody: [
+      null, null, null,  null, null, null,  null, 'Fs5', 'A5',  'G5', 'Fs5', 'Cs5',
+      'B4', 'Cs5', 'D5', 'A4', null, null,  'Fs4', null, null,  null, null, null,
+      null, 'Fs5', 'A5', 'G5', 'Fs5', 'Cs5', 'B4', 'Cs5', 'D5', 'A4', null, null,
+      'Cs5', null, null, 'Fs5', null, null, 'E4', null, null,   'D5', null, null,
+    ],
+    bass: [
+      'G2', 'B3', 'D4',  'D3', 'A3', 'Cs4', 'G2', 'B3', 'D4',   'D3', 'A3', 'Cs4',
+      'G2', 'B3', 'D4',  'D3', 'A3', 'Cs4', 'G2', 'B3', 'D4',   'D3', 'A3', 'Cs4',
+      'G2', 'B3', 'D4',  'D3', 'A3', 'Cs4', 'G2', 'B3', 'D4',   'D3', 'A3', 'Cs4',
+      'Fs2', 'Cs3', 'A3', 'B2', 'Fs3', 'D4', 'E2', 'B2', 'G3',  'D3', 'A3', 'Fs4',
+    ],
+  },
+
+  // 18. Habanera from Carmen (Bizet — chromatic swagger in D minor!)
+  'carmen-habanera': {
+    beatMs: 245,
+    melodyWave: 'triangle',
+    bassWave: 'square',
+    melody: [
+      'D5', null, 'Cs5', 'C5', 'B4', 'Bb4', 'A4', 'Gs4', 'G4', 'Fs4', 'F4', 'E4', 'D4', null, null, null,
+      'D5', null, 'Cs5', 'C5', 'B4', 'Bb4', 'A4', 'Gs4', 'G4', 'F4', 'E4', 'F4', 'A4', null, null, null,
+      'Fs5', null, 'Fs5', 'E5', 'D5', 'Cs5', 'D5', 'E5', 'Fs5', 'G5', 'A5', 'G5', 'Fs5', 'E5', 'D5', null,
+      'D5', 'E5', 'Fs5', 'G5', 'A5', 'Fs5', 'E5', 'Cs5', 'D5', null, null, null, null, null, null, null,
+    ],
+    bass: [
+      'D3', null, 'A3', 'F3', 'D3', null, 'A3', 'F3', 'D3', null, 'A3', 'F3', 'D3', null, 'A3', 'F3',
+      'D3', null, 'A3', 'F3', 'G3', null, 'D4', 'Bb3', 'A2', null, 'E3', 'Cs3', 'D3', null, 'A3', 'F3',
+      'D3', null, 'A3', 'Fs3', 'D3', null, 'A3', 'Fs3', 'G3', null, 'D4', 'B3', 'D3', null, 'A3', 'Fs3',
+      'G3', null, 'D4', 'B3', 'A2', null, 'E3', 'Cs3', 'D3', null, 'A3', 'Fs3', 'D3', null, null, null,
+    ],
+  },
+
+  // 19. William Tell Overture (Rossini — galloping Allegro finale!)
+  'william-tell': {
+    beatMs: 145,
+    melodyWave: 'square',
+    bassWave: 'triangle',
+    melody: [
+      'B4', 'B4', 'B4', null, 'B4', 'B4', 'B4', null, 'B4', 'B4', 'E5', 'Fs5', 'Gs5', null, 'B4', 'B4',
+      'B4', null, 'B4', 'B4', 'E5', 'Fs5', 'Gs5', null, 'E5', 'Gs5', 'B5', 'A5', 'Gs5', 'Fs5', 'E5', 'Fs5',
+      'B4', 'B4', 'B4', null, 'B4', 'B4', 'B4', null, 'B4', 'B4', 'E5', 'Fs5', 'Gs5', null, 'Gs5', 'Gs5',
+      'B5', 'A5', 'Gs5', 'Fs5', 'E5', 'Eb5', 'E5', 'Fs5', 'E5', null, 'E5', null, null, null, null, null,
+    ],
+    bass: [
+      'E3', null, 'B2', null, 'E3', null, 'B2', null, 'E3', null, 'E3', null, 'E3', null, 'B2', null,
+      'E3', null, 'B2', null, 'E3', null, 'E3', null, 'E3', null, 'B2', null, 'B2', null, 'B2', null,
+      'E3', null, 'B2', null, 'E3', null, 'B2', null, 'E3', null, 'E3', null, 'E3', null, 'E3', null,
+      'A2', null, 'B2', null, 'E3', null, 'B2', null, 'E3', null, 'E3', null, null, null, null, null,
+    ],
+  },
+
+  // 20. Hungarian Dance No. 5 (Brahms — fiery G minor gypsy romance!)
+  'hungarian-dance': {
+    beatMs: 215,
+    melodyWave: 'sawtooth',
+    bassWave: 'triangle',
+    melody: [
+      'D5', null, 'G5', null, 'Bb5', null, 'G5', null, 'Fs5', 'G5', 'A5', 'G5', 'Fs5', null, 'D5', null,
+      'Eb5', null, 'C5', null, 'D5', null, 'Bb4', null, 'A4', 'Bb4', 'C5', 'A4', 'G4', null, null, null,
+      'D5', 'G5', 'Bb5', 'D6', 'C6', 'Bb5', 'A5', 'G5', 'Fs5', 'A5', 'D5', 'Fs5', 'G5', 'Bb5', 'D5', null,
+      'Eb5', 'G5', 'C6', 'Bb5', 'A5', 'G5', 'Fs5', 'E5', 'D5', 'Fs5', 'A5', 'Fs5', 'G5', null, null, null,
+    ],
+    bass: [
+      'G2', 'D3', 'G3', 'D3', 'G2', 'D3', 'G3', 'D3', 'D3', 'A3', 'Fs3', 'A3', 'D3', 'A3', 'Fs3', 'A3',
+      'C3', 'G3', 'Eb3', 'G3', 'G2', 'D3', 'Bb2', 'D3', 'D3', 'A3', 'Fs3', 'A3', 'G2', 'D3', 'G2', null,
+      'G2', 'D3', 'Bb2', 'D3', 'C3', 'G3', 'Eb3', 'G3', 'D3', 'A3', 'Fs3', 'A3', 'G2', 'D3', 'Bb2', 'D3',
+      'C3', 'G3', 'Eb3', 'G3', 'D3', 'A3', 'Fs3', 'A3', 'D3', 'A3', 'Fs3', 'A3', 'G2', null, null, null,
+    ],
+  },
 };
 
 class ChiptuneAudioEngine {
@@ -189,7 +523,7 @@ class ChiptuneAudioEngine {
   private prefs: AudioPrefs = { musicEnabled: true, sfxEnabled: true };
   private waltzTimer: number | null = null;
   private step = 0;
-  private currentTrack: MusicTrackId = 'title';
+  private currentTrack: MusicTrackId = 'royal-waltz';
   private isRunning = false;
 
   private ensureContext(): AudioContext | null {
@@ -205,6 +539,14 @@ class ChiptuneAudioEngine {
       void this.ctx.resume();
     }
     return this.ctx;
+  }
+
+  public getCurrentTrack(): MusicTrackId {
+    return this.currentTrack;
+  }
+
+  public isPlaying(): boolean {
+    return this.isRunning;
   }
 
   public setPrefs(prefs: AudioPrefs): void {
@@ -231,9 +573,23 @@ class ChiptuneAudioEngine {
     }
   }
 
+  /**
+   * Immediately plays a chosen track (used by the Royal Music Room jukebox!)
+   */
+  public playTrack(trackId: MusicTrackId): void {
+    this.currentTrack = trackId;
+    this.step = 0;
+    this.ensureContext();
+    this.stopMusic();
+    if (this.prefs.musicEnabled) {
+      this.startMusic();
+    }
+  }
+
   public unlockAndMaybeStartMusic(trackId?: MusicTrackId): void {
     if (trackId) {
       this.currentTrack = trackId;
+      this.step = 0;
     }
     this.ensureContext();
     if (this.prefs.musicEnabled) {
@@ -249,7 +605,7 @@ class ChiptuneAudioEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const score = TRACKS[this.currentTrack] ?? ROYAL_SALON_WALTZ;
+    const score = TRACKS[this.currentTrack] ?? TRACKS['royal-waltz'];
     this.isRunning = true;
 
     const tick = () => {
@@ -262,17 +618,23 @@ class ChiptuneAudioEngine {
       const bass = score.bass[idx];
       const harm = score.harmony ? score.harmony[idx] : null;
       const now = activeCtx.currentTime;
+      const noteDur = Math.max(0.16, (score.beatMs / 1000) * 0.92);
 
       if (mel && NOTE_FREQ[mel]) {
-        const vol = score.melodyWave === 'square' ? 0.032 : 0.052;
-        this.playTone(activeCtx, NOTE_FREQ[mel], score.melodyWave, now, 0.23, vol);
+        const vol =
+          score.melodyWave === 'sawtooth'
+            ? 0.026
+            : score.melodyWave === 'square'
+              ? 0.03
+              : 0.052;
+        this.playTone(activeCtx, NOTE_FREQ[mel], score.melodyWave, now, noteDur, vol);
       }
       if (bass && NOTE_FREQ[bass]) {
-        const vol = score.bassWave === 'square' ? 0.024 : 0.045;
-        this.playTone(activeCtx, NOTE_FREQ[bass], score.bassWave, now, 0.22, vol);
+        const vol = score.bassWave === 'square' ? 0.022 : 0.044;
+        this.playTone(activeCtx, NOTE_FREQ[bass], score.bassWave, now, noteDur, vol);
       }
       if (harm && NOTE_FREQ[harm]) {
-        this.playTone(activeCtx, NOTE_FREQ[harm], 'sine', now, 0.18, 0.022);
+        this.playTone(activeCtx, NOTE_FREQ[harm], 'sine', now, noteDur * 0.85, 0.02);
       }
 
       this.step += 1;

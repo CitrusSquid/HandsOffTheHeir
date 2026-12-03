@@ -1,27 +1,28 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Ban,
   Check,
+  Delete,
   Heart,
   Pause,
   Play,
   RotateCcw,
-  Undo2,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import { audioEngine } from '../game/audioEngine';
 import {
-  applyRationalOp,
   dealHand24,
+  evaluateEquation24,
   formatRational,
-  isTwentyFour,
-  type CardItem24,
   type Hand24,
-  type Op24,
 } from '../game/game24Engine';
-import { generateProceduralSuitor, pickRandomLossRemark } from '../game/mathEngine';
+import {
+  generateProceduralSuitor,
+  pickRandomLossRemark,
+  pickRandomLuxuryTheme,
+} from '../game/mathEngine';
 import { drawDanceScene } from '../game/pixelArt';
 import type {
   AudioPrefs,
@@ -42,25 +43,18 @@ interface Game24ScreenProps {
   onExit: () => void;
 }
 
-interface SlotCard24 extends CardItem24 {
-  formula?: string;
-}
-
-type FourSlots = [
-  SlotCard24 | null,
-  SlotCard24 | null,
-  SlotCard24 | null,
-  SlotCard24 | null,
-];
-
 const MAX_MISTAKES = 3;
 const FLEE_MS = 650;
 const AUTOSKIP_MS = 640;
 const MISTAKE_FLASH_MS = 1600;
-const OPS: Op24[] = ['+', '-', '×', '÷'];
 
-function handToSlots(hand: Hand24): FourSlots {
-  return [hand.cards[0] ?? null, hand.cards[1] ?? null, hand.cards[2] ?? null, hand.cards[3] ?? null];
+type TokenKind = 'card' | 'op';
+
+interface EquationToken {
+  id: string;
+  kind: TokenKind;
+  text: string;
+  cardIndex?: number;
 }
 
 export const Game24Screen: React.FC<Game24ScreenProps> = ({
@@ -80,17 +74,15 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     generateProceduralSuitor(1)
   );
   const [hand, setHand] = useState<Hand24>(() => dealHand24(mode, 1));
-  const [slots, setSlots] = useState<FourSlots>(() => handToSlots(hand));
-  const [history, setHistory] = useState<FourSlots[]>([]);
-  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
-  const [selectedOp, setSelectedOp] = useState<Op24 | null>(null);
+  const [tokens, setTokens] = useState<EquationToken[]>([]);
+  const [rawTyped, setRawTyped] = useState<string>('');
 
-  // Non-layout-shifting status shown directly inside the fixed-height Equation Staging Bar
   const [stageResult, setStageResult] = useState<{
-    status: 'correct' | 'wrong' | 'warn';
+    status: 'correct' | 'wrong';
     text: string;
   } | null>(null);
   const [auraOverlayText, setAuraOverlayText] = useState<string | null>(null);
+  const [showHelperHint, setShowHelperHint] = useState(false);
 
   const [mistakes, setMistakes] = useState(0);
   const [streakCount, setStreakCount] = useState(0);
@@ -117,6 +109,39 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
   const finishedRef = useRef<boolean>(false);
   const canvasBoxRef = useRef<HTMLDivElement | null>(null);
 
+  // Unified expression string (supports both tapping cards/buttons and free keyboard typing!)
+  const expression = useMemo(() => {
+    if (rawTyped.length > 0) return rawTyped;
+    return tokens.map((t) => t.text).join('');
+  }, [rawTyped, tokens]);
+
+  const cardValues = useMemo(() => hand.cards.map((c) => c.value), [hand.cards]);
+
+  // Silent BODMAS evaluation on every single edit — NEVER penalizes wrong/incomplete sequences!
+  const evalResult = useMemo(
+    () => evaluateEquation24(expression, cardValues),
+    [expression, cardValues]
+  );
+
+  // Track which card slots are currently used in token mode (or matched by value in keyboard mode)
+  const usedCardIndices = useMemo(() => {
+    const used = new Set<number>();
+    if (rawTyped.length === 0) {
+      for (const tok of tokens) {
+        if (tok.kind === 'card' && tok.cardIndex !== undefined) {
+          used.add(tok.cardIndex);
+        }
+      }
+      return used;
+    }
+    const nums = rawTyped.match(/\d+/g)?.map(Number) ?? [];
+    for (const num of nums) {
+      const idx = hand.cards.findIndex((c, i) => !used.has(i) && c.value === num);
+      if (idx !== -1) used.add(idx);
+    }
+    return used;
+  }, [hand.cards, rawTyped, tokens]);
+
   const stateRef = useRef({
     mistakes,
     suitorsRemaining,
@@ -131,9 +156,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     fastStreak,
     currentSuitor,
     hand,
-    slots,
-    selectedSlot,
-    selectedOp,
     phase,
     paused,
   });
@@ -151,9 +173,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     fastStreak,
     currentSuitor,
     hand,
-    slots,
-    selectedSlot,
-    selectedOp,
     phase,
     paused,
   };
@@ -166,11 +185,10 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     handCounterRef.current += 1;
     const nextHand = dealHand24(mode, handCounterRef.current);
     setHand(nextHand);
-    setSlots(handToSlots(nextHand));
-    setHistory([]);
-    setSelectedSlot(null);
-    setSelectedOp(null);
+    setTokens([]);
+    setRawTyped('');
     setStageResult(null);
+    setShowHelperHint(false);
   }, [mode]);
 
   const concludeDance = useCallback(
@@ -210,6 +228,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
         stars,
         winningSuitor: suitor,
         lossRemark: pickRandomLossRemark(),
+        luxuryTheme: pickRandomLuxuryTheme(),
         newlyUnlockedNames: [],
       });
     },
@@ -275,8 +294,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
       setFastStreak(0);
       setAuraLevel(0);
       setAuraOverlayText(null);
-      setSelectedSlot(null);
-      setSelectedOp(null);
+      setShowHelperHint(false);
       setStageResult({ status: 'wrong', text: message });
       setPhase('mistake-flash');
       setPhaseProgress(0);
@@ -358,6 +376,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
 
       setAuraLevel(nextAuraLevel);
       setFastStreak(nextFastStreak);
+      setShowHelperHint(false);
       setStageResult({ status: 'correct', text: winLabel });
 
       phaseElapsedMsRef.current = 0;
@@ -430,6 +449,13 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     [concludeDance, spawnInteractiveSuitor, stage.fastAnswerMs, stage.suitorCount]
   );
 
+  // Silent Auto-Pass: the moment the player's BODMAS equation uses all 4 cards and equals 24, PASS!
+  useEffect(() => {
+    if (phase === 'waltzing' && !paused && evalResult.isSolved24) {
+      handleCorrectClear(`${expression} = 24`);
+    }
+  }, [evalResult.isSolved24, expression, handleCorrectClear, paused, phase]);
+
   // Steady accumulated rAF loop
   useEffect(() => {
     let rafId = 0;
@@ -452,6 +478,11 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
           elapsedMsRef.current += dt;
           const pct = Math.max(0, Math.min(100, (elapsedMsRef.current / stage.suitorThinkMs) * 100));
           setSuitorProgress(pct);
+
+          // Adagio-only 1-heart helper dancer whispers the solution after 15 seconds!
+          if (stage.difficulty === 'adagio' && s.mistakes === 2 && elapsedMsRef.current >= 15000) {
+            setShowHelperHint(true);
+          }
 
           if (pct >= 100) {
             const h = s.hand;
@@ -476,7 +507,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [stage.suitorThinkMs]);
+  }, [stage.difficulty, stage.suitorThinkMs]);
 
   const handleCanvasDoubleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0 || stateRef.current.paused || finishedRef.current) return;
@@ -498,114 +529,62 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     }
   }, []);
 
-  const handleSlotClick = useCallback(
-    (slotIdx: number) => {
-      const s = stateRef.current;
-      if (s.phase !== 'waltzing' || s.paused) return;
-      const clickedCard = s.slots[slotIdx];
-      if (!clickedCard) return;
-
-      audioEngine.playKeyClick();
-      setStageResult(null);
-
-      // Clicking the currently selected slot deselects it
-      if (s.selectedSlot === slotIdx) {
-        setSelectedSlot(null);
-        setSelectedOp(null);
-        return;
-      }
-
-      // If Slot A and Operator are chosen, combine Slot A (op) Slot B into Slot B!
-      if (s.selectedSlot !== null && s.selectedOp !== null) {
-        const firstCard = s.slots[s.selectedSlot];
-        if (!firstCard) {
-          setSelectedSlot(slotIdx);
-          return;
-        }
-
-        const result = applyRationalOp(firstCard.value, s.selectedOp, clickedCard.value);
-        if (!result) {
-          setStageResult({ status: 'warn', text: 'Cannot divide by 0' });
-          setSelectedOp(null);
-          return;
-        }
-
-        const opChar = s.selectedOp === '-' ? '−' : s.selectedOp;
-        const newCard: SlotCard24 = {
-          id: `comb-${Date.now()}-${Math.random()}`,
-          value: result,
-          label: formatRational(result),
-          formula: `${firstCard.label}${opChar}${clickedCard.label}`,
-          isCombined: true,
-        };
-
-        const nextSlots: FourSlots = [...s.slots] as FourSlots;
-        nextSlots[s.selectedSlot] = null; // Consumed slot stays anchored as empty recessed slot!
-        nextSlots[slotIdx] = newCard;
-
-        setHistory((prev) => [...prev, s.slots]);
-        setSlots(nextSlots);
-        setSelectedOp(null);
-
-        const remainingCards = nextSlots.filter((c): c is SlotCard24 => c !== null);
-        if (remainingCards.length === 1) {
-          setSelectedSlot(null);
-          if (isTwentyFour(newCard.value)) {
-            handleCorrectClear('24!');
-          } else {
-            setStageResult({
-              status: 'warn',
-              text: `= ${formatRational(newCard.value)} (Need 24)`,
-            });
-          }
-        } else {
-          // Auto-select the newly created card so chaining operations is effortless!
-          setSelectedSlot(slotIdx);
-        }
-        return;
-      }
-
-      // Otherwise select this slot as Card A
-      setSelectedSlot(slotIdx);
-    },
-    [handleCorrectClear]
-  );
-
-  const handleOpClick = useCallback((op: Op24) => {
+  const appendCardToken = useCallback((cardIndex: number) => {
     const s = stateRef.current;
     if (s.phase !== 'waltzing' || s.paused) return;
-    if (s.selectedSlot === null) {
-      setStageResult({ status: 'warn', text: 'Pick a card first' });
+    const card = s.hand.cards[cardIndex];
+    if (!card) return;
+
+    audioEngine.playKeyClick();
+    if (rawTyped.length > 0) {
+      setRawTyped((prev) => (prev.length >= 28 ? prev : prev + String(card.value)));
       return;
     }
-    audioEngine.playKeyClick();
-    setStageResult(null);
-    setSelectedOp((prev) => (prev === op ? null : op));
-  }, []);
-
-  const handleUndo = useCallback(() => {
-    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused) return;
-    setHistory((h) => {
-      if (h.length === 0) return h;
-      audioEngine.playBackspace();
-      const prevSlots = h[h.length - 1];
-      setSlots(prevSlots);
-      setSelectedSlot(null);
-      setSelectedOp(null);
-      setStageResult(null);
-      return h.slice(0, -1);
+    setTokens((prev) => {
+      if (prev.some((t) => t.kind === 'card' && t.cardIndex === cardIndex)) {
+        return prev;
+      }
+      return [
+        ...prev,
+        {
+          id: `tok-${Date.now()}-${Math.random()}`,
+          kind: 'card',
+          text: String(card.value),
+          cardIndex,
+        },
+      ];
     });
-  }, []);
+  }, [rawTyped.length]);
 
-  const handleResetHand = useCallback(() => {
+  const appendOpToken = useCallback((symbol: string) => {
     const s = stateRef.current;
     if (s.phase !== 'waltzing' || s.paused) return;
+    audioEngine.playKeyClick();
+    if (rawTyped.length > 0) {
+      setRawTyped((prev) => prev + symbol);
+    } else {
+      setTokens((prev) => [
+        ...prev,
+        { id: `op-${Date.now()}-${Math.random()}`, kind: 'op', text: symbol },
+      ]);
+    }
+  }, [rawTyped.length]);
+
+  const handleDelete = useCallback(() => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused) return;
     audioEngine.playBackspace();
-    setSlots(handToSlots(s.hand));
-    setHistory([]);
-    setSelectedSlot(null);
-    setSelectedOp(null);
-    setStageResult(null);
+    if (rawTyped.length > 0) {
+      setRawTyped((prev) => prev.slice(0, -1));
+    } else {
+      setTokens((prev) => prev.slice(0, -1));
+    }
+  }, [rawTyped.length]);
+
+  const handleClear = useCallback(() => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused) return;
+    audioEngine.playBackspace();
+    setTokens([]);
+    setRawTyped('');
   }, []);
 
   const handleCallImpossible = useCallback(() => {
@@ -618,7 +597,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     }
   }, [handleCorrectClear, mode, triggerMistake]);
 
-  // Desktop keyboard support: 1-4 selects slot, + - * / selects op, Backspace undoes, R resets
+  // Full desktop keyboard typing support for BODMAS equations (0-9, + - * / x ( ), Backspace)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -628,35 +607,36 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
       }
       if (stateRef.current.paused || stateRef.current.phase !== 'waltzing') return;
 
-      if (e.key >= '1' && e.key <= '4') {
+      if (e.key === 'Backspace') {
         e.preventDefault();
-        handleSlotClick(Number(e.key) - 1);
-      } else if (e.key === '+') {
+        handleDelete();
+        return;
+      }
+
+      if (/^[0-9+\-*/xX()]$/.test(e.key)) {
         e.preventDefault();
-        handleOpClick('+');
-      } else if (e.key === '-') {
-        e.preventDefault();
-        handleOpClick('-');
-      } else if (e.key === '*' || e.key.toLowerCase() === 'x') {
-        e.preventDefault();
-        handleOpClick('×');
-      } else if (e.key === '/') {
-        e.preventDefault();
-        handleOpClick('÷');
-      } else if (e.key === 'Backspace' || e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        handleUndo();
-      } else if (e.key.toLowerCase() === 'r') {
-        e.preventDefault();
-        handleResetHand();
+        audioEngine.playKeyClick();
+        const mapped =
+          e.key === '*' || e.key === 'x' || e.key === 'X'
+            ? '×'
+            : e.key === '/'
+              ? '÷'
+              : e.key === '-'
+                ? '−'
+                : e.key;
+        setRawTyped((prev) => {
+          const base = prev.length > 0 ? prev : tokens.map((t) => t.text).join('');
+          return base.length >= 28 ? base : base + mapped;
+        });
+        setTokens([]);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleOpClick, handleResetHand, handleSlotClick, handleUndo]);
+  }, [handleDelete, tokens]);
 
-  const activeCardA = selectedSlot !== null ? slots[selectedSlot] : null;
-  const opDisplay = selectedOp === '-' ? '−' : selectedOp;
+  const liveValueText =
+    evalResult.validSyntax && evalResult.value !== null ? formatRational(evalResult.value) : null;
 
   return (
     <main className="mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden px-2.5 py-1.5 sm:px-5 sm:py-2.5">
@@ -745,6 +725,20 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                 })}
               </div>
 
+              {/* Adagio 1-Heart Helpful Background Dancer Speech Bubble */}
+              {showHelperHint && phase === 'waltzing' && stage.difficulty === 'adagio' && (
+                <div
+                  role="status"
+                  className="pointer-events-none absolute top-[18%] left-[8%] max-w-[78%] border-2 border-[#0E070D] bg-[#FAF0E6] px-2 py-1 text-[10px] sm:text-xs font-extrabold text-[#1A0F18] shadow-[2px_2px_0_#0E070D]"
+                >
+                  Psst… {hand.solvable ? hand.sampleSolution : 'Impossible!'}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 left-4 h-2.5 w-2.5 rotate-45 border-r-2 border-b-2 border-[#0E070D] bg-[#FAF0E6]"
+                  />
+                </div>
+              )}
+
               {auraOverlayText && (
                 <div
                   role="status"
@@ -757,11 +751,11 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
           </div>
         </section>
 
-        {/* Right Column: Reworked Crisp 24 Card Parlor Interface */}
-        <section className="flex min-h-0 flex-col justify-center gap-2 landscape:col-span-6 md:col-span-6">
-          {/* Suitor Name + 2-Line Boast + Reliable Timer Bar */}
+        {/* Right Column: BODMAS 24 Equation Builder */}
+        <section className="flex min-h-0 flex-col justify-center gap-1.5 landscape:col-span-6 md:col-span-6">
+          {/* Suitor Name + 2-Line Boast + Prince Calculating Bar + Live BODMAS Equation Strip */}
           <div
-            className={`pixel-frame bg-[#261724] px-3 py-2 sm:p-3 ${
+            className={`pixel-frame bg-[#261724] px-3 py-1.5 sm:p-2.5 ${
               phase === 'mistake-flash' ? 'animate-shake' : ''
             }`}
           >
@@ -769,190 +763,146 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
               <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
                 {currentSuitor.fullName}
               </h2>
-              <span className="shrink-0 font-[family-name:var(--font-pixel)] text-[10px] text-[#68D391]">
-                Target: 24
+              <span
+                className={`shrink-0 font-[family-name:var(--font-pixel)] text-[9px] uppercase ${
+                  stage.difficulty === 'allegro' ? 'text-[#5CC8FF]' : 'text-[#F3CF7A]'
+                }`}
+              >
+                {stage.difficulty} · Target 24
               </span>
             </div>
-            <p className="mt-0.5 line-clamp-2 h-[2rem] text-[11px] leading-snug sm:text-xs italic text-[#CFAFB9]">
+            <p className="mt-0.5 line-clamp-2 h-[1.85rem] text-[11px] leading-tight sm:text-xs italic text-[#CFAFB9]">
               “{currentSuitor.boast}”
             </p>
-            <div className="mt-1.5 h-2 w-full overflow-hidden border border-[#0E070D] bg-[#1A0F18]">
+
+            {/* Thicker Progress Bar with "Prince Calculating" inside */}
+            <div className="relative mt-1 h-4 w-full overflow-hidden border border-[#0E070D] bg-[#1A0F18]">
               <div
-                className={`h-full ${suitorProgress > 75 ? 'bg-[#F56565]' : 'bg-[#68D391]'}`}
+                className={`h-full ${suitorProgress > 75 ? 'bg-[#F56565]' : 'bg-[#D88AA5]'}`}
                 style={{ width: `${suitorProgress}%` }}
               />
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-[family-name:var(--font-pixel)] text-[9px] leading-none tracking-wide text-[#FAF0E6] drop-shadow-[1px_1px_0_#140912]">
+                Prince Calculating
+              </span>
             </div>
 
-            {/* Live Equation Staging Strip (Fixed Height — NEVER moves up/down!) */}
-            <div className="mt-2 flex h-10 items-center justify-center border-t border-[#5E3B54]/60 pt-2">
+            {/* Live Silently-Evaluated BODMAS Equation Bar (Fixed Height, Zero Penalties) */}
+            <div className="mt-1.5 flex h-10 items-center justify-between gap-2 border-t border-[#5E3B54]/60 pt-1.5">
               {stageResult?.status === 'correct' ? (
-                <div className="inline-flex items-center gap-1.5 font-[family-name:var(--font-pixel)] text-xs sm:text-sm text-[#68D391]">
+                <div className="flex w-full items-center justify-center gap-1.5 font-[family-name:var(--font-pixel)] text-xs sm:text-sm text-[#68D391]">
                   <Check className="h-4 w-4 stroke-[3] shrink-0" aria-label="Correct" />
-                  <span>{stageResult.text}</span>
+                  <span className="truncate">{stageResult.text}</span>
                 </div>
               ) : stageResult?.status === 'wrong' ? (
-                <div className="inline-flex max-w-full items-center gap-1.5 truncate text-xs sm:text-sm font-bold text-[#FC8181]">
+                <div className="flex w-full items-center justify-center gap-1.5 text-xs sm:text-sm font-bold text-[#FC8181]">
                   <X className="h-4 w-4 stroke-[3] shrink-0" aria-label="Incorrect" />
                   <span className="truncate">{stageResult.text}</span>
                 </div>
-              ) : stageResult?.status === 'warn' ? (
-                <span className="text-xs font-bold text-[#F3CF7A]">{stageResult.text}</span>
               ) : (
-                <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold tabular-nums">
-                  <span
-                    className={`inline-flex h-7 min-w-[44px] items-center justify-center border px-2 ${
-                      activeCardA
-                        ? 'border-[#F3CF7A] bg-[#362233] text-[#F3CF7A]'
-                        : 'border-[#5E3B54] bg-[#1A0F18] text-[#CFAFB9]/50'
-                    }`}
+                <>
+                  <div className="flex h-8 min-w-0 flex-1 items-center justify-center overflow-hidden border-2 border-[#6E4762] bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-base sm:text-lg font-extrabold tracking-wide text-[#FAF0E6] tabular-nums">
+                    {expression ? (
+                      <span className="truncate">{expression}</span>
+                    ) : (
+                      <span className="text-xs font-semibold text-[#CFAFB9]/50">
+                        Tap cards &amp; ops to reach 24…
+                      </span>
+                    )}
+                  </div>
+                  <div
+                    aria-live="polite"
+                    className="flex h-8 min-w-[58px] shrink-0 items-center justify-center border border-[#5E3B54] bg-[#1A0F18] px-2 font-[family-name:var(--font-sans)] text-xs sm:text-sm font-extrabold tabular-nums text-[#F3CF7A]"
                   >
-                    {activeCardA ? activeCardA.label : '1st'}
-                  </span>
-                  <span
-                    className={`inline-flex h-7 min-w-[34px] items-center justify-center border px-1.5 ${
-                      opDisplay
-                        ? 'border-[#F2B8C9] bg-[#4A253C] text-[#FAF0E6]'
-                        : 'border-[#5E3B54] bg-[#1A0F18] text-[#CFAFB9]/50'
-                    }`}
-                  >
-                    {opDisplay ?? 'op'}
-                  </span>
-                  <span className="inline-flex h-7 min-w-[44px] items-center justify-center border border-[#5E3B54] bg-[#1A0F18] px-2 text-[#CFAFB9]/50">
-                    2nd
-                  </span>
-                </div>
+                    {liveValueText !== null ? `= ${liveValueText}` : '= ?'}
+                  </div>
+                </>
               )}
             </div>
           </div>
 
-          {/* Fixed-Height Felt Card Table Workspace */}
-          <div className="pixel-frame flex h-[228px] landscape:h-[188px] sm:h-[264px] flex-col justify-between gap-2 bg-[#162C22] p-2 sm:p-3">
-            {/* Anchored 4-Slot Playing Card Row (slots NEVER shift position!) */}
+          {/* Fixed-Height Felt Card Table + BODMAS Keypad */}
+          <div className="pixel-frame flex h-[232px] landscape:h-[192px] sm:h-[268px] flex-col justify-between gap-2 bg-[#162C22] p-2 sm:p-2.5">
+            {/* 4 Playing Cards (Strictly 1–10, no face cards!) */}
             <div className="grid flex-1 grid-cols-4 gap-2">
-              {slots.map((card, slotIdx) => {
-                if (!card) {
-                  return (
-                    <div
-                      key={`empty-${slotIdx}`}
-                      aria-hidden="true"
-                      className="flex h-full items-center justify-center border-2 border-dashed border-[#345947] bg-[#102119]/60"
-                    />
-                  );
-                }
-
-                const isSelected = selectedSlot === slotIdx;
+              {hand.cards.map((card, idx) => {
+                const used = usedCardIndices.has(idx);
                 const isRedSuit = card.suit === '♥' || card.suit === '♦';
-                const isTargetable = selectedSlot !== null && selectedOp !== null && !isSelected;
-
                 return (
                   <button
                     key={card.id}
                     type="button"
-                    disabled={phase !== 'waltzing' || paused}
-                    onClick={() => handleSlotClick(slotIdx)}
-                    aria-pressed={isSelected}
-                    className={`pixel-btn relative flex h-full w-full flex-col items-center justify-center px-1 transition-transform ${
-                      card.isCombined
-                        ? isSelected
-                          ? 'bg-[#FFE082] text-[#1A0F18] -translate-y-1 ring-2 ring-[#FAF0E6]'
-                          : isTargetable
-                            ? 'bg-[#F3CF7A] text-[#1A0F18] ring-2 ring-[#68D391]'
-                            : 'bg-[#F3CF7A] text-[#1A0F18] hover:bg-[#F7DC94]'
-                        : isSelected
-                          ? 'bg-[#FFFDF9] text-[#1A0F18] -translate-y-1 ring-2 ring-[#F3CF7A]'
-                          : isTargetable
-                            ? 'bg-[#FAF0E6] text-[#1A0F18] ring-2 ring-[#68D391]'
-                            : 'bg-[#FAF0E6] text-[#1A0F18] hover:bg-[#FFFDF9]'
+                    disabled={phase !== 'waltzing' || paused || used}
+                    onClick={() => appendCardToken(idx)}
+                    className={`pixel-btn relative flex h-full w-full flex-col items-center justify-center px-1 transition-all ${
+                      used
+                        ? 'bg-[#253D31] text-[#8FB39E] opacity-55 cursor-default'
+                        : 'bg-[#FAF0E6] text-[#1A0F18] hover:bg-[#FFFDF9] cursor-pointer'
                     }`}
                   >
-                    {/* Top-left card corner suit/rank OR combined indicator */}
-                    {!card.isCombined && card.suit ? (
-                      <span
-                        className={`absolute top-1 left-1.5 text-[10px] sm:text-xs font-bold leading-none ${
-                          isRedSuit ? 'text-[#C43C54]' : 'text-[#1A0F18]'
-                        }`}
-                      >
-                        {card.rankLabel}
-                        {card.suit}
-                      </span>
-                    ) : (
-                      <span className="absolute top-1 inset-x-1 truncate text-center text-[9px] font-bold text-[#6E4762]">
-                        {card.formula}
-                      </span>
-                    )}
-
-                    {/* Bold centered numeric value */}
                     <span
-                      className={`font-[family-name:var(--font-sans)] font-extrabold tabular-nums ${
-                        card.label.length >= 4
-                          ? 'text-base sm:text-xl'
-                          : 'text-2xl landscape:text-xl sm:text-3xl'
-                      } ${!card.isCombined && isRedSuit ? 'text-[#B82F47]' : 'text-[#1A0F18]'}`}
+                      className={`absolute top-1 left-1.5 text-[10px] sm:text-xs font-bold leading-none ${
+                        used ? 'text-[#8FB39E]' : isRedSuit ? 'text-[#C43C54]' : 'text-[#1A0F18]'
+                      }`}
                     >
                       {card.label}
+                      {card.suit}
                     </span>
 
-                    {/* Bottom-right mirrored suit for authentic playing card look */}
-                    {!card.isCombined && card.suit && (
-                      <span
-                        className={`absolute right-1.5 bottom-1 text-[10px] sm:text-xs font-bold leading-none ${
-                          isRedSuit ? 'text-[#C43C54]' : 'text-[#1A0F18]'
-                        }`}
-                      >
-                        {card.suit}
-                      </span>
-                    )}
+                    <span
+                      className={`font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-3xl font-extrabold tabular-nums ${
+                        used ? 'text-[#8FB39E]' : isRedSuit ? 'text-[#B82F47]' : 'text-[#1A0F18]'
+                      }`}
+                    >
+                      {card.value}
+                    </span>
+
+                    <span
+                      className={`absolute right-1.5 bottom-1 text-[10px] sm:text-xs font-bold leading-none ${
+                        used ? 'text-[#8FB39E]' : isRedSuit ? 'text-[#C43C54]' : 'text-[#1A0F18]'
+                      }`}
+                    >
+                      {card.suit}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Crisp Operator Buttons (+, −, ×, ÷) */}
-            <div className="grid h-11 landscape:h-9 sm:h-12 shrink-0 grid-cols-4 gap-2">
-              {OPS.map((op) => {
-                const active = selectedOp === op;
-                const ready = selectedSlot !== null;
-                return (
-                  <button
-                    key={op}
-                    type="button"
-                    disabled={phase !== 'waltzing' || paused}
-                    onClick={() => handleOpClick(op)}
-                    aria-pressed={active}
-                    className={`pixel-btn flex h-full items-center justify-center font-[family-name:var(--font-sans)] text-xl sm:text-2xl font-extrabold ${
-                      active
-                        ? 'bg-[#F3CF7A] text-[#1A0F18]'
-                        : ready
-                          ? 'bg-[#362233] text-[#FAF0E6] hover:bg-[#4A2F46]'
-                          : 'bg-[#241622] text-[#CFAFB9]/70'
-                    }`}
-                  >
-                    {op === '-' ? '−' : op}
-                  </button>
-                );
-              })}
+            {/* BODMAS Operator & Parentheses Row: +, −, ×, ÷, (, ) */}
+            <div className="grid h-10 landscape:h-9 sm:h-11 shrink-0 grid-cols-6 gap-1.5">
+              {['+', '−', '×', '÷', '(', ')'].map((sym) => (
+                <button
+                  key={sym}
+                  type="button"
+                  disabled={phase !== 'waltzing' || paused}
+                  onClick={() => appendOpToken(sym)}
+                  className="pixel-btn flex h-full items-center justify-center bg-[#362233] font-[family-name:var(--font-sans)] text-lg sm:text-xl font-extrabold text-[#FAF0E6] hover:bg-[#4A2F46] cursor-pointer"
+                >
+                  {sym}
+                </button>
+              ))}
             </div>
 
-            {/* Bottom Utility Row: Undo, Reset, and Impossible (Classic) */}
-            <div className="flex h-10 landscape:h-9 sm:h-11 shrink-0 items-center gap-2">
+            {/* Bottom Utility Row: Del, Clear, and Impossible (Classic Mode) */}
+            <div className="flex h-10 landscape:h-8 sm:h-10 shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                disabled={phase !== 'waltzing' || paused || history.length === 0}
-                onClick={handleUndo}
-                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[#2B1928] px-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2236]"
+                disabled={phase !== 'waltzing' || paused || expression.length === 0}
+                onClick={handleDelete}
+                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[#2B1928] px-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2236] cursor-pointer"
               >
-                <Undo2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Undo
+                <Delete className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                Del
               </button>
 
               <button
                 type="button"
-                disabled={phase !== 'waltzing' || paused || history.length === 0}
-                onClick={handleResetHand}
-                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[#2B1928] px-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2236]"
+                disabled={phase !== 'waltzing' || paused || expression.length === 0}
+                onClick={handleClear}
+                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[#2B1928] px-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2236] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                Reset
+                Clear
               </button>
 
               {mode === 'classic' && (
@@ -960,7 +910,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                   type="button"
                   disabled={phase !== 'waltzing' || paused}
                   onClick={handleCallImpossible}
-                  className="pixel-btn inline-flex h-full flex-[1.5] items-center justify-center gap-1.5 bg-[#8C2F4D] px-3 font-[family-name:var(--font-pixel)] text-[11px] text-[#FAF0E6] hover:bg-[#A63A5D] whitespace-nowrap"
+                  className="pixel-btn inline-flex h-full flex-[1.5] items-center justify-center gap-1.5 bg-[#8C2F4D] px-3 font-[family-name:var(--font-pixel)] text-[11px] text-[#FAF0E6] hover:bg-[#A63A5D] whitespace-nowrap cursor-pointer"
                 >
                   <Ban className="h-3.5 w-3.5 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
                   Impossible

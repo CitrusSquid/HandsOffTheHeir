@@ -1,470 +1,373 @@
 import React, { useState } from 'react';
+import { ArrowLeft, Calculator, Crown, SlidersHorizontal, Star } from 'lucide-react';
 import {
-  ArrowLeft,
-  Calculator,
-  Compass,
-  Crown,
-  Play,
-  SlidersHorizontal,
-  Spade,
-  Sparkles,
-  Star,
-} from 'lucide-react';
-import {
-  BALLROOM_STAGES,
-  build24Stage,
   buildCustomStage,
-  HIGHER_MATH_STAGES,
-  SPEED_TIMINGS,
+  getStagesForWing,
+  getTimingsForWing,
+  STAGE_WINGS,
+  STANDARD_DIFFICULTY_TIMINGS,
+  withDifficulty,
 } from '../game/mathEngine';
-import type { CustomBallConfig, DanceSpeed, PlayerProfile, StageDefinition } from '../game/types';
+import type {
+  DanceDifficulty,
+  PlayerProfile,
+  StageDefinition,
+  StageRecord,
+  StageWingId,
+} from '../game/types';
 
 interface StageSelectScreenProps {
   profile: PlayerProfile;
-  onStartStage: (stage: StageDefinition) => void;
-  onOpenWardrobe: () => void;
   onBack: () => void;
+  onStartStage: (stage: StageDefinition) => void;
 }
 
 const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
-  profile,
-  onStartStage,
-  onOpenWardrobe,
-  onBack,
-}) => {
-  const [customConfig, setCustomConfig] = useState<CustomBallConfig>({
-    tables: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    suitorCount: 12,
-    speed: 'standard',
-  });
-  const [customError, setCustomError] = useState<string | null>(null);
-
-  const stage24Classic = build24Stage('classic');
-  const stage24Possible = build24Stage('possible-only');
-
-  const toggleTable = (n: number) => {
-    setCustomError(null);
-    setCustomConfig((prev) => {
-      const exists = prev.tables.includes(n);
-      const next = exists
-        ? prev.tables.filter((t) => t !== n)
-        : [...prev.tables, n].sort((a, b) => a - b);
-      return { ...prev, tables: next };
-    });
-  };
-
-  const handleLaunchCustom = () => {
-    if (customConfig.tables.length === 0) {
-      setCustomError('Please select at least one times table.');
-      return;
-    }
-    onStartStage(buildCustomStage(customConfig));
-  };
+function SuperimposedStars({ record }: { record?: StageRecord }) {
+  const yellow = record?.adagioStars ?? 0;
+  const blue = record?.allegroStars ?? 0;
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-5 sm:px-6 lg:py-7">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#5E3B54]/60 pb-4">
-        <div className="flex items-center gap-3">
+    <div
+      className="flex items-center gap-0.5"
+      title={`Adagio: ${yellow}/3 yellow · Allegro: ${blue}/3 blue`}
+    >
+      {[1, 2, 3].map((slot) => {
+        const isBlue = slot <= blue;
+        const isYellow = !isBlue && slot <= yellow;
+        return (
+          <Star
+            key={slot}
+            className={`w-4 h-4 ${
+              isBlue
+                ? 'fill-[#5CC8FF] text-[#5CC8FF]'
+                : isYellow
+                  ? 'fill-[#F3CF7A] text-[#F3CF7A]'
+                  : 'text-[#FAF0E6]/18'
+            }`}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
+  profile,
+  onBack,
+  onStartStage,
+}) => {
+  const [selectedWing, setSelectedWing] = useState<StageWingId | null>(null);
+  const [showCustom, setShowCustom] = useState(false);
+  const [customTables, setCustomTables] = useState<number[]>([6, 7, 8, 9]);
+  const [customSuitors, setCustomSuitors] = useState<number>(12);
+  const [customDifficulty, setCustomDifficulty] = useState<DanceDifficulty>('adagio');
+
+  const toggleTable = (num: number) => {
+    setCustomTables((prev) =>
+      prev.includes(num)
+        ? prev.length > 1
+          ? prev.filter((n) => n !== num)
+          : prev
+        : [...prev, num].sort((a, b) => a - b)
+    );
+  };
+
+  const handleStartCustom = () => {
+    const stage = buildCustomStage({
+      tables: customTables,
+      suitorCount: customSuitors,
+      difficulty: customDifficulty,
+    });
+    onStartStage(stage);
+  };
+
+  const activeWingMeta = selectedWing
+    ? STAGE_WINGS.find((w) => w.id === selectedWing) ?? null
+    : null;
+  const wingStages = selectedWing ? getStagesForWing(selectedWing) : [];
+  const activeWingTimings = selectedWing ? getTimingsForWing(selectedWing) : null;
+
+  return (
+    <div className="min-h-[100dvh] w-full flex flex-col items-center px-3 py-4 sm:py-5">
+      <div className="w-full max-w-4xl flex flex-col gap-4">
+        {/* Clean Top Bar: Back Arrow Only + Centered Title (No Subtitle, No Top-Right Stars) */}
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={onBack}
-            className="pixel-btn inline-flex min-h-[44px] items-center gap-1.5 bg-[#2E1C2B] px-3.5 py-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2437] whitespace-nowrap shrink-0"
+            onClick={() => {
+              if (selectedWing) {
+                setSelectedWing(null);
+                setShowCustom(false);
+              } else {
+                onBack();
+              }
+            }}
+            aria-label={selectedWing ? 'Back to Palace Wings' : 'Back to Title'}
+            title={selectedWing ? 'Back to Palace Wings' : 'Back to Title'}
+            className="pixel-btn pixel-btn-cream inline-flex h-10 w-10 items-center justify-center shrink-0 cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            Title
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           </button>
-          <h1 className="font-[family-name:var(--font-pixel)] text-lg sm:text-xl text-[#FAF0E6]">
-            Royal Ball Schedule
-          </h1>
-        </div>
 
-        <button
-          type="button"
-          onClick={onOpenWardrobe}
-          className="pixel-btn inline-flex min-h-[44px] items-center gap-2 bg-[#4A253C] px-4 py-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] whitespace-nowrap shrink-0"
-        >
-          <Sparkles className="h-4 w-4 text-[#F3CF7A] shrink-0" aria-hidden="true" />
-          Wardrobe
-        </button>
-      </header>
-
-      {/* 01. Times Tables Ballroom Stages */}
-      <section className="mt-6" aria-labelledby="themed-balls-heading">
-        <h2
-          id="themed-balls-heading"
-          className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]"
-        >
-          01. Times Tables Ballrooms
-        </h2>
-
-        <div className="mt-3.5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {BALLROOM_STAGES.map((stage) => {
-            const record = profile.stageRecords[stage.id];
-            const stars = record?.bestStars ?? 0;
-            const speedInfo = SPEED_TIMINGS[stage.speed];
-
-            return (
-              <article
-                key={stage.id}
-                className="pixel-frame flex flex-col justify-between bg-[#261724] p-4 sm:p-5"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-[family-name:var(--font-pixel)] text-sm sm:text-base text-[#FAF0E6]">
-                      {stage.name}
-                    </h3>
-                    <div
-                      className="flex items-center gap-1 shrink-0"
-                      aria-label={`${stars} of 3 stars earned`}
-                    >
-                      {[1, 2, 3].map((idx) => (
-                        <Star
-                          key={idx}
-                          className={`h-4 w-4 ${
-                            idx <= stars
-                              ? 'fill-[#F3CF7A] text-[#F3CF7A]'
-                              : 'text-[#FAF0E6]/20'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="mt-1.5 text-sm font-bold text-[#F3CF7A]">{stage.subtitle}</p>
-
-                  <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#CFAFB9] tabular-nums">
-                    <span>{stage.suitorCount} Suitors</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{speedInfo.label}</span>
-                    {record?.cleared && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span>Best: {record.bestAccuracy}%</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#5E3B54]/50 pt-3">
-                  <span className="text-xs font-medium text-[#F2B8C9]">
-                    {record?.cleared ? 'Cleared' : 'Ready to Dance'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onStartStage(stage)}
-                    className="pixel-btn inline-flex min-h-[42px] items-center gap-2 bg-[#F3CF7A] px-4 py-2 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94] whitespace-nowrap"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
-                    Dance
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 02. Algebra, Geometry, Circles & Pythagoras */}
-      <section className="mt-8" aria-labelledby="higher-math-heading">
-        <div className="flex items-center gap-2">
-          <Compass className="h-4 w-4 text-[#F2B8C9] shrink-0" aria-hidden="true" />
-          <h2
-            id="higher-math-heading"
-            className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]"
-          >
-            02. Algebra, Geometry &amp; Circles
+          <h2 className="font-pixel text-sm sm:text-lg text-[#FAF0E6] leading-tight text-center">
+            {activeWingMeta ? activeWingMeta.name : 'Royal Ball Schedule'}
           </h2>
+
+          {/* Matching spacer to keep the heading centered */}
+          <div className="h-10 w-10 shrink-0" aria-hidden="true" />
         </div>
 
-        <div className="mt-3.5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {HIGHER_MATH_STAGES.map((stage) => {
-            const record = profile.stageRecords[stage.id];
-            const stars = record?.bestStars ?? 0;
+        {/* LEVEL 1: OVERARCHING PALACE WING LOCATIONS */}
+        {!selectedWing ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {STAGE_WINGS.map((wing) => {
+              const stages = getStagesForWing(wing.id);
+              const wingYellow = stages.reduce(
+                (acc, s) => acc + (profile.stageRecords[s.id]?.adagioStars ?? 0),
+                0
+              );
+              const wingBlue = stages.reduce(
+                (acc, s) => acc + (profile.stageRecords[s.id]?.allegroStars ?? 0),
+                0
+              );
+              const maxPerMode = stages.length * 3;
 
-            return (
-              <article
-                key={stage.id}
-                className="pixel-frame flex flex-col justify-between bg-[#251A2E] p-4 sm:p-5"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="font-[family-name:var(--font-pixel)] text-sm text-[#FAF0E6]">
-                        {stage.name}
-                      </h3>
-                      {stage.calculatorRecommended && (
-                        <span
-                          title="Calculator recommended · Answer to 1 decimal place"
-                          className="inline-flex shrink-0 items-center text-[#F3CF7A]"
-                        >
-                          <Calculator className="h-4 w-4" aria-label="Calculator recommended" />
-                        </span>
-                      )}
-                    </div>
-                    <div
-                      className="flex items-center gap-0.5 shrink-0"
-                      aria-label={`${stars} of 3 stars earned`}
-                    >
-                      {[1, 2, 3].map((idx) => (
-                        <Star
-                          key={idx}
-                          className={`h-3.5 w-3.5 ${
-                            idx <= stars
-                              ? 'fill-[#F3CF7A] text-[#F3CF7A]'
-                              : 'text-[#FAF0E6]/20'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="mt-1.5 text-xs sm:text-sm font-bold text-[#F2B8C9]">
-                    {stage.subtitle}
-                  </p>
-
-                  <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#CFAFB9] tabular-nums">
-                    <span>{stage.suitorCount} Suitors</span>
-                    {stage.calculatorRecommended && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 font-bold text-[#F3CF7A]">
-                          <Calculator className="h-3 w-3" aria-hidden="true" />
-                          Calculator · 1 d.p.
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#5E3B54]/50 pt-3">
-                  <span className="text-xs font-medium text-[#CFAFB9]">
-                    {record?.cleared ? 'Cleared' : 'Ready'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onStartStage(stage)}
-                    className="pixel-btn inline-flex min-h-[42px] items-center gap-1.5 bg-[#F3CF7A] px-3.5 py-2 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94] whitespace-nowrap"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
-                    Dance
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 03. 24 Card Parlor Mode */}
-      <section className="mt-8" aria-labelledby="game24-heading">
-        <div className="flex items-center gap-2">
-          <Spade className="h-4 w-4 text-[#68D391] shrink-0" aria-hidden="true" />
-          <h2
-            id="game24-heading"
-            className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]"
-          >
-            03. 24 Card Parlor
-          </h2>
-        </div>
-
-        <div className="mt-3.5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {[stage24Classic, stage24Possible].map((stage24) => {
-            const record = profile.stageRecords[stage24.id];
-            const stars = record?.bestStars ?? 0;
-            const isClassic = stage24.game24Mode === 'classic';
-
-            return (
-              <article
-                key={stage24.id}
-                className="pixel-frame flex flex-col justify-between bg-[#1D2B24] p-4 sm:p-5"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-[family-name:var(--font-pixel)] text-sm sm:text-base text-[#FAF0E6]">
-                      {stage24.name}
-                    </h3>
-                    <div
-                      className="flex items-center gap-1 shrink-0"
-                      aria-label={`${stars} of 3 stars earned`}
-                    >
-                      {[1, 2, 3].map((idx) => (
-                        <Star
-                          key={idx}
-                          className={`h-4 w-4 ${
-                            idx <= stars
-                              ? 'fill-[#F3CF7A] text-[#F3CF7A]'
-                              : 'text-[#FAF0E6]/20'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="mt-1.5 text-sm font-bold text-[#68D391]">{stage24.subtitle}</p>
-                  <p className="mt-1.5 text-xs text-[#CFAFB9]">
-                    {isClassic
-                      ? 'Combine 4 playing cards with +, −, ×, ÷ to reach 24. Some hands cannot be solved—spot them and press Impossible!'
-                      : 'Combine 4 playing cards with +, −, ×, ÷ to reach 24. Every dealt hand is mathematically guaranteed to have a solution.'}
-                  </p>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#4E6B58]/50 pt-3">
-                  <span className="text-xs font-medium text-[#B8DFC6] tabular-nums">
-                    {stage24.suitorCount} Suitors · {record?.cleared ? 'Cleared' : 'Card Duel'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onStartStage(stage24)}
-                    className="pixel-btn inline-flex min-h-[42px] items-center gap-2 bg-[#F3CF7A] px-4 py-2 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94] whitespace-nowrap"
-                  >
-                    <Play className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
-                    Deal Cards
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 04. Custom Royal Ball Picker */}
-      <section className="mt-8 pb-4" aria-labelledby="custom-ball-heading">
-        <div className="pixel-frame bg-[#261724] p-4 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-[#F3CF7A] shrink-0" aria-hidden="true" />
-              <h2
-                id="custom-ball-heading"
-                className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]"
-              >
-                04. Custom Times Tables Ball
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setCustomError(null);
-                  setCustomConfig((p) => ({ ...p, tables: [...ALL_TABLES] }));
-                }}
-                className="min-h-[36px] px-2.5 text-xs font-bold text-[#F3CF7A] underline-offset-4 hover:underline"
-              >
-                All 1×–12×
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCustomError(null);
-                  setCustomConfig((p) => ({ ...p, tables: [6, 7, 8, 9, 11, 12] }));
-                }}
-                className="min-h-[36px] px-2.5 text-xs font-bold text-[#F3CF7A] underline-offset-4 hover:underline"
-              >
-                Tricky Tables
-              </button>
-              <button
-                type="button"
-                onClick={() => setCustomConfig((p) => ({ ...p, tables: [] }))}
-                className="min-h-[36px] px-2.5 text-xs font-bold text-[#CFAFB9] underline-offset-4 hover:underline"
-              >
-                Clear
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-12">
-            {ALL_TABLES.map((num) => {
-              const active = customConfig.tables.includes(num);
               return (
                 <button
-                  key={num}
+                  key={wing.id}
                   type="button"
-                  onClick={() => toggleTable(num)}
-                  aria-pressed={active}
-                  className={`pixel-btn min-h-[42px] font-[family-name:var(--font-pixel)] text-sm tabular-nums ${
-                    active
-                      ? 'bg-[#C46F8B] text-[#1A0F18]'
-                      : 'bg-[#332030] text-[#CFAFB9] hover:bg-[#3F283B]'
-                  }`}
+                  onClick={() => {
+                    setSelectedWing(wing.id);
+                    setShowCustom(false);
+                  }}
+                  className="pixel-panel p-4 sm:p-5 text-left transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer flex items-center justify-between gap-3"
                 >
-                  {num}×
+                  <h3 className="font-pixel text-sm sm:text-base text-[#FAF0E6] leading-snug">
+                    {wing.name}
+                  </h3>
+
+                  <div className="flex items-center gap-2.5 text-xs font-extrabold shrink-0">
+                    <span className="inline-flex items-center gap-1 text-[#F3CF7A]">
+                      <Star className="w-3.5 h-3.5 fill-[#F3CF7A] text-[#F3CF7A]" />
+                      {wingYellow}/{maxPerMode}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[#5CC8FF]">
+                      <Star className="w-3.5 h-3.5 fill-[#5CC8FF] text-[#5CC8FF]" />
+                      {wingBlue}/{maxPerMode}
+                    </span>
+                  </div>
                 </button>
               );
             })}
           </div>
-
-          {customError && (
-            <p className="mt-2.5 text-xs font-bold text-[#F56565]" role="alert">
-              {customError}
-            </p>
-          )}
-
-          <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#5E3B54]/50 pt-4 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-4">
-              <span className="block text-xs font-bold text-[#FAF0E6]">Number of Suitors</span>
-              <div className="mt-2 flex items-center gap-2">
-                {[8, 12, 20].map((count) => {
-                  const active = customConfig.suitorCount === count;
-                  return (
-                    <button
-                      key={count}
-                      type="button"
-                      onClick={() => setCustomConfig((p) => ({ ...p, suitorCount: count }))}
-                      aria-pressed={active}
-                      className={`pixel-btn min-h-[42px] flex-1 px-3 py-2 text-xs font-bold tabular-nums ${
-                        active ? 'bg-[#F3CF7A] text-[#1A0F18]' : 'bg-[#332030] text-[#CFAFB9]'
-                      }`}
-                    >
-                      {count}
-                    </button>
-                  );
-                })}
+        ) : (
+          /* LEVEL 2: DANCES WITHIN THE CHOSEN WING */
+          <div className="flex flex-col gap-3">
+            {/* Compact Timing Legend (No "Total Earned") */}
+            {activeWingTimings && (
+              <div className="bg-[#281524] border-2 border-[#522D48] px-3 py-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-[11px] sm:text-xs text-[#E3C8D6]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 fill-[#F3CF7A] text-[#F3CF7A]" />
+                  <strong className="text-[#F3CF7A]">Adagio</strong> ({activeWingTimings.adagio.shortTime}) — Yellow Stars
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Star className="w-3.5 h-3.5 fill-[#5CC8FF] text-[#5CC8FF]" />
+                  <strong className="text-[#5CC8FF]">Allegro</strong> ({activeWingTimings.allegro.shortTime}) — Blue Stars
+                </span>
               </div>
+            )}
+
+            {/* Stage Cards inside this Wing */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {wingStages.map((stage) => {
+                const record = profile.stageRecords[stage.id];
+
+                return (
+                  <div
+                    key={stage.id}
+                    className="pixel-panel p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="font-pixel text-xs sm:text-sm text-[#FAF0E6] leading-snug">
+                            {stage.name}
+                          </h3>
+                          <p className="text-xs font-semibold text-[#F2B8C9] mt-0.5">
+                            {stage.subtitle}
+                          </p>
+                        </div>
+                        <SuperimposedStars record={record} />
+                      </div>
+
+                      <div className="mt-2 flex items-center gap-2 text-[11px] text-[#C7A6B8] font-semibold">
+                        <span>{stage.suitorCount} Suitors</span>
+                        {stage.calculatorRecommended && (
+                          <span className="inline-flex items-center gap-1 text-[#F3CF7A]">
+                            · <Calculator className="w-3 h-3" /> Calculator permitted
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Adagio & Allegro Launch Buttons (Seconds listed at top of wing) */}
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#522D48]">
+                      <button
+                        type="button"
+                        onClick={() => onStartStage(withDifficulty(stage, 'adagio'))}
+                        className="pixel-btn pixel-btn-gold py-2 px-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Star className="w-3.5 h-3.5 fill-[#2C1808] text-[#2C1808] shrink-0" />
+                        <span>Adagio</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onStartStage(withDifficulty(stage, 'allegro'))}
+                        className="pixel-btn py-2 px-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer bg-[#3A84B8] text-[#FAF0E6] hover:bg-[#4995CA]"
+                      >
+                        <Star className="w-3.5 h-3.5 fill-[#FAF0E6] text-[#FAF0E6] shrink-0" />
+                        <span>Allegro</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="md:col-span-5">
-              <span className="block text-xs font-bold text-[#FAF0E6]">Dance Tempo</span>
-              <div className="mt-2 flex items-center gap-2">
-                {(['relaxed', 'standard', 'brisk'] as DanceSpeed[]).map((spd) => {
-                  const active = customConfig.speed === spd;
-                  const shortLabel =
-                    spd === 'relaxed' ? 'Relaxed' : spd === 'standard' ? 'Standard' : 'Brisk';
-                  return (
+            {/* Custom Times Tables Ball — Lives inside the Multiplication Wing */}
+            {selectedWing === 'times-tables' && (
+              <div className="pixel-panel p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="w-4 h-4 text-[#F3CF7A] shrink-0" />
+                    <div>
+                      <h3 className="font-pixel text-xs sm:text-sm text-[#FAF0E6]">
+                        Custom Times Tables Ball
+                      </h3>
+                      <p className="text-[11px] sm:text-xs text-[#D9B8C8]">
+                        Pick any tables for targeted practice (no stars awarded)
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowCustom((v) => !v)}
+                    className="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    {showCustom ? 'Hide' : 'Configure'}
+                  </button>
+                </div>
+
+                {showCustom && (
+                  <div className="mt-3 pt-3 border-t border-[#522D48] flex flex-col gap-3">
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-xs font-bold text-[#FAF0E6]">
+                          Select Tables ({customTables.length} chosen)
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setCustomTables([...ALL_TABLES])}
+                            className="text-xs font-bold text-[#F3CF7A] underline cursor-pointer"
+                          >
+                            All 1–12
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCustomTables([6, 7, 8, 9, 12])}
+                            className="text-xs font-bold text-[#F2B8C9] underline cursor-pointer"
+                          >
+                            Tricky Ones
+                          </button>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
+                        {ALL_TABLES.map((n) => {
+                          const active = customTables.includes(n);
+                          return (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => toggleTable(n)}
+                              className={`py-2 text-xs font-extrabold border-2 transition-colors cursor-pointer ${
+                                active
+                                  ? 'bg-[#C45D82] text-[#FAF0E6] border-[#FAF0E6]'
+                                  : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
+                              }`}
+                            >
+                              {n}×
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <span className="block text-xs font-bold text-[#FAF0E6] mb-1.5">
+                          Suitors to Outsmart
+                        </span>
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {[8, 12, 16, 20].map((count) => (
+                            <button
+                              key={count}
+                              type="button"
+                              onClick={() => setCustomSuitors(count)}
+                              className={`py-1.5 text-xs font-bold border-2 cursor-pointer ${
+                                customSuitors === count
+                                  ? 'bg-[#E5B852] text-[#2C1808] border-[#FAF0E6]'
+                                  : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
+                              }`}
+                            >
+                              {count}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <span className="block text-xs font-bold text-[#FAF0E6] mb-1.5">
+                          Difficulty Timing
+                        </span>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          {(['adagio', 'allegro'] as DanceDifficulty[]).map((diff) => (
+                            <button
+                              key={diff}
+                              type="button"
+                              onClick={() => setCustomDifficulty(diff)}
+                              className={`py-1.5 px-2 text-xs font-bold border-2 cursor-pointer ${
+                                customDifficulty === diff
+                                  ? diff === 'allegro'
+                                    ? 'bg-[#3A84B8] text-[#FAF0E6] border-[#FAF0E6]'
+                                    : 'bg-[#E5B852] text-[#2C1808] border-[#FAF0E6]'
+                                  : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
+                              }`}
+                            >
+                              {STANDARD_DIFFICULTY_TIMINGS[diff].label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
                     <button
-                      key={spd}
                       type="button"
-                      onClick={() => setCustomConfig((p) => ({ ...p, speed: spd }))}
-                      aria-pressed={active}
-                      className={`pixel-btn min-h-[42px] flex-1 px-3 py-2 text-xs font-bold whitespace-nowrap ${
-                        active ? 'bg-[#F3CF7A] text-[#1A0F18]' : 'bg-[#332030] text-[#CFAFB9]'
-                      }`}
+                      onClick={handleStartCustom}
+                      className="pixel-btn pixel-btn-rose py-2.5 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      {shortLabel}
+                      <Crown className="w-4 h-4" />
+                      Launch Custom Ball (No Stars)
                     </button>
-                  );
-                })}
+                  </div>
+                )}
               </div>
-            </div>
-
-            <div className="md:col-span-3">
-              <button
-                type="button"
-                onClick={handleLaunchCustom}
-                className="pixel-btn inline-flex min-h-[46px] w-full items-center justify-center gap-2 bg-[#F3CF7A] px-4 py-2 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94] whitespace-nowrap"
-              >
-                <Crown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Start Custom
-              </button>
-            </div>
+            )}
           </div>
-        </div>
-      </section>
-    </main>
+        )}
+      </div>
+    </div>
   );
 };

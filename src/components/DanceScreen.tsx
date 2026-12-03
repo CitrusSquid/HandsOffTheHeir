@@ -6,6 +6,7 @@ import {
   createProblemProviderForStage,
   generateProceduralSuitor,
   pickRandomLossRemark,
+  pickRandomLuxuryTheme,
   type MathProblemProvider,
 } from '../game/mathEngine';
 import { drawDanceScene } from '../game/pixelArt';
@@ -81,6 +82,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
   const [fastStreak, setFastStreak] = useState(0);
 
   const [suitorProgress, setSuitorProgress] = useState(0);
+  const [showHelperHint, setShowHelperHint] = useState(false);
   const [phase, setPhase] = useState<
     'waltzing' | 'suitor-fleeing' | 'aura-autoskip' | 'mistake-flash'
   >('waltzing');
@@ -146,7 +148,8 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
     ) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      const stars = !won ? 0 : finalMistakes === 0 ? 3 : finalMistakes === 1 ? 2 : 1;
+      const stars =
+        !won || stage.isCustom ? 0 : finalMistakes === 0 ? 3 : finalMistakes === 1 ? 2 : 1;
       const avgMs = finalCorrect > 0 ? Math.round(finalTotalMs / finalCorrect) : 0;
 
       if (won) {
@@ -169,6 +172,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
         stars,
         winningSuitor: suitor,
         lossRemark: pickRandomLossRemark(),
+        luxuryTheme: pickRandomLuxuryTheme(),
         newlyUnlockedNames: [],
       });
     },
@@ -211,6 +215,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
       setInputBuffer('');
       setAnswerResult(null);
       setAuraOverlayText(null);
+      setShowHelperHint(false);
       setShowingQuestion(usesQuestionPanel);
       setSuitorProgress(0);
       setPhase('waltzing');
@@ -239,6 +244,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
       setFastStreak(0);
       setAuraLevel(0);
       setAuraOverlayText(null);
+      setShowHelperHint(false);
       setAnswerResult({
         status: 'wrong',
         answerText: s.currentProblem.expectedAnswer,
@@ -267,6 +273,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
           setCurrentProblem(engineRef.current.nextProblem());
           setInputBuffer('');
           setAnswerResult(null);
+          setShowHelperHint(false);
           setShowingQuestion(usesQuestionPanel);
           setSuitorProgress(0);
           setPhase('waltzing');
@@ -303,6 +310,11 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
           const pct = Math.max(0, Math.min(100, (elapsedMsRef.current / stage.suitorThinkMs) * 100));
           setSuitorProgress(pct);
 
+          // Adagio-only 1-heart helper dancer whispers the answer after 15 seconds!
+          if (stage.difficulty === 'adagio' && s.mistakes === 2 && elapsedMsRef.current >= 15000) {
+            setShowHelperHint(true);
+          }
+
           if (pct >= 100) {
             triggerMistakeRef.current('timeout');
           }
@@ -324,7 +336,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [stage.suitorThinkMs]);
+  }, [stage.difficulty, stage.suitorThinkMs]);
 
   // Debug shortcut: double left-click on princess -> increase Aura level & reset prince timer to 0
   const handleCanvasDoubleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -589,7 +601,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
           {showCalcIcon && (
             <Calculator
               className="h-3.5 w-3.5 shrink-0 text-[#F3CF7A]"
-              aria-label="Calculator recommended"
+              aria-label="Calculator permitted"
             />
           )}
         </div>
@@ -673,6 +685,21 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 })}
               </div>
 
+              {/* Adagio 1-Heart Helpful Background Dancer Speech Bubble */}
+              {showHelperHint && phase === 'waltzing' && stage.difficulty === 'adagio' && (
+                <div
+                  role="status"
+                  className="pointer-events-none absolute top-[18%] left-[8%] max-w-[65%] border-2 border-[#0E070D] bg-[#FAF0E6] px-2 py-1 text-[10px] sm:text-xs font-extrabold text-[#1A0F18] shadow-[2px_2px_0_#0E070D]"
+                >
+                  Psst… {currentProblem.answerLabel ? 'x = ' : ''}
+                  {currentProblem.expectedAnswer}!
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-1.5 left-4 h-2.5 w-2.5 rotate-45 border-r-2 border-b-2 border-[#0E070D] bg-[#FAF0E6]"
+                  />
+                </div>
+              )}
+
               {/* Non-layout-shifting Aura Overlay Banner */}
               {auraOverlayText && (
                 <div
@@ -687,32 +714,44 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
         </section>
 
         {/* Right Column: Fixed-Height Suitor & Answer Strip + Fixed-Height Lower Pad/Question Box */}
-        <section className="flex min-h-0 flex-col justify-center gap-2 landscape:col-span-6 md:col-span-6">
+        <section className="flex min-h-0 flex-col justify-center gap-1.5 landscape:col-span-6 md:col-span-6">
           <div
-            className={`pixel-frame bg-[#261724] px-3 py-2 sm:p-3 ${
+            className={`pixel-frame bg-[#261724] px-3 py-1.5 sm:p-2.5 ${
               phase === 'mistake-flash' ? 'animate-shake' : ''
             }`}
           >
             {/* Full-Width Suitor Name & 2-Line Boast */}
             <div className="min-w-0">
-              <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
-                {currentSuitor.fullName}
-              </h2>
-              <p className="mt-0.5 line-clamp-2 h-[2rem] text-[11px] leading-snug sm:text-xs italic text-[#CFAFB9]">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
+                  {currentSuitor.fullName}
+                </h2>
+                <span
+                  className={`shrink-0 font-[family-name:var(--font-pixel)] text-[9px] uppercase ${
+                    stage.difficulty === 'allegro' ? 'text-[#5CC8FF]' : 'text-[#F3CF7A]'
+                  }`}
+                >
+                  {stage.difficulty}
+                </span>
+              </div>
+              <p className="mt-0.5 line-clamp-2 h-[1.85rem] text-[11px] leading-tight sm:text-xs italic text-[#CFAFB9]">
                 “{currentSuitor.boast}”
               </p>
 
-              {/* Rock-Solid Suitor Progress Bar */}
-              <div className="mt-1.5 h-2 w-full overflow-hidden border border-[#0E070D] bg-[#1A0F18]">
+              {/* Slightly Thicker Suitor Progress Bar with "Prince Calculating" inside */}
+              <div className="relative mt-1 h-4 w-full overflow-hidden border border-[#0E070D] bg-[#1A0F18]">
                 <div
                   className={`h-full ${suitorProgress > 75 ? 'bg-[#F56565]' : 'bg-[#D88AA5]'}`}
                   style={{ width: `${suitorProgress}%` }}
                 />
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-[family-name:var(--font-pixel)] text-[9px] leading-none tracking-wide text-[#FAF0E6] drop-shadow-[1px_1px_0_#140912]">
+                  Prince Calculating
+                </span>
               </div>
             </div>
 
             {/* Fixed-Height Centered Equation / Question-Answer Toggle Strip (NEVER moves up/down!) */}
-            <div className="mt-2 flex h-11 items-center justify-center border-t border-[#5E3B54]/60 pt-2">
+            <div className="mt-1.5 flex h-10 items-center justify-center border-t border-[#5E3B54]/60 pt-1.5">
               {usesQuestionPanel ? (
                 <div className="flex items-center justify-center gap-2">
                   <button
@@ -726,15 +765,6 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                   >
                     {showingQuestion ? 'Answer' : 'Question'}
                   </button>
-
-                  {showCalcIcon && (
-                    <span
-                      title="Calculator recommended"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[#5E3B54] bg-[#1A0F18] text-[#F3CF7A]"
-                    >
-                      <Calculator className="h-4 w-4" aria-label="Calculator recommended" />
-                    </span>
-                  )}
 
                   <button
                     type="button"
@@ -812,7 +842,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                   {showCalcIcon && (
                     <Calculator
                       className="h-4 w-4 shrink-0 text-[#F3CF7A]"
-                      aria-label="Calculator recommended"
+                      aria-label="Calculator permitted"
                     />
                   )}
                 </div>

@@ -1,6 +1,9 @@
 node_modules/
 build/
 dist/
+dist-offline/
+dev-dist/
+.aistudio/
 coverage/
 .DS_Store
 *.log

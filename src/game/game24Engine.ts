@@ -1,6 +1,5 @@
 import type { Game24Mode } from './types';
 
-export type Op24 = '+' | '-' | '×' | '÷';
 export type CardSuit = '♠' | '♥' | '♦' | '♣';
 
 export interface Rational {
@@ -10,11 +9,9 @@ export interface Rational {
 
 export interface CardItem24 {
   id: string;
-  value: Rational;
+  value: number; // strictly 1..10
+  suit: CardSuit;
   label: string;
-  suit?: CardSuit;
-  rankLabel?: string;
-  isCombined: boolean;
 }
 
 export interface Hand24 {
@@ -22,6 +19,14 @@ export interface Hand24 {
   cards: CardItem24[];
   solvable: boolean;
   sampleSolution: string | null;
+}
+
+export interface Eval24Result {
+  validSyntax: boolean;
+  value: Rational | null;
+  usedAllFourCards: boolean;
+  isSolved24: boolean;
+  displayValue: string | null;
 }
 
 function gcd(a: number, b: number): number {
@@ -42,7 +47,11 @@ export function makeRational(n: number, d = 1): Rational {
   return { n: (sign * n) / g, d: Math.abs(d) / g };
 }
 
-export function applyRationalOp(a: Rational, op: Op24, b: Rational): Rational | null {
+export function applyRationalOp(
+  a: Rational,
+  op: '+' | '-' | '×' | '÷',
+  b: Rational
+): Rational | null {
   if (op === '+') return makeRational(a.n * b.d + b.n * a.d, a.d * b.d);
   if (op === '-') return makeRational(a.n * b.d - b.n * a.d, a.d * b.d);
   if (op === '×') return makeRational(a.n * b.n, a.d * b.d);
@@ -62,14 +71,6 @@ export function formatRational(r: Rational): string {
   return `${r.n}/${r.d}`;
 }
 
-export function rankToFace(v: number): string {
-  if (v === 1) return 'A';
-  if (v === 11) return 'J';
-  if (v === 12) return 'Q';
-  if (v === 13) return 'K';
-  return String(v);
-}
-
 interface SolverNode {
   val: Rational;
   expr: string;
@@ -77,7 +78,6 @@ interface SolverNode {
 
 /**
  * Exact rational solver for the 24 card game over +, -, ×, ÷.
- * Guarantees 100% accuracy (including fractional intermediate steps like 8 / (3 - 8/3) = 24).
  */
 export function solve24(nums: number[]): string | null {
   const initial: SolverNode[] = nums.map((n) => ({
@@ -125,10 +125,12 @@ export function solve24(nums: number[]): string | null {
 
 const SUITS: CardSuit[] = ['♠', '♥', '♦', '♣'];
 
-function drawFourDeckNumbers(): number[] {
-  // Draw 4 cards from a standard 52-card deck (values 1..13, 4 copies each)
+/**
+ * Draw 4 cards strictly from 1–10 (no face cards J/Q/K!).
+ */
+function drawFourCards1To10(): number[] {
   const deck: number[] = [];
-  for (let v = 1; v <= 13; v++) {
+  for (let v = 1; v <= 10; v++) {
     for (let s = 0; s < 4; s++) deck.push(v);
   }
   const picked: number[] = [];
@@ -141,14 +143,13 @@ function drawFourDeckNumbers(): number[] {
 }
 
 export function dealHand24(mode: Game24Mode, handIndex: number): Hand24 {
-  // In classic mode, aim for ~65% solvable and ~35% genuinely impossible hands
-  const wantSolvable = mode === 'possible-only' ? true : Math.random() < 0.65;
+  const wantSolvable = mode === 'possible-only' ? true : Math.random() < 0.68;
 
   let chosenNums = [3, 8, 8, 3];
   let solution: string | null = null;
 
-  for (let attempt = 0; attempt < 120; attempt++) {
-    const nums = drawFourDeckNumbers();
+  for (let attempt = 0; attempt < 150; attempt++) {
+    const nums = drawFourCards1To10();
     const sol = solve24(nums);
     if ((wantSolvable && sol !== null) || (!wantSolvable && sol === null)) {
       chosenNums = nums;
@@ -157,7 +158,6 @@ export function dealHand24(mode: Game24Mode, handIndex: number): Hand24 {
     }
   }
 
-  // Fallback check if loop exhausted
   if (solution === null && wantSolvable) {
     solution = solve24(chosenNums);
   }
@@ -165,11 +165,9 @@ export function dealHand24(mode: Game24Mode, handIndex: number): Hand24 {
   const usedSuits = [...SUITS].sort(() => Math.random() - 0.5);
   const cards: CardItem24[] = chosenNums.map((v, idx) => ({
     id: `c24-${Date.now()}-${handIndex}-${idx}`,
-    value: makeRational(v, 1),
+    value: v,
     label: String(v),
     suit: usedSuits[idx % 4],
-    rankLabel: rankToFace(v),
-    isCombined: false,
   }));
 
   return {
@@ -177,5 +175,170 @@ export function dealHand24(mode: Game24Mode, handIndex: number): Hand24 {
     cards,
     solvable: solution !== null,
     sampleSolution: solution,
+  };
+}
+
+/**
+ * Full BODMAS exact-rational expression evaluator for 24 Mode.
+ * Supports: numbers, +, -, −, ×, *, x, X, ÷, /, (, ).
+ * Never throws; returns structured result so partial/incorrect sequences never penalize the player.
+ */
+type Tok =
+  | { kind: 'num'; val: number }
+  | { kind: 'op'; op: '+' | '-' | '×' | '÷' }
+  | { kind: 'lparen' }
+  | { kind: 'rparen' };
+
+function tokenize24(raw: string): Tok[] | null {
+  const tokens: Tok[] = [];
+  let i = 0;
+  while (i < raw.length) {
+    const ch = raw[i];
+    if (ch === ' ' || ch === '\t') {
+      i++;
+      continue;
+    }
+    if (ch >= '0' && ch <= '9') {
+      let numStr = '';
+      while (i < raw.length && raw[i] >= '0' && raw[i] <= '9') {
+        numStr += raw[i];
+        i++;
+      }
+      tokens.push({ kind: 'num', val: Number(numStr) });
+      continue;
+    }
+    if (ch === '+') {
+      tokens.push({ kind: 'op', op: '+' });
+      i++;
+      continue;
+    }
+    if (ch === '-' || ch === '−') {
+      tokens.push({ kind: 'op', op: '-' });
+      i++;
+      continue;
+    }
+    if (ch === '×' || ch === '*' || ch === 'x' || ch === 'X') {
+      tokens.push({ kind: 'op', op: '×' });
+      i++;
+      continue;
+    }
+    if (ch === '÷' || ch === '/') {
+      tokens.push({ kind: 'op', op: '÷' });
+      i++;
+      continue;
+    }
+    if (ch === '(') {
+      tokens.push({ kind: 'lparen' });
+      i++;
+      continue;
+    }
+    if (ch === ')') {
+      tokens.push({ kind: 'rparen' });
+      i++;
+      continue;
+    }
+    return null;
+  }
+  return tokens;
+}
+
+export function evaluateEquation24(
+  expression: string,
+  dealtCardValues: number[]
+): Eval24Result {
+  const empty: Eval24Result = {
+    validSyntax: false,
+    value: null,
+    usedAllFourCards: false,
+    isSolved24: false,
+    displayValue: null,
+  };
+
+  const tokens = tokenize24(expression);
+  if (!tokens || tokens.length === 0) return empty;
+
+  const numbersUsed: number[] = [];
+  for (const t of tokens) {
+    if (t.kind === 'num') numbersUsed.push(t.val);
+  }
+
+  let pos = 0;
+
+  // BODMAS recursive descent:
+  // expr   -> term ( ('+' | '-') term )*
+  // term   -> factor ( ('×' | '÷') factor )*
+  // factor -> num | '(' expr ')'
+  const parseExpr = (): Rational | null => {
+    let left = parseTerm();
+    if (!left) return null;
+    while (pos < tokens.length) {
+      const tok = tokens[pos];
+      if (tok.kind === 'op' && (tok.op === '+' || tok.op === '-')) {
+        pos++;
+        const right = parseTerm();
+        if (!right) return null;
+        left = applyRationalOp(left, tok.op, right);
+        if (!left) return null;
+      } else {
+        break;
+      }
+    }
+    return left;
+  };
+
+  const parseTerm = (): Rational | null => {
+    let left = parseFactor();
+    if (!left) return null;
+    while (pos < tokens.length) {
+      const tok = tokens[pos];
+      if (tok.kind === 'op' && (tok.op === '×' || tok.op === '÷')) {
+        pos++;
+        const right = parseFactor();
+        if (!right) return null;
+        left = applyRationalOp(left, tok.op, right);
+        if (!left) return null;
+      } else {
+        break;
+      }
+    }
+    return left;
+  };
+
+  const parseFactor = (): Rational | null => {
+    if (pos >= tokens.length) return null;
+    const tok = tokens[pos];
+    if (tok.kind === 'num') {
+      pos++;
+      return makeRational(tok.val, 1);
+    }
+    if (tok.kind === 'lparen') {
+      pos++;
+      const inner = parseExpr();
+      if (!inner) return null;
+      if (pos >= tokens.length || tokens[pos].kind !== 'rparen') return null;
+      pos++;
+      return inner;
+    }
+    return null;
+  };
+
+  const val = parseExpr();
+  if (!val || pos !== tokens.length) {
+    return empty;
+  }
+
+  const sortedUsed = [...numbersUsed].sort((a, b) => a - b);
+  const sortedDealt = [...dealtCardValues].sort((a, b) => a - b);
+  const usedAllFourCards =
+    sortedUsed.length === sortedDealt.length &&
+    sortedUsed.every((n, idx) => n === sortedDealt[idx]);
+
+  const solved = usedAllFourCards && isTwentyFour(val);
+  return {
+    validSyntax: true,
+    value: val,
+    usedAllFourCards,
+    isSolved24: solved,
+    displayValue: formatRational(val),
   };
 }

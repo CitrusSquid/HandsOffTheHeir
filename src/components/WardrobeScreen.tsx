@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Check, Crown, Lock, Palette, Scissors, User } from 'lucide-react';
-import { drawWardrobePreview } from '../game/pixelArt';
+import { ArrowLeft, Check, Crown, Lock, Palette, Scissors, Star, User } from 'lucide-react';
+import { drawAccessoryIcon, drawWardrobePreview } from '../game/pixelArt';
 import type { PlayerProfile, PrincessAppearance, WardrobeCategory } from '../game/types';
 import {
   ACCESSORIES,
   DRESSES,
+  getTotalStars,
   HAIR_COLORS,
   HAIR_STYLES,
   SKIN_TONES,
@@ -50,15 +51,19 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
   const [activeTab, setActiveTab] = useState<WardrobeCategory>('dress');
   const [lockedMessage, setLockedMessage] = useState<string | null>(null);
   const unlocked = new Set(profile.unlockedIds);
+  const { yellowStars, blueStars, totalStars } = getTotalStars(profile);
 
   const selectOrNotify = (
     id: string,
     isUnlocked: boolean,
-    unlockHint: string | undefined,
+    requiredStars: number | undefined,
     field: keyof PrincessAppearance
   ) => {
     if (!isUnlocked) {
-      setLockedMessage(`Unlock requirement: ${unlockHint ?? 'Win more royal balls.'}`);
+      const needed = Math.max(1, (requiredStars ?? 1) - totalStars);
+      setLockedMessage(
+        `Requires ${requiredStars ?? 0} total stars (${needed} more ★ from Adagio or Allegro dances).`
+      );
       return;
     }
     setLockedMessage(null);
@@ -70,18 +75,31 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-4 py-5 sm:px-6 lg:py-7">
-      <header className="flex items-center gap-3 border-b-2 border-[#5E3B54]/60 pb-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="pixel-btn inline-flex min-h-[44px] items-center gap-1.5 bg-[#2E1C2B] px-3.5 py-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2437] whitespace-nowrap shrink-0"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          Back
-        </button>
-        <h1 className="font-[family-name:var(--font-pixel)] text-lg sm:text-xl text-[#FAF0E6]">
-          Royal Wardrobe
-        </h1>
+      <header className="flex items-center justify-between gap-3 border-b-2 border-[#5E3B54]/60 pb-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onBack}
+            className="pixel-btn inline-flex min-h-[44px] items-center gap-1.5 bg-[#2E1C2B] px-3.5 py-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2437] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Back
+          </button>
+          <h1 className="font-[family-name:var(--font-pixel)] text-lg sm:text-xl text-[#FAF0E6]">
+            Royal Wardrobe
+          </h1>
+        </div>
+
+        <div className="bg-[#281524] border-2 border-[#6B3E5E] px-2.5 py-1.5 flex items-center gap-2.5 shrink-0">
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#F3CF7A]">
+            <Star className="w-3.5 h-3.5 fill-[#F3CF7A] text-[#F3CF7A]" />
+            {yellowStars}
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#5CC8FF]">
+            <Star className="w-3.5 h-3.5 fill-[#5CC8FF] text-[#5CC8FF]" />
+            {blueStars}
+          </span>
+        </div>
       </header>
 
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -111,7 +129,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
           )}
         </section>
 
-        {/* Right: Equal-Size Icon-Only Clothing/Appearance Category Buttons & Swatches */}
+        {/* Right: Equal-Size Icon-Only Clothing/Appearance Category Buttons & Expanded Items */}
         <section className="lg:col-span-7">
           <div
             className="grid grid-cols-5 gap-2"
@@ -132,7 +150,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                     setActiveTab(tab.id);
                     setLockedMessage(null);
                   }}
-                  className={`pixel-btn flex h-12 w-full items-center justify-center ${
+                  className={`pixel-btn flex h-12 w-full items-center justify-center cursor-pointer ${
                     isActive
                       ? 'bg-[#F3CF7A] text-[#1A0F18]'
                       : 'bg-[#2E1C2B] text-[#CFAFB9] hover:bg-[#3A2437]'
@@ -144,17 +162,22 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
             })}
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {activeTab === 'dress' &&
               DRESSES.map((item) => {
-                const isUnlocked = item.starter || unlocked.has(item.id);
+                const isUnlocked =
+                  item.starter ||
+                  unlocked.has(item.id) ||
+                  (item.requiredStars !== undefined && totalStars >= item.requiredStars);
                 const selected = profile.appearance.dressId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => selectOrNotify(item.id, isUnlocked, item.unlockHint, 'dressId')}
-                    className={`pixel-btn flex min-h-[64px] items-center justify-between gap-3 p-3.5 text-left ${
+                    onClick={() =>
+                      selectOrNotify(item.id, isUnlocked, item.requiredStars, 'dressId')
+                    }
+                    className={`pixel-btn flex min-h-[60px] items-center justify-between gap-3 p-3 text-left cursor-pointer ${
                       selected
                         ? 'bg-[#4E2841] text-[#FAF0E6]'
                         : isUnlocked
@@ -172,9 +195,9 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                       />
                       <div>
                         <span className="block text-sm font-bold text-[#FAF0E6]">{item.name}</span>
-                        {!isUnlocked && item.unlockHint && (
-                          <span className="block text-[11px] text-[#CFAFB9]">
-                            {item.unlockHint}
+                        {!isUnlocked && item.requiredStars !== undefined && (
+                          <span className="block text-[11px] font-bold text-[#F3CF7A]">
+                            Unlock at {item.requiredStars} ★
                           </span>
                         )}
                       </div>
@@ -190,16 +213,19 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
 
             {activeTab === 'hairStyle' &&
               HAIR_STYLES.map((item) => {
-                const isUnlocked = item.starter || unlocked.has(item.id);
+                const isUnlocked =
+                  item.starter ||
+                  unlocked.has(item.id) ||
+                  (item.requiredStars !== undefined && totalStars >= item.requiredStars);
                 const selected = profile.appearance.hairStyleId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() =>
-                      selectOrNotify(item.id, isUnlocked, item.unlockHint, 'hairStyleId')
+                      selectOrNotify(item.id, isUnlocked, item.requiredStars, 'hairStyleId')
                     }
-                    className={`pixel-btn flex min-h-[60px] items-center justify-between gap-3 p-3.5 text-left ${
+                    className={`pixel-btn flex min-h-[58px] items-center justify-between gap-3 p-3 text-left cursor-pointer ${
                       selected
                         ? 'bg-[#4E2841]'
                         : isUnlocked
@@ -209,8 +235,10 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                   >
                     <div>
                       <span className="block text-sm font-bold text-[#FAF0E6]">{item.name}</span>
-                      {!isUnlocked && item.unlockHint && (
-                        <span className="block text-[11px] text-[#CFAFB9]">{item.unlockHint}</span>
+                      {!isUnlocked && item.requiredStars !== undefined && (
+                        <span className="block text-[11px] font-bold text-[#F3CF7A]">
+                          Unlock at {item.requiredStars} ★
+                        </span>
                       )}
                     </div>
                     {selected ? (
@@ -224,16 +252,19 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
 
             {activeTab === 'hairColor' &&
               HAIR_COLORS.map((item) => {
-                const isUnlocked = item.starter || unlocked.has(item.id);
+                const isUnlocked =
+                  item.starter ||
+                  unlocked.has(item.id) ||
+                  (item.requiredStars !== undefined && totalStars >= item.requiredStars);
                 const selected = profile.appearance.hairColorId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() =>
-                      selectOrNotify(item.id, isUnlocked, item.unlockHint, 'hairColorId')
+                      selectOrNotify(item.id, isUnlocked, item.requiredStars, 'hairColorId')
                     }
-                    className={`pixel-btn flex min-h-[60px] items-center justify-between gap-3 p-3.5 text-left ${
+                    className={`pixel-btn flex min-h-[58px] items-center justify-between gap-3 p-3 text-left cursor-pointer ${
                       selected
                         ? 'bg-[#4E2841]'
                         : isUnlocked
@@ -249,9 +280,9 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                       />
                       <div>
                         <span className="block text-sm font-bold text-[#FAF0E6]">{item.name}</span>
-                        {!isUnlocked && item.unlockHint && (
-                          <span className="block text-[11px] text-[#CFAFB9]">
-                            {item.unlockHint}
+                        {!isUnlocked && item.requiredStars !== undefined && (
+                          <span className="block text-[11px] font-bold text-[#F3CF7A]">
+                            Unlock at {item.requiredStars} ★
                           </span>
                         )}
                       </div>
@@ -265,18 +296,22 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                 );
               })}
 
+            {/* Accessories show actual pixel-art clothing/headgear item previews instead of colors! */}
             {activeTab === 'accessory' &&
               ACCESSORIES.map((item) => {
-                const isUnlocked = item.starter || unlocked.has(item.id);
+                const isUnlocked =
+                  item.starter ||
+                  unlocked.has(item.id) ||
+                  (item.requiredStars !== undefined && totalStars >= item.requiredStars);
                 const selected = profile.appearance.accessoryId === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() =>
-                      selectOrNotify(item.id, isUnlocked, item.unlockHint, 'accessoryId')
+                      selectOrNotify(item.id, isUnlocked, item.requiredStars, 'accessoryId')
                     }
-                    className={`pixel-btn flex min-h-[60px] items-center justify-between gap-3 p-3.5 text-left ${
+                    className={`pixel-btn flex min-h-[60px] items-center justify-between gap-3 p-3 text-left cursor-pointer ${
                       selected
                         ? 'bg-[#4E2841]'
                         : isUnlocked
@@ -285,18 +320,19 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <span
-                        className="h-8 w-8 shrink-0 border-2 border-[#0E070D]"
-                        style={{
-                          background: `linear-gradient(135deg, ${item.color} 55%, ${item.accent} 55%)`,
-                        }}
-                        aria-hidden="true"
+                      <PixelCanvas
+                        width={24}
+                        height={24}
+                        animate={false}
+                        ariaLabel={`${item.name} preview`}
+                        className="h-9 w-9 shrink-0 border-2 border-[#0E070D]"
+                        onDraw={(ctx) => drawAccessoryIcon(ctx, item)}
                       />
                       <div>
                         <span className="block text-sm font-bold text-[#FAF0E6]">{item.name}</span>
-                        {!isUnlocked && item.unlockHint && (
-                          <span className="block text-[11px] text-[#CFAFB9]">
-                            {item.unlockHint}
+                        {!isUnlocked && item.requiredStars !== undefined && (
+                          <span className="block text-[11px] font-bold text-[#F3CF7A]">
+                            Unlock at {item.requiredStars} ★
                           </span>
                         )}
                       </div>
@@ -310,6 +346,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                 );
               })}
 
+            {/* Skin Tones are NEVER locked, including deep/dark skin tones */}
             {activeTab === 'skin' &&
               SKIN_TONES.map((item) => {
                 const selected = profile.appearance.skinToneId === item.id;
@@ -318,7 +355,7 @@ export const WardrobeScreen: React.FC<WardrobeScreenProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => selectOrNotify(item.id, true, undefined, 'skinToneId')}
-                    className={`pixel-btn flex min-h-[58px] items-center justify-between gap-3 p-3.5 text-left ${
+                    className={`pixel-btn flex min-h-[58px] items-center justify-between gap-3 p-3 text-left cursor-pointer ${
                       selected ? 'bg-[#4E2841]' : 'bg-[#261724] hover:bg-[#332030]'
                     }`}
                   >

@@ -1,4 +1,4 @@
-import type { PlayerProfile } from './types';
+import type { PlayerProfile, StageRecord } from './types';
 import { DEFAULT_APPEARANCE, getStarterUnlockedIds } from './wardrobeData';
 
 const STORAGE_KEY = 'hands_off_the_heir_profile_v1';
@@ -31,15 +31,36 @@ export function loadProfile(): PlayerProfile {
     const starterIds = getStarterUnlockedIds();
     const mergedUnlocked = Array.from(new Set([...starterIds, ...(parsed.unlockedIds ?? [])]));
 
+    // Migrate legacy bestStars records seamlessly into adagioStars
+    const migratedRecords: Record<string, StageRecord> = {};
+    if (parsed.stageRecords) {
+      for (const [key, rec] of Object.entries(parsed.stageRecords)) {
+        const legacy = rec as Partial<StageRecord> & { bestStars?: number };
+        migratedRecords[key] = {
+          cleared: Boolean(legacy.cleared),
+          adagioStars:
+            typeof legacy.adagioStars === 'number'
+              ? legacy.adagioStars
+              : typeof legacy.bestStars === 'number'
+                ? legacy.bestStars
+                : 0,
+          allegroStars: typeof legacy.allegroStars === 'number' ? legacy.allegroStars : 0,
+          bestStreak: typeof legacy.bestStreak === 'number' ? legacy.bestStreak : 0,
+        };
+      }
+    }
+
     return {
       appearance: {
         ...DEFAULT_APPEARANCE,
         ...(parsed.appearance ?? {}),
       },
       unlockedIds: mergedUnlocked,
-      stageRecords: parsed.stageRecords ?? {},
-      totalSuitorsDismissed: typeof parsed.totalSuitorsDismissed === 'number' ? parsed.totalSuitorsDismissed : 0,
-      highestStreakEver: typeof parsed.highestStreakEver === 'number' ? parsed.highestStreakEver : 0,
+      stageRecords: migratedRecords,
+      totalSuitorsDismissed:
+        typeof parsed.totalSuitorsDismissed === 'number' ? parsed.totalSuitorsDismissed : 0,
+      highestStreakEver:
+        typeof parsed.highestStreakEver === 'number' ? parsed.highestStreakEver : 0,
       totalWins: typeof parsed.totalWins === 'number' ? parsed.totalWins : 0,
       hasSeenIntro: Boolean(parsed.hasSeenIntro),
       audioPrefs: {

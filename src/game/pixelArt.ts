@@ -1,4 +1,10 @@
-import type { PrincessAppearance, StageThemeId, SuitorProfile } from './types';
+import type {
+  AccessoryOption,
+  LuxuryThemeId,
+  PrincessAppearance,
+  StageThemeId,
+  SuitorProfile,
+} from './types';
 import { getAppearanceColors } from './wardrobeData';
 
 const INK = '#140912';
@@ -133,6 +139,17 @@ export function drawPrincessFront(
     px(ctx, x - 10, y + 5 + hairLift, 20, 16, INK);
     px(ctx, x - 9, y + 6 + hairLift, 18, 14, hairColor.shadow);
     px(ctx, x - 8, y + 6 + hairLift, 16, 12, hairColor.base);
+  } else if (hairStyle.id === 'hair-afro') {
+    px(ctx, x - 12, y - 1 + hairLift, 24, 17, INK);
+    px(ctx, x - 11, y + hairLift, 22, 15, hairColor.shadow);
+    px(ctx, x - 10, y + 1 + hairLift, 20, 13, hairColor.base);
+    px(ctx, x - 8, y + 1 + hairLift, 4, 3, hairColor.highlight);
+    px(ctx, x + 4, y + 2 + hairLift, 4, 3, hairColor.highlight);
+    px(ctx, x - 2, y - 1 + hairLift, 5, 2, hairColor.highlight);
+  } else if (hairStyle.id === 'hair-bob') {
+    px(ctx, x - 9, y + 4 + hairLift, 18, 12, INK);
+    px(ctx, x - 8, y + 5 + hairLift, 16, 10, hairColor.base);
+    px(ctx, x - 8, y + 13 + hairLift, 16, 2, hairColor.shadow);
   } else if (hairStyle.id === 'hair-ringlets') {
     px(ctx, x - 11, y + 6 + hairLift, 22, 18, INK);
     px(ctx, x - 10, y + 7 + hairLift, 20, 16, hairColor.base);
@@ -150,6 +167,13 @@ export function drawPrincessFront(
     px(ctx, x - 5, y - 2 + hairLift, 10, 6, INK);
     px(ctx, x - 4, y - 1 + hairLift, 8, 5, hairColor.base);
     px(ctx, x - 3, y + hairLift, 5, 2, hairColor.highlight);
+  } else if (hairStyle.id === 'hair-ponytail') {
+    px(ctx, x - 4, y - 2 + hairLift, 8, 5, INK);
+    px(ctx, x - 3, y - 1 + hairLift, 6, 4, hairColor.base);
+    px(ctx, x + 4, y + 1 + hairLift, 7, 17, INK);
+    px(ctx, x + 5, y + 2 + hairLift, 5, 15, hairColor.base);
+    px(ctx, x + 6, y + 4 + hairLift, 2, 10, hairColor.highlight);
+    px(ctx, x + 3, y + 1 + hairLift, 3, 2, dress.accent);
   } else if (hairStyle.id === 'hair-twinbuns') {
     px(ctx, x - 12, y + 1 + hairLift, 6, 6, INK);
     px(ctx, x - 11, y + 2 + hairLift, 4, 4, hairColor.base);
@@ -157,6 +181,18 @@ export function drawPrincessFront(
     px(ctx, x + 6, y + 1 + hairLift, 6, 6, INK);
     px(ctx, x + 7, y + 2 + hairLift, 4, 4, hairColor.base);
     px(ctx, x + 8, y + 2 + hairLift, 2, 2, hairColor.highlight);
+  } else if (hairStyle.id === 'hair-locs') {
+    px(ctx, x - 11, y + 4 + hairLift, 22, 21, INK);
+    for (let lx = -10; lx <= 8; lx += 3) {
+      px(ctx, x + lx, y + 5 + hairLift, 2, 19, lx % 2 === 0 ? hairColor.base : hairColor.shadow);
+      px(ctx, x + lx, y + 22 + hairLift, 2, 2, GOLD_BRIGHT);
+    }
+  } else if (hairStyle.id === 'hair-cascade') {
+    px(ctx, x - 12, y + 5 + hairLift, 24, 26, INK);
+    px(ctx, x - 11, y + 6 + hairLift, 22, 24, hairColor.shadow);
+    px(ctx, x - 10, y + 6 + hairLift, 20, 22, hairColor.base);
+    px(ctx, x - 8, y + 10 + hairLift, 3, 16, hairColor.highlight);
+    px(ctx, x + 5, y + 10 + hairLift, 3, 16, hairColor.highlight);
   }
 
   // Gown skirt
@@ -229,7 +265,7 @@ export function drawPrincessFront(
     px(ctx, x + 2, y + 11, 1, 1, INK);
   }
 
-  // Accessory
+  // Accessory (All 12 headwear & jewelry options!)
   if (accessory.id === 'acc-tiara') {
     px(ctx, x - 5, y + 2, 10, 2, INK);
     px(ctx, x - 4, y + 2, 8, 2, accessory.color);
@@ -252,6 +288,40 @@ export function drawPrincessFront(
     px(ctx, x - 1, y + 1, 2, 2, accessory.color);
     px(ctx, x + 2, y + 2, 2, 2, accessory.color);
     px(ctx, x - 3, y + 3, 6, 1, accessory.accent);
+  } else if (accessory.id === 'acc-roses') {
+    px(ctx, x - 6, y + 2, 12, 2, accessory.accent);
+    px(ctx, x - 5, y + 1, 3, 3, accessory.color);
+    px(ctx, x - 1, y, 3, 3, accessory.color);
+    px(ctx, x + 3, y + 1, 3, 3, accessory.color);
+    px(ctx, x, y + 1, 1, 1, '#FFF0F5');
+  } else if (accessory.id === 'acc-beret') {
+    px(ctx, x - 8, y, 15, 5, INK);
+    px(ctx, x - 7, y + 1, 13, 3, accessory.color);
+    px(ctx, x - 5, y, 9, 2, accessory.color);
+    px(ctx, x + 3, y + 2, 2, 2, accessory.accent);
+  } else if (accessory.id === 'acc-butterfly') {
+    // Twin gilded butterfly hairpins
+    px(ctx, x - 7, y + 1, 4, 3, accessory.color);
+    px(ctx, x - 6, y + 2, 2, 1, accessory.accent);
+    px(ctx, x + 3, y + 1, 4, 3, accessory.color);
+    px(ctx, x + 4, y + 2, 2, 1, accessory.accent);
+  } else if (accessory.id === 'acc-fascinator') {
+    px(ctx, x + 1, y, 7, 4, INK);
+    px(ctx, x + 2, y + 1, 5, 2, accessory.color);
+    px(ctx, x + 4, y - 3, 3, 4, accessory.accent);
+    px(ctx, x + 6, y - 4, 2, 2, '#FFFFFF');
+  } else if (accessory.id === 'acc-cat-ears') {
+    px(ctx, x - 6, y - 2, 4, 5, INK);
+    px(ctx, x - 5, y - 1, 2, 3, accessory.color);
+    px(ctx, x - 5, y, 1, 2, accessory.accent);
+    px(ctx, x + 2, y - 2, 4, 5, INK);
+    px(ctx, x + 3, y - 1, 2, 3, accessory.color);
+    px(ctx, x + 4, y, 1, 2, accessory.accent);
+  } else if (accessory.id === 'acc-tophat') {
+    px(ctx, x - 7, y + 1, 14, 2, INK);
+    px(ctx, x - 5, y - 5, 10, 6, INK);
+    px(ctx, x - 4, y - 4, 8, 5, accessory.color);
+    px(ctx, x - 4, y, 8, 1, accessory.accent);
   } else if (accessory.id === 'acc-starburst') {
     px(ctx, x - 6, y + 1, 12, 3, INK);
     px(ctx, x - 5, y + 2, 10, 2, accessory.color);
@@ -259,6 +329,10 @@ export function drawPrincessFront(
     px(ctx, x - 1, y - 1, 2, 3, accessory.color);
     px(ctx, x + 2, y, 2, 2, accessory.color);
     px(ctx, x - 1, y + 2, 2, 1, accessory.accent);
+  } else if (accessory.id === 'acc-halo') {
+    px(ctx, x - 6, y - 2, 12, 2, accessory.accent);
+    px(ctx, x - 5, y - 3, 10, 1, accessory.color);
+    px(ctx, x - 1, y - 5, 2, 2, GOLD_BRIGHT);
   }
 
   if (opts.bouquet) {
@@ -266,6 +340,113 @@ export function drawPrincessFront(
     px(ctx, x - 3, y + 22, 3, 3, ROSE_DARK);
     px(ctx, x + 1, y + 22, 3, 3, '#FFF4E8');
     px(ctx, x - 1, y + 24, 3, 2, ROSE_MID);
+  }
+}
+
+/**
+ * 24x24 PIXEL PREVIEW ICON FOR EACH WARDROBE ACCESSORY / HEADGEAR ITEM
+ * Shows the actual pixel-art clothing/headgear silhouette instead of color dots!
+ */
+export function drawAccessoryIcon(ctx: CanvasRenderingContext2D, accessory: AccessoryOption) {
+  px(ctx, 0, 0, 24, 24, '#1B0E18');
+  px(ctx, 1, 1, 22, 22, '#281524');
+
+  const c = accessory.color;
+  const a = accessory.accent;
+
+  if (accessory.id === 'acc-tiara') {
+    px(ctx, 3, 14, 18, 4, INK);
+    px(ctx, 4, 15, 16, 2, c);
+    px(ctx, 6, 11, 3, 4, c);
+    px(ctx, 10, 8, 4, 7, c);
+    px(ctx, 15, 11, 3, 4, c);
+    px(ctx, 11, 11, 2, 2, a);
+    px(ctx, 7, 13, 1, 1, a);
+    px(ctx, 16, 13, 1, 1, a);
+  } else if (accessory.id === 'acc-ribbon') {
+    px(ctx, 3, 8, 7, 8, INK);
+    px(ctx, 14, 8, 7, 8, INK);
+    px(ctx, 4, 9, 6, 6, c);
+    px(ctx, 14, 9, 6, 6, c);
+    px(ctx, 9, 10, 6, 4, INK);
+    px(ctx, 10, 11, 4, 2, a);
+    px(ctx, 8, 14, 3, 5, c);
+    px(ctx, 13, 14, 3, 5, c);
+  } else if (accessory.id === 'acc-glasses') {
+    px(ctx, 2, 8, 9, 8, INK);
+    px(ctx, 13, 8, 9, 8, INK);
+    px(ctx, 3, 9, 7, 6, c);
+    px(ctx, 14, 9, 7, 6, c);
+    px(ctx, 4, 10, 5, 4, a);
+    px(ctx, 15, 10, 5, 4, a);
+    px(ctx, 5, 11, 2, 1, '#FFFFFF');
+    px(ctx, 16, 11, 2, 1, '#FFFFFF');
+    px(ctx, 10, 11, 4, 2, c);
+  } else if (accessory.id === 'acc-pearls') {
+    px(ctx, 5, 14, 14, 2, a);
+    for (const dx of [6, 9, 12, 15]) {
+      px(ctx, dx, 16, 1, 4, a);
+    }
+    px(ctx, 5, 10, 4, 4, c);
+    px(ctx, 10, 8, 4, 4, c);
+    px(ctx, 15, 10, 4, 4, c);
+    px(ctx, 11, 9, 1, 1, '#FFFFFF');
+  } else if (accessory.id === 'acc-roses') {
+    px(ctx, 3, 12, 18, 3, a);
+    px(ctx, 4, 9, 5, 5, c);
+    px(ctx, 10, 7, 5, 5, c);
+    px(ctx, 15, 9, 5, 5, c);
+    px(ctx, 5, 10, 2, 2, '#FF9EBB');
+    px(ctx, 11, 8, 2, 2, '#FF9EBB');
+    px(ctx, 16, 10, 2, 2, '#FF9EBB');
+  } else if (accessory.id === 'acc-beret') {
+    px(ctx, 3, 9, 18, 8, INK);
+    px(ctx, 4, 10, 16, 6, c);
+    px(ctx, 6, 8, 12, 3, c);
+    px(ctx, 11, 6, 2, 2, c);
+    px(ctx, 15, 12, 3, 3, a);
+  } else if (accessory.id === 'acc-butterfly') {
+    px(ctx, 4, 7, 6, 6, c);
+    px(ctx, 14, 7, 6, 6, c);
+    px(ctx, 5, 13, 5, 5, c);
+    px(ctx, 14, 13, 5, 5, c);
+    px(ctx, 11, 8, 2, 9, a);
+    px(ctx, 6, 9, 2, 2, '#FFFFFF');
+    px(ctx, 16, 9, 2, 2, '#FFFFFF');
+  } else if (accessory.id === 'acc-fascinator') {
+    px(ctx, 5, 13, 14, 5, INK);
+    px(ctx, 6, 14, 12, 3, c);
+    px(ctx, 12, 6, 5, 8, a);
+    px(ctx, 15, 4, 4, 4, '#FFFFFF');
+    px(ctx, 8, 12, 4, 3, a);
+  } else if (accessory.id === 'acc-cat-ears') {
+    px(ctx, 4, 14, 16, 3, c);
+    px(ctx, 4, 7, 6, 8, INK);
+    px(ctx, 5, 8, 4, 6, c);
+    px(ctx, 6, 10, 2, 3, a);
+    px(ctx, 14, 7, 6, 8, INK);
+    px(ctx, 15, 8, 4, 6, c);
+    px(ctx, 16, 10, 2, 3, a);
+  } else if (accessory.id === 'acc-tophat') {
+    px(ctx, 3, 16, 18, 3, INK);
+    px(ctx, 4, 17, 16, 1, c);
+    px(ctx, 6, 6, 12, 11, INK);
+    px(ctx, 7, 7, 10, 9, c);
+    px(ctx, 7, 14, 10, 2, a);
+  } else if (accessory.id === 'acc-starburst') {
+    px(ctx, 3, 14, 18, 4, INK);
+    px(ctx, 4, 15, 16, 2, c);
+    px(ctx, 5, 9, 3, 6, c);
+    px(ctx, 10, 5, 4, 10, c);
+    px(ctx, 16, 9, 3, 6, c);
+    px(ctx, 11, 11, 2, 3, a);
+    drawSparkle(ctx, 12, 5, '#FFFFFF');
+  } else {
+    // acc-halo
+    px(ctx, 4, 11, 16, 4, a);
+    px(ctx, 6, 12, 12, 2, '#281524');
+    px(ctx, 5, 10, 14, 1, c);
+    drawSparkle(ctx, 12, 7, GOLD_BRIGHT, true);
   }
 }
 
@@ -869,45 +1050,29 @@ export function drawTitleScene(
     drawSparkle(ctx, chestX + 6, chestY + 6, GOLD_BRIGHT, false);
   }
 
-  // Dramatic Princess Aura Back-Glow & crisp pixel math-force barrier pushing the suitors back!
+  // Princess standing tall & composed on the dais guarding her fortune (NO aura on menu screen!)
   const pX = 64;
   const pY = 58;
-  drawPrincessAuraBack(ctx, pX, pY, 1, frame);
 
-  // Subtle curved golden pixel barrier arc between the princess and the kneeling suitor
-  const waveShift = Math.floor(frame / 6) % 4;
-  for (let i = -3; i <= 3; i++) {
-    const wy = 78 + i * 6;
-    const wx = 92 + Math.round((9 - i * i) * 0.65) + (waveShift > 1 ? 1 : 0);
-    px(ctx, wx, wy, 2, 4, i % 2 === 0 ? GOLD_BRIGHT : ROSE_LIGHT);
-    if (i === 0 || i === -2 || i === 2) {
-      px(ctx, wx + 2, wy + 1, 1, 2, '#FFFFFF');
-    }
-  }
-
-  // Floating crisp pixel math sparks around the princess (purely visual!)
+  // Floating crisp pixel math sparks near her (purely visual!)
   const floatA = Math.round(Math.sin(frame * 0.08) * 2);
   const floatB = Math.round(Math.cos(frame * 0.08) * 2);
-  // Crisp pixel "×" spark
   px(ctx, 42, 40 + floatA, 2, 2, GOLD_BRIGHT);
   px(ctx, 46, 40 + floatA, 2, 2, GOLD_BRIGHT);
   px(ctx, 44, 42 + floatA, 2, 2, '#FFFFFF');
   px(ctx, 42, 44 + floatA, 2, 2, GOLD_BRIGHT);
   px(ctx, 46, 44 + floatA, 2, 2, GOLD_BRIGHT);
-  // Crisp pixel "+" spark
   px(ctx, 84, 44 + floatB, 2, 6, ROSE_LIGHT);
   px(ctx, 82, 46 + floatB, 6, 2, ROSE_LIGHT);
   px(ctx, 84, 46 + floatB, 2, 2, '#FFFFFF');
-  // Crisp pixel "=" spark
   px(ctx, 76, 34 - floatA, 6, 2, GOLD_BRIGHT);
   px(ctx, 76, 38 - floatA, 6, 2, GOLD_BRIGHT);
 
-  // Hero Princess standing tall, fierce & confident on the dais guarding her fortune
   const pBob = Math.sin(frame * 0.09) > 0.35 ? -1 : 0;
   drawPrincessFront(ctx, pX, pY, appearance, {
-    mood: 'fierce',
+    mood: 'confident',
     bob: pBob,
-    windHair: true,
+    windHair: false,
     frame,
   });
 
@@ -1371,15 +1536,41 @@ export function drawIntroCutscenePanel(
       drawSuitorFront(ctx, 42 + i * 44, 34, s, { pose: 'smarmy', bob });
     });
   } else {
-    px(ctx, 0, 0, W, 71, '#261322');
-    drawPrincessAuraBack(ctx, 88, 32, 2, frame);
-    drawPrincessFront(ctx, 88, 32, appearance, {
-      mood: 'fierce',
-      bob: Math.sin(frame * 0.14) > 0 ? -1 : 0,
-      windHair: true,
+    // Panel 4: NO aura — confident princess standing tall while a flustered prince flees mid-sprint!
+    drawStageBackdrop(ctx, W, H, 72, 'tea-parlor', frame);
+    drawPrincessFront(ctx, 56, 36, appearance, {
+      mood: 'amused',
+      bob: Math.sin(frame * 0.1) > 0.3 ? -1 : 0,
+      windHair: false,
       frame,
     });
-    drawPrincessAuraFront(ctx, 88, 32, 2, frame);
+    // Speed lines behind the fleeing prince
+    const dashShift = frame % 6;
+    px(ctx, 94 - dashShift, 48, 12, 2, GOLD_BRIGHT);
+    px(ctx, 90 - dashShift, 56, 16, 2, ROSE_LIGHT);
+    px(ctx, 96 - dashShift, 64, 10, 2, '#FFFFFF');
+
+    const fleeingPrince: SuitorProfile = {
+      id: 'intro-flee',
+      title: 'Duke',
+      fullName: 'Duke Percy',
+      boast: '',
+      coatColor: '#4D6B9E',
+      coatShade: '#31476E',
+      sashColor: GOLD_BRIGHT,
+      hairColor: '#C79948',
+      skinTone: '#FCE1D2',
+      skinShadow: '#DFB6A1',
+      hasMonocle: true,
+      hasMustache: true,
+    };
+    const fleeX = 128 + Math.round(Math.sin(frame * 0.22) * 5);
+    const fleeBob = Math.floor(frame / 4) % 2 === 0 ? -3 : 0;
+    drawSuitorFront(ctx, fleeX, 38, fleeingPrince, {
+      pose: 'fleeing',
+      bob: fleeBob,
+      frame,
+    });
   }
 }
 
@@ -1536,200 +1727,289 @@ export function drawSuitorPortrait(
 }
 
 /**
- * FORTUNE SECURED VICTORY SCENE (192x112):
- * Customized Princess celebrating amidst absurd, unmistakable pixel-art symbols of immense wealth:
- * - Grand illuminated mansion estate in the twilight background
- * - Framed fine art masterpieces on gilded easels
- * - Majestic white royal horse on the left
- * - Gleaming ruby-red sports car + sparkling holographic graded sports cards!
- * - Towering piles of gold coins & jewels
- * - A magnificent pyramid of royal toilet paper rolls on the right!
+ * 7 DISTINCT LUXURY VICTORY SCENES (192x112) — NO AURA ON PRINCESS!
+ * Each scene showcases ONE signature symbol of her untouched royal fortune:
+ * gold | horses | jewels | cars | mansion | jets | toilet-paper
  */
-export function drawVictoryWealthScene(
+export function drawLuxuryVictoryScene(
   ctx: CanvasRenderingContext2D,
   appearance: PrincessAppearance,
+  luxuryTheme: LuxuryThemeId,
   frame: number
 ) {
   const W = 192;
   const H = 112;
+  const pBob = Math.sin(frame * 0.12) > 0.25 ? -1 : 0;
 
-  // Starry twilight velvet sky behind her grand estate
-  px(ctx, 0, 0, W, 62, '#1A1026');
-  px(ctx, 0, 0, W, 24, '#130B1D');
-  const stars = [
-    [12, 8], [34, 14], [58, 6], [88, 12], [118, 7], [148, 15], [176, 9], [164, 24], [22, 26],
-  ];
-  stars.forEach(([sx, sy], i) => {
-    const twinkle = Math.floor(frame / 14 + i) % 3 === 0;
-    px(ctx, sx, sy, 1, 1, twinkle ? GOLD_BRIGHT : '#F2D8E6');
-  });
-
-  // 1. GRAND ROYAL MANSION ESTATE (Background center-left to center-right)
-  px(ctx, 42, 24, 108, 40, '#2C1B33');
-  px(ctx, 40, 22, 112, 4, '#472B52');
-  // Central gabled roof & turrets
-  px(ctx, 74, 10, 44, 14, '#3A2242');
-  px(ctx, 84, 4, 24, 8, '#4E2F59');
-  px(ctx, 95, 1, 2, 4, GOLD_BRIGHT); // spire
-  // Left & right palace towers
-  px(ctx, 42, 12, 16, 12, '#3D2547');
-  px(ctx, 45, 7, 10, 5, '#5E3466');
-  px(ctx, 134, 12, 16, 12, '#3D2547');
-  px(ctx, 137, 7, 10, 5, '#5E3466');
-  // Warm glowing golden mansion windows
-  for (let wx = 47; wx <= 141; wx += 11) {
-    if (wx > 84 && wx < 104) continue;
-    px(ctx, wx, 29, 5, 8, GOLD_BRIGHT);
-    px(ctx, wx + 2, 29, 1, 8, '#3D2547');
-    px(ctx, wx, 42, 5, 8, '#F5C469');
-  }
-  // Grand arched mansion doorway
-  px(ctx, 88, 34, 16, 26, '#1A0F18');
-  px(ctx, 90, 36, 12, 24, GOLD_MID);
-  px(ctx, 92, 38, 8, 22, '#FFE8A3');
-
-  // Opulent marble terrace floor
-  px(ctx, 0, 60, W, 52, '#382135');
-  px(ctx, 0, 60, W, 2, GOLD_MID);
-  for (let gx = 0; gx < W; gx += 16) {
-    px(ctx, gx, 62, 1, 50, '#2A1727');
+  if (luxuryTheme === 'gold') {
+    // ROYAL TREASURY VAULT: Towering mountains of gold coins, bullion bars & chests
+    px(ctx, 0, 0, W, 62, '#1D1221');
+    px(ctx, 0, 62, W, 50, '#2E1B2A');
+    px(ctx, 0, 60, W, 3, GOLD_MID);
+    // Vault arch in background
+    px(ctx, 36, 8, 120, 52, '#2B1A2B');
+    px(ctx, 38, 10, 116, 50, '#1A0F1A');
+    // Massive shimmering gold mountains
+    const drawMound = (gx: number, gy: number, w: number, h: number) => {
+      px(ctx, gx, gy + 8, w, h - 8, GOLD_DARK);
+      px(ctx, gx + 4, gy + 4, w - 8, h - 4, GOLD_MID);
+      px(ctx, gx + 10, gy, w - 20, h - 6, GOLD_BRIGHT);
+      px(ctx, gx + 14, gy + 2, w - 28, 4, '#FFF8D6');
+    };
+    drawMound(6, 52, 74, 46);
+    drawMound(112, 48, 76, 50);
+    // Stacked gold bullion ingots in foreground
+    for (let i = 0; i < 4; i++) {
+      px(ctx, 18 + i * 11, 94, 10, 6, GOLD_DARK);
+      px(ctx, 19 + i * 11, 93, 8, 4, GOLD_BRIGHT);
+      px(ctx, 134 + i * 11, 94, 10, 6, GOLD_DARK);
+      px(ctx, 135 + i * 11, 93, 8, 4, GOLD_BRIGHT);
+    }
+    drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
+    [[24, 54], [54, 66], [140, 52], [166, 68], [96, 44]].forEach(([sx, sy], i) => {
+      if (Math.floor(frame / 7 + i) % 2 === 0) drawSparkle(ctx, sx, sy, '#FFFFFF', i % 2 === 0);
+    });
+    return;
   }
 
-  // 2. FRAMED FINE ART MASTERPIECE ON AN EASEL (Mid-left, x=8..36)
-  // Easel legs
-  px(ctx, 14, 52, 2, 22, '#6B3E26');
-  px(ctx, 28, 52, 2, 22, '#6B3E26');
-  // Ornate gold frame
-  px(ctx, 9, 30, 26, 24, INK);
-  px(ctx, 10, 31, 24, 22, GOLD_BRIGHT);
-  px(ctx, 12, 33, 20, 18, '#263B63'); // starry masterpiece canvas
-  px(ctx, 14, 36, 6, 4, '#F7D97E'); // moon swirl
-  px(ctx, 13, 44, 18, 7, '#3E6B5C'); // painted hills
-  px(ctx, 24, 37, 4, 8, '#D98AA5'); // tiny Mona-Lisa-like portrait figure
-  px(ctx, 25, 35, 2, 2, '#FCE1D2');
+  if (luxuryTheme === 'horses') {
+    // ROYAL CHAMPIONSHIP STABLES & TWILIGHT PADDOCK
+    px(ctx, 0, 0, W, 56, '#151B33');
+    px(ctx, 0, 56, W, 56, '#1D3D2F');
+    px(ctx, 0, 56, W, 3, '#2D5944');
+    // White wooden paddock fence
+    px(ctx, 0, 48, W, 2, CREAM);
+    px(ctx, 0, 53, W, 2, CREAM);
+    for (let fx = 8; fx < W; fx += 24) {
+      px(ctx, fx, 44, 3, 14, CREAM);
+    }
+    // Draw a majestic thoroughbred horse helper
+    const drawHorse = (hx: number, hy: number, body: string, shade: string, mane: string, saddle: string, flip: boolean) => {
+      const bob = Math.floor((frame + hx) / 16) % 2;
+      const y = hy + bob;
+      // 4 legs
+      px(ctx, hx + 2, y + 14, 3, 13, INK);
+      px(ctx, hx + 3, y + 14, 2, 12, shade);
+      px(ctx, hx + 8, y + 14, 3, 13, INK);
+      px(ctx, hx + 9, y + 14, 2, 12, body);
+      px(ctx, hx + 18, y + 14, 3, 13, INK);
+      px(ctx, hx + 19, y + 14, 2, 12, shade);
+      px(ctx, hx + 23, y + 14, 3, 13, INK);
+      px(ctx, hx + 24, y + 14, 2, 12, body);
+      // Body & velvet saddle cloth
+      px(ctx, hx + 1, y + 4, 26, 12, INK);
+      px(ctx, hx + 2, y + 5, 24, 10, body);
+      px(ctx, hx + 2, y + 12, 24, 3, shade);
+      px(ctx, hx + 9, y + 5, 10, 7, saddle);
+      px(ctx, hx + 9, y + 11, 10, 1, GOLD_BRIGHT);
+      if (!flip) {
+        px(ctx, hx - 3, y + 6, 4, 10, mane);
+        px(ctx, hx + 21, y - 6, 8, 12, INK);
+        px(ctx, hx + 22, y - 5, 6, 11, body);
+        px(ctx, hx + 26, y - 6, 8, 6, INK);
+        px(ctx, hx + 26, y - 5, 7, 4, body);
+        px(ctx, hx + 28, y - 4, 1, 1, INK);
+        px(ctx, hx + 20, y - 5, 3, 10, mane);
+      } else {
+        px(ctx, hx + 27, y + 6, 4, 10, mane);
+        px(ctx, hx - 1, y - 6, 8, 12, INK);
+        px(ctx, hx, y - 5, 6, 11, body);
+        px(ctx, hx - 6, y - 6, 8, 6, INK);
+        px(ctx, hx - 5, y - 5, 7, 4, body);
+        px(ctx, hx - 3, y - 4, 1, 1, INK);
+        px(ctx, hx + 5, y - 5, 3, 10, mane);
+      }
+    };
+    drawHorse(20, 62, '#FFFFFF', '#DED5DC', GOLD_BRIGHT, '#A83256', false);
+    drawHorse(142, 62, '#8F4E2E', '#63331C', '#2B1710', '#3E6B9E', true);
+    drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
+    return;
+  }
 
-  // 3. MAJESTIC WHITE ROYAL HORSE (Left-Midground, x=34..68)
-  const horseBob = Math.floor(frame / 18) % 2;
-  const hx = 40;
-  const hy = 52 + horseBob;
-  // Legs
-  px(ctx, hx + 2, hy + 14, 3, 12, INK);
-  px(ctx, hx + 3, hy + 14, 2, 11, '#E8E0E5');
-  px(ctx, hx + 8, hy + 14, 3, 12, INK);
-  px(ctx, hx + 9, hy + 14, 2, 11, '#FAF5F8');
-  px(ctx, hx + 18, hy + 14, 3, 12, INK);
-  px(ctx, hx + 19, hy + 14, 2, 11, '#E8E0E5');
-  px(ctx, hx + 23, hy + 14, 3, 12, INK);
-  px(ctx, hx + 24, hy + 14, 2, 11, '#FAF5F8');
-  // Body & royal rose saddle blanket
-  px(ctx, hx + 1, hy + 4, 26, 12, INK);
-  px(ctx, hx + 2, hy + 5, 24, 10, '#FFFFFF');
-  px(ctx, hx + 2, hy + 12, 24, 3, '#E0D5DC');
-  px(ctx, hx + 9, hy + 5, 10, 7, '#A83256'); // velvet saddle
-  px(ctx, hx + 9, hy + 11, 10, 1, GOLD_BRIGHT);
-  // Flowing tail
-  px(ctx, hx - 3, hy + 6, 4, 10, '#E8DFD5');
-  px(ctx, hx - 2, hy + 8, 2, 9, '#FFFFFF');
-  // Proud neck, head & golden mane
-  px(ctx, hx + 21, hy - 6, 8, 12, INK);
-  px(ctx, hx + 22, hy - 5, 6, 11, '#FFFFFF');
-  px(ctx, hx + 26, hy - 6, 8, 6, INK);
-  px(ctx, hx + 26, hy - 5, 7, 4, '#FFFFFF');
-  px(ctx, hx + 28, hy - 4, 1, 1, INK); // eye
-  px(ctx, hx + 20, hy - 5, 3, 10, GOLD_BRIGHT); // golden mane
-  px(ctx, hx + 24, hy - 9, 2, 3, '#FFFFFF'); // ear
+  if (luxuryTheme === 'jewels') {
+    // CROWN JEWEL GALLERY: Velvet pedestals with giant faceted rubies, diamonds, sapphires & emeralds
+    px(ctx, 0, 0, W, 64, '#1B0E24');
+    px(ctx, 0, 64, W, 48, '#2C1733');
+    px(ctx, 0, 62, W, 2, GOLD_BRIGHT);
+    const drawPedestalGem = (gx: number, gy: number, main: string, hi: string, dark: string) => {
+      // Velvet column pedestal
+      px(ctx, gx - 2, gy + 16, 20, 26, INK);
+      px(ctx, gx, gy + 17, 16, 24, '#5A1E3A');
+      px(ctx, gx - 2, gy + 16, 20, 3, GOLD_BRIGHT);
+      // Giant faceted jewel floating above cushion
+      const lift = Math.round(Math.sin(frame * 0.1 + gx) * 1.5);
+      px(ctx, gx + 2, gy + 2 + lift, 12, 12, INK);
+      px(ctx, gx + 4, gy + lift, 8, 16, INK);
+      px(ctx, gx + 3, gy + 3 + lift, 10, 10, main);
+      px(ctx, gx + 5, gy + 1 + lift, 6, 14, main);
+      px(ctx, gx + 5, gy + 2 + lift, 4, 5, hi);
+      px(ctx, gx + 9, gy + 8 + lift, 4, 5, dark);
+      px(ctx, gx + 6, gy + 3 + lift, 2, 2, '#FFFFFF');
+    };
+    drawPedestalGem(16, 58, '#E03E68', '#FF94B2', '#8F193B'); // Giant Ruby
+    drawPedestalGem(48, 66, '#52C8FF', '#C4F0FF', '#2074A8'); // Giant Diamond
+    drawPedestalGem(126, 66, '#3CC77C', '#9EF7C4', '#1B7545'); // Giant Emerald
+    drawPedestalGem(158, 58, '#5C6BE0', '#A8B5FF', '#2D358A'); // Giant Sapphire
+    drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
+    [[24, 56], [56, 64], [134, 64], [166, 56]].forEach(([sx, sy], i) => {
+      if (Math.floor(frame / 6 + i) % 2 === 0) drawSparkle(ctx, sx, sy, '#FFFFFF', true);
+    });
+    return;
+  }
 
-  // 4. SLEEK RUBY-RED PIXEL SPORTS CAR (Mid-Right, x=132..182, y=62..78)
-  const cx = 134;
-  const cy = 62;
-  // Car body
-  px(ctx, cx + 10, cy, 24, 7, INK);
-  px(ctx, cx + 11, cy + 1, 22, 6, '#D92B4B'); // sleek roof
-  px(ctx, cx + 13, cy + 2, 8, 4, '#9AE6FF'); // windshield
-  px(ctx, cx + 23, cy + 2, 7, 4, '#7CC6F2'); // side window
-  px(ctx, cx + 1, cy + 6, 44, 9, INK);
-  px(ctx, cx + 2, cy + 7, 42, 7, '#E63956'); // red chassis
-  px(ctx, cx + 2, cy + 10, 42, 2, GOLD_BRIGHT); // gold racing stripe!
-  px(ctx, cx + 2, cy + 7, 4, 3, '#FFF6B8'); // glowing headlight
-  px(ctx, cx + 41, cy + 4, 5, 3, '#A81E38'); // rear spoiler!
-  // Chrome wheels
-  px(ctx, cx + 7, cy + 12, 8, 7, INK);
-  px(ctx, cx + 9, cy + 14, 4, 3, '#DCE3EB');
-  px(ctx, cx + 31, cy + 12, 8, 7, INK);
-  px(ctx, cx + 33, cy + 14, 4, 3, '#DCE3EB');
+  if (luxuryTheme === 'cars') {
+    // PRIVATE SUPERCAR GARAGE: Marble showroom with twin luxury hypercars!
+    px(ctx, 0, 0, W, 62, '#1B1526');
+    px(ctx, 0, 62, W, 50, '#2B2238');
+    // Showroom overhead spotlights
+    for (const lx of [36, 96, 156]) {
+      px(ctx, lx - 10, 0, 20, 4, GOLD_BRIGHT);
+      px(ctx, lx - 14, 4, 28, 58, 'rgba(247, 217, 126, 0.06)');
+    }
+    const drawSupercar = (cx: number, cy: number, color: string, shade: string, stripe: string) => {
+      px(ctx, cx + 10, cy, 30, 8, INK);
+      px(ctx, cx + 11, cy + 1, 28, 7, color);
+      px(ctx, cx + 14, cy + 2, 10, 5, '#9AE6FF');
+      px(ctx, cx + 26, cy + 2, 9, 5, '#7CC6F2');
+      px(ctx, cx + 1, cy + 7, 52, 10, INK);
+      px(ctx, cx + 2, cy + 8, 50, 8, color);
+      px(ctx, cx + 2, cy + 11, 50, 2, stripe);
+      px(ctx, cx + 2, cy + 8, 5, 3, '#FFF6B8');
+      px(ctx, cx + 48, cy + 4, 6, 4, shade); // rear aero wing
+      // Chrome rims
+      px(ctx, cx + 8, cy + 14, 10, 8, INK);
+      px(ctx, cx + 10, cy + 16, 6, 4, '#E8EFF5');
+      px(ctx, cx + 36, cy + 14, 10, 8, INK);
+      px(ctx, cx + 38, cy + 16, 6, 4, '#E8EFF5');
+    };
+    drawSupercar(8, 76, '#E63956', '#9E1A32', GOLD_BRIGHT);
+    drawSupercar(130, 76, '#4876D6', '#284A94', '#FFFFFF');
+    drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
+    return;
+  }
 
-  // 5. TOWERING PYRAMID OF PRISTINE ROYAL TOILET PAPER ROLLS! (Foreground Right, x=148..188)
+  if (luxuryTheme === 'mansion') {
+    // GRAND PRIVATE CHATEAU ESTATE WITH FOUNTAIN & GARDENS
+    px(ctx, 0, 0, W, 62, '#140F29');
+    px(ctx, 0, 62, W, 50, '#24362D');
+    px(ctx, 64, 62, 64, 50, '#3D2B3D'); // marble drive
+    // Twinkling stars
+    [[14, 10], [32, 18], [158, 12], [178, 22], [120, 8]].forEach(([sx, sy], i) => {
+      px(ctx, sx, sy, 1, 1, Math.floor(frame / 10 + i) % 2 === 0 ? GOLD_BRIGHT : '#FFFFFF');
+    });
+    // Colossal Palace Chateau
+    px(ctx, 22, 22, 148, 42, '#33203D');
+    px(ctx, 20, 20, 152, 4, '#543563');
+    px(ctx, 66, 8, 60, 14, '#442A52');
+    px(ctx, 84, 2, 24, 8, '#663E7A');
+    px(ctx, 95, 0, 2, 3, GOLD_BRIGHT);
+    // Flanking turrets
+    px(ctx, 22, 10, 18, 12, '#442A52');
+    px(ctx, 26, 4, 10, 6, GOLD_MID);
+    px(ctx, 152, 10, 18, 12, '#442A52');
+    px(ctx, 156, 4, 10, 6, GOLD_MID);
+    // Glowing golden windows
+    for (let wx = 28; wx <= 158; wx += 11) {
+      if (wx > 82 && wx < 106) continue;
+      px(ctx, wx, 27, 6, 9, GOLD_BRIGHT);
+      px(ctx, wx + 2, 27, 1, 9, '#33203D');
+      px(ctx, wx, 42, 6, 9, '#F5C469');
+    }
+    // Grand doorway
+    px(ctx, 86, 36, 20, 28, INK);
+    px(ctx, 88, 38, 16, 26, GOLD_MID);
+    px(ctx, 90, 40, 12, 24, '#FFE8A3');
+    // Sparkling fountains left & right
+    for (const fx of [28, 146]) {
+      px(ctx, fx, 82, 20, 8, '#C9B8D1');
+      px(ctx, fx + 2, 83, 16, 4, '#6FC8FF');
+      const sp = Math.floor(frame / 5) % 2;
+      px(ctx, fx + 9, 72 - sp, 2, 11, '#A6E4FF');
+      px(ctx, fx + 5, 74 + sp, 10, 2, '#FFFFFF');
+    }
+    drawPrincessFront(ctx, 96, 62, appearance, { mood: 'happy', bob: pBob, frame });
+    return;
+  }
+
+  if (luxuryTheme === 'jets') {
+    // SUPERSONIC ROYAL FIGHTER JETS ON MOONLIT AIRFIELD RUNWAY!
+    px(ctx, 0, 0, W, 64, '#11162E');
+    px(ctx, 0, 64, W, 48, '#232736');
+    // Runway centerline dashes
+    for (let rx = 6; rx < W; rx += 22) {
+      px(ctx, rx, 88, 12, 2, GOLD_BRIGHT);
+    }
+    px(ctx, 0, 64, W, 2, '#4C5470');
+
+    // Overhead soaring fighter jet with glowing contrail!
+    const flyX = ((frame * 2) % (W + 70)) - 35;
+    px(ctx, flyX - 24, 18, 22, 2, 'rgba(255,255,255,0.45)');
+    px(ctx, flyX, 16, 22, 5, '#D8DEE9');
+    px(ctx, flyX + 6, 12, 10, 13, '#A8B4C7');
+    px(ctx, flyX + 16, 17, 7, 3, GOLD_BRIGHT);
+    px(ctx, flyX + 12, 16, 5, 2, '#7FE3FF'); // canopy
+
+    // Hero Royal Fighter Jet parked sleekly on the tarmac (Left & Right twin formation!)
+    const drawFighterJet = (jx: number, jy: number, flip: boolean) => {
+      const dir = flip ? -1 : 1;
+      // Sleek fuselage
+      px(ctx, jx, jy + 8, 52, 8, INK);
+      px(ctx, jx + 1, jy + 9, 50, 6, '#CBD5E1');
+      px(ctx, jx + 1, jy + 13, 50, 2, '#8896AB');
+      // Nose cone
+      const noseX = flip ? jx - 10 : jx + 50;
+      px(ctx, noseX, jy + 10, 11, 4, GOLD_BRIGHT);
+      // Swept delta wings + royal rose-gold insignia
+      px(ctx, jx + 12, jy + 14, 24, 8, '#94A3B8');
+      px(ctx, jx + 15, jy + 15, 18, 3, '#E0567C');
+      // Twin tail stabilizers
+      const tailX = flip ? jx + 38 : jx + 4;
+      px(ctx, tailX, jy + 1, 10, 9, '#94A3B8');
+      px(ctx, tailX + 2, jy + 2, 6, 4, GOLD_BRIGHT);
+      // Glass cockpit canopy
+      const canopyX = flip ? jx + 10 : jx + 30;
+      px(ctx, canopyX, jy + 5, 13, 5, INK);
+      px(ctx, canopyX + 1, jy + 6, 11, 3, '#6FE2FF');
+      px(ctx, canopyX + 3, jy + 6, 5, 1, '#FFFFFF');
+      // Glowing blue-gold afterburner flicker!
+      const burnX = flip ? jx + 51 : jx - 8;
+      const burnW = Math.floor(frame / 4) % 2 === 0 ? 8 : 5;
+      px(ctx, burnX + (flip ? 0 : 8 - burnW), jy + 10, burnW, 4, '#5CC8FF');
+      px(ctx, burnX + (flip ? 0 : 8 - Math.max(2, burnW - 2)), jy + 11, Math.max(2, burnW - 2), 2, '#FFFFFF');
+      void dir;
+    };
+    drawFighterJet(12, 68, false);
+    drawFighterJet(128, 68, true);
+    drawPrincessFront(ctx, 96, 60, appearance, { mood: 'happy', bob: pBob, frame });
+    return;
+  }
+
+  // 'toilet-paper' — COLOSSAL ROYAL PYRAMID OF 5-PLY QUILTED TOILET PAPER!
+  px(ctx, 0, 0, W, 62, '#221226');
+  px(ctx, 0, 62, W, 50, '#361C33');
+  // Crimson velvet carpet dais
+  px(ctx, 18, 86, 156, 22, '#6E1E3B');
+  px(ctx, 18, 86, 156, 2, GOLD_BRIGHT);
+
   const drawTPRoll = (tx: number, ty: number) => {
-    px(ctx, tx, ty, 10, 9, INK);
-    px(ctx, tx + 1, ty + 1, 8, 7, '#FFFFFF');
-    px(ctx, tx + 1, ty + 6, 8, 2, '#E2DCE6');
-    // Top ellipse + cardboard tube hole!
-    px(ctx, tx + 2, ty + 1, 6, 2, '#EAE4EE');
-    px(ctx, tx + 4, ty + 1, 2, 2, '#8F6A56');
-    // Loose sheet flap
-    px(ctx, tx + 8, ty + 3, 2, 5, '#F5F0F7');
+    px(ctx, tx, ty, 12, 10, INK);
+    px(ctx, tx + 1, ty + 1, 10, 8, '#FFFFFF');
+    px(ctx, tx + 1, ty + 7, 10, 2, '#E2DCE6');
+    px(ctx, tx + 2, ty + 1, 8, 2, '#EAE4EE');
+    px(ctx, tx + 5, ty + 1, 2, 2, '#8F6A56'); // cardboard tube
+    px(ctx, tx + 10, ty + 3, 2, 6, '#F5F0F7');
   };
-  // Base row of 3 rolls
-  drawTPRoll(152, 95);
-  drawTPRoll(162, 95);
-  drawTPRoll(172, 95);
-  // Second row of 2 rolls
-  drawTPRoll(157, 87);
-  drawTPRoll(167, 87);
-  // Crowned top roll!
-  drawTPRoll(162, 79);
-
-  // 6. SPARKLING GRADED RARE SPORTS CARDS SLABS! (Foreground Left, x=6..40)
-  const drawRareSportsCard = (rx: number, ry: number, bg: string, jersey: string) => {
-    px(ctx, rx, ry, 14, 19, INK);
-    px(ctx, rx + 1, ry + 1, 12, 17, '#DDF6FF'); // acrylic PSA-style grading case
-    px(ctx, rx + 2, ry + 2, 10, 3, '#C43C54'); // red "GEM MT 10" top label
-    px(ctx, rx + 4, ry + 3, 6, 1, '#FFFFFF');
-    px(ctx, rx + 2, ry + 6, 10, 11, bg); // holographic card art
-    // Tiny pixel athlete silhouette with jersey + ball
-    px(ctx, rx + 5, ry + 8, 3, 3, '#F1C6A8');
-    px(ctx, rx + 4, ry + 11, 5, 4, jersey);
-    px(ctx, rx + 9, ry + 10, 2, 2, GOLD_BRIGHT);
-    // Shimmer diagonal
-    if (Math.floor(frame / 9) % 2 === 0) {
-      px(ctx, rx + 3, ry + 7, 2, 1, '#FFFFFF');
-      px(ctx, rx + 8, ry + 14, 2, 1, '#FFFFFF');
-    }
+  // Left & Right giant palace TP pyramids flanking the triumphant princess!
+  const drawPyramid = (baseX: number, baseY: number) => {
+    for (let i = 0; i < 4; i++) drawTPRoll(baseX + i * 12, baseY);
+    for (let i = 0; i < 3; i++) drawTPRoll(baseX + 6 + i * 12, baseY - 9);
+    for (let i = 0; i < 2; i++) drawTPRoll(baseX + 12 + i * 12, baseY - 18);
+    drawTPRoll(baseX + 18, baseY - 27);
   };
-  drawRareSportsCard(8, 84, '#2A4D8F', GOLD_BRIGHT);
-  drawRareSportsCard(23, 88, '#5E2A6E', '#68D391');
-
-  // 7. GIANT SPARKLING PILES OF GOLD COINS & JEWELS (Surrounding her left & right!)
-  const drawGoldMound = (gx: number, gy: number, w: number) => {
-    px(ctx, gx, gy + 6, w, 12, GOLD_DARK);
-    px(ctx, gx + 2, gy + 3, w - 4, 13, GOLD_MID);
-    px(ctx, gx + 5, gy, w - 10, 12, GOLD_BRIGHT);
-    px(ctx, gx + 8, gy + 2, w - 16, 4, '#FFF8D6');
-    // Scattered gems embedded in the gold pile
-    px(ctx, gx + 6, gy + 8, 3, 2, '#E0567C');
-    px(ctx, gx + Math.floor(w * 0.6), gy + 5, 3, 2, '#6FE2FF');
-    px(ctx, gx + Math.floor(w * 0.4), gy + 11, 3, 2, '#5CE68A');
-  };
-  drawGoldMound(36, 92, 42);
-  drawGoldMound(112, 92, 40);
-
-  // 8. CENTER HERO: CUSTOMIZED PRINCESS CELEBRATING TRIUMPHANTLY!
-  const pX = 96;
-  const pY = 58;
-  drawPrincessAuraBack(ctx, pX, pY, 1, frame);
-  drawPrincessFront(ctx, pX, pY, appearance, {
-    mood: 'happy',
-    bob: Math.sin(frame * 0.14) > 0 ? -2 : 0,
-    frame,
-  });
-
-  // Animated gold & jewel sparkles across her entire empire of wealth
-  const sparkSpots = [
-    [18, 32], [54, 48], [96, 42], [148, 60], [167, 76], [52, 92], [128, 92], [16, 82],
-  ];
-  sparkSpots.forEach(([sx, sy], i) => {
-    if (Math.floor(frame / 8 + i) % 2 === 0) {
-      drawSparkle(ctx, sx, sy, i % 2 === 0 ? '#FFFFFF' : GOLD_BRIGHT, i % 3 === 0);
-    }
+  drawPyramid(16, 84);
+  drawPyramid(128, 84);
+  drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
+  [[40, 52], [152, 52], [96, 42]].forEach(([sx, sy], i) => {
+    if (Math.floor(frame / 7 + i) % 2 === 0) drawSparkle(ctx, sx, sy, GOLD_BRIGHT, true);
   });
 }
