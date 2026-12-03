@@ -1,0 +1,6 @@
+{
+  "name": "Hands off the Heir",
+  "description": "A 16-bit pixel-art math game where a sharp-minded royal princess outsmarts boastful ballroom suitors using times tables, speed-maintained aura skips, and procedural math challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

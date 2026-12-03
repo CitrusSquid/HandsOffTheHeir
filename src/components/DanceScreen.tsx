@@ -1,0 +1,914 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Calculator, Check, Heart, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { audioEngine } from '../game/audioEngine';
+import {
+  checkMathAnswer,
+  createProblemProviderForStage,
+  generateProceduralSuitor,
+  pickRandomLossRemark,
+  type MathProblemProvider,
+} from '../game/mathEngine';
+import { drawDanceScene } from '../game/pixelArt';
+import type {
+  AudioPrefs,
+  DanceSummary,
+  MathProblem,
+  PrincessAppearance,
+  StageDefinition,
+  SuitorProfile,
+} from '../game/types';
+import { CustomNumpad } from './CustomNumpad';
+import { GeometryDiagram } from './GeometryDiagram';
+import { PixelCanvas } from './PixelCanvas';
+
+interface DanceScreenProps {
+  stage: StageDefinition;
+  appearance: PrincessAppearance;
+  audioPrefs: AudioPrefs;
+  onToggleMusic: () => void;
+  onToggleSfx: () => void;
+  onFinish: (summary: DanceSummary) => void;
+  onExit: () => void;
+}
+
+const MAX_MISTAKES = 3;
+const FLEE_MS = 650;
+const AUTOSKIP_MS = 640;
+const MISTAKE_FLASH_MS = 1200;
+
+export const DanceScreen: React.FC<DanceScreenProps> = ({
+  stage,
+  appearance,
+  audioPrefs,
+  onToggleMusic,
+  onToggleSfx,
+  onFinish,
+  onExit,
+}) => {
+  const engineRef = useRef<MathProblemProvider>(createProblemProviderForStage(stage));
+  const usesQuestionPanel = Boolean(stage.usesQuestionPanel);
+
+  const [suitorsRemaining, setSuitorsRemaining] = useState(stage.suitorCount);
+  const [suitorIndex, setSuitorIndex] = useState(1);
+  const [currentSuitor, setCurrentSuitor] = useState<SuitorProfile>(() =>
+    generateProceduralSuitor(1)
+  );
+  const [currentProblem, setCurrentProblem] = useState<MathProblem>(() =>
+    engineRef.current.nextProblem()
+  );
+
+  const [inputBuffer, setInputBuffer] = useState('');
+  const [showingQuestion, setShowingQuestion] = useState<boolean>(usesQuestionPanel);
+
+  // Inline right/wrong result shown next to the answer box without shifting layout
+  const [answerResult, setAnswerResult] = useState<{
+    status: 'correct' | 'wrong';
+    answerText: string;
+  } | null>(null);
+
+  // Non-layout-shifting overlay toast inside the ballroom canvas for Aura events
+  const [auraOverlayText, setAuraOverlayText] = useState<string | null>(null);
+
+  const [mistakes, setMistakes] = useState(0);
+  const [streakCount, setStreakCount] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [attemptedCount, setAttemptedCount] = useState(0);
+  const [suitorsSkipped, setSuitorsSkipped] = useState(0);
+  const [totalAnswerMs, setTotalAnswerMs] = useState(0);
+
+  const [auraLevel, setAuraLevel] = useState<0 | 1 | 2>(0);
+  const [fastStreak, setFastStreak] = useState(0);
+
+  const [suitorProgress, setSuitorProgress] = useState(0);
+  const [phase, setPhase] = useState<
+    'waltzing' | 'suitor-fleeing' | 'aura-autoskip' | 'mistake-flash'
+  >('waltzing');
+  const [phaseProgress, setPhaseProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const elapsedMsRef = useRef<number>(0);
+  const phaseElapsedMsRef = useRef<number>(0);
+  const scatterProgressRef = useRef<number>(0);
+  const finishedRef = useRef<boolean>(false);
+  const canvasBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const stateRef = useRef({
+    mistakes,
+    suitorsRemaining,
+    suitorIndex,
+    streakCount,
+    bestStreak,
+    correctCount,
+    attemptedCount,
+    suitorsSkipped,
+    totalAnswerMs,
+    auraLevel,
+    fastStreak,
+    currentSuitor,
+    currentProblem,
+    phase,
+    paused,
+  });
+  stateRef.current = {
+    mistakes,
+    suitorsRemaining,
+    suitorIndex,
+    streakCount,
+    bestStreak,
+    correctCount,
+    attemptedCount,
+    suitorsSkipped,
+    totalAnswerMs,
+    auraLevel,
+    fastStreak,
+    currentSuitor,
+    currentProblem,
+    phase,
+    paused,
+  };
+
+  useEffect(() => {
+    audioEngine.setTrack(stage.musicTrackId);
+  }, [stage.musicTrackId]);
+
+  const concludeDance = useCallback(
+    (
+      won: boolean,
+      finalMistakes: number,
+      finalDismissed: number,
+      finalSkipped: number,
+      finalCorrect: number,
+      finalAttempted: number,
+      finalBestStreak: number,
+      finalTotalMs: number,
+      suitor: SuitorProfile
+    ) => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      const stars = !won ? 0 : finalMistakes === 0 ? 3 : finalMistakes === 1 ? 2 : 1;
+      const avgMs = finalCorrect > 0 ? Math.round(finalTotalMs / finalCorrect) : 0;
+
+      if (won) {
+        audioEngine.playVictory();
+      } else {
+        audioEngine.playWeddingBells();
+      }
+
+      onFinish({
+        stage,
+        won,
+        suitorsDismissed: finalDismissed,
+        suitorsSkipped: finalSkipped,
+        totalSuitors: stage.suitorCount,
+        mistakes: finalMistakes,
+        correctCount: finalCorrect,
+        attemptedCount: finalAttempted,
+        bestStreak: finalBestStreak,
+        averageMs: avgMs,
+        stars,
+        winningSuitor: suitor,
+        lossRemark: pickRandomLossRemark(),
+        newlyUnlockedNames: [],
+      });
+    },
+    [onFinish, stage]
+  );
+
+  const spawnInteractiveSuitor = useCallback(
+    (
+      remainingCount: number,
+      nextIdx: number,
+      nextStreak: number,
+      nextBestStreak: number,
+      nextCorrect: number,
+      nextAttempted: number,
+      nextSkipped: number,
+      nextTotalMs: number
+    ) => {
+      if (finishedRef.current) return;
+      if (remainingCount <= 0) {
+        concludeDance(
+          true,
+          stateRef.current.mistakes,
+          stage.suitorCount,
+          nextSkipped,
+          nextCorrect,
+          nextAttempted,
+          nextBestStreak,
+          nextTotalMs,
+          stateRef.current.currentSuitor
+        );
+        return;
+      }
+
+      elapsedMsRef.current = 0;
+      phaseElapsedMsRef.current = 0;
+      setSuitorsRemaining(remainingCount);
+      setSuitorIndex(nextIdx);
+      setCurrentSuitor(generateProceduralSuitor(nextIdx));
+      setCurrentProblem(engineRef.current.nextProblem());
+      setInputBuffer('');
+      setAnswerResult(null);
+      setAuraOverlayText(null);
+      setShowingQuestion(usesQuestionPanel);
+      setSuitorProgress(0);
+      setPhase('waltzing');
+      setPhaseProgress(0);
+      setStreakCount(nextStreak);
+      setBestStreak(nextBestStreak);
+    },
+    [concludeDance, stage.suitorCount, usesQuestionPanel]
+  );
+
+  const triggerMistake = useCallback(
+    (reason: 'wrong' | 'timeout') => {
+      const s = stateRef.current;
+      if (s.phase !== 'waltzing' || finishedRef.current) return;
+
+      void reason;
+      audioEngine.playMistake();
+      engineRef.current.recordMistake(s.currentProblem.canonicalKey);
+
+      const nextMistakes = s.mistakes + 1;
+      const nextAttempted = s.attemptedCount + 1;
+      phaseElapsedMsRef.current = 0;
+      setMistakes(nextMistakes);
+      setAttemptedCount(nextAttempted);
+      setStreakCount(0);
+      setFastStreak(0);
+      setAuraLevel(0);
+      setAuraOverlayText(null);
+      setAnswerResult({
+        status: 'wrong',
+        answerText: s.currentProblem.expectedAnswer,
+      });
+      setPhase('mistake-flash');
+      setPhaseProgress(0);
+
+      window.setTimeout(() => {
+        if (finishedRef.current) return;
+        if (nextMistakes >= MAX_MISTAKES) {
+          const dismissed = stage.suitorCount - stateRef.current.suitorsRemaining;
+          concludeDance(
+            false,
+            nextMistakes,
+            dismissed,
+            stateRef.current.suitorsSkipped,
+            stateRef.current.correctCount,
+            nextAttempted,
+            stateRef.current.bestStreak,
+            stateRef.current.totalAnswerMs,
+            stateRef.current.currentSuitor
+          );
+        } else {
+          elapsedMsRef.current = 0;
+          phaseElapsedMsRef.current = 0;
+          setCurrentProblem(engineRef.current.nextProblem());
+          setInputBuffer('');
+          setAnswerResult(null);
+          setShowingQuestion(usesQuestionPanel);
+          setSuitorProgress(0);
+          setPhase('waltzing');
+          setPhaseProgress(0);
+        }
+      }, MISTAKE_FLASH_MS);
+    },
+    [concludeDance, stage.suitorCount, usesQuestionPanel]
+  );
+
+  const triggerMistakeRef = useRef(triggerMistake);
+  triggerMistakeRef.current = triggerMistake;
+
+  // Steady accumulated rAF loop so the suitor bar always fills smoothly & reliably
+  useEffect(() => {
+    let rafId = 0;
+    let lastTick = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.max(0, Math.min(100, now - lastTick));
+      lastTick = now;
+      const s = stateRef.current;
+
+      if (!s.paused && !finishedRef.current) {
+        const targetScatter = s.auraLevel === 2 ? 1 : 0;
+        if (scatterProgressRef.current < targetScatter) {
+          scatterProgressRef.current = Math.min(1, scatterProgressRef.current + dt / 580);
+        } else if (scatterProgressRef.current > targetScatter) {
+          scatterProgressRef.current = Math.max(0, scatterProgressRef.current - dt / 850);
+        }
+
+        if (s.phase === 'waltzing') {
+          elapsedMsRef.current += dt;
+          const pct = Math.max(0, Math.min(100, (elapsedMsRef.current / stage.suitorThinkMs) * 100));
+          setSuitorProgress(pct);
+
+          if (pct >= 100) {
+            triggerMistakeRef.current('timeout');
+          }
+        } else {
+          phaseElapsedMsRef.current += dt;
+          const duration =
+            s.phase === 'mistake-flash'
+              ? MISTAKE_FLASH_MS
+              : s.phase === 'aura-autoskip'
+                ? AUTOSKIP_MS
+                : FLEE_MS;
+          const prog = Math.max(0, Math.min(1, phaseElapsedMsRef.current / duration));
+          setPhaseProgress(prog);
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [stage.suitorThinkMs]);
+
+  // Debug shortcut: double left-click on princess -> increase Aura level & reset prince timer to 0
+  const handleCanvasDoubleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || stateRef.current.paused || finishedRef.current) return;
+    const box = canvasBoxRef.current;
+    if (!box) return;
+    const rect = box.getBoundingClientRect();
+    const lx = ((e.clientX - rect.left) / rect.width) * 192;
+    const ly = ((e.clientY - rect.top) / rect.height) * 128;
+
+    if (lx >= 50 && lx <= 114 && ly >= 54 && ly <= 124) {
+      const current = stateRef.current.auraLevel;
+      const nextLevel = (current < 2 ? current + 1 : 2) as 0 | 1 | 2;
+      setAuraLevel(nextLevel);
+      if (nextLevel >= 1) {
+        audioEngine.playAuraLevelUp(nextLevel === 2 ? 2 : 1);
+      }
+      elapsedMsRef.current = 0;
+      setSuitorProgress(0);
+    }
+  }, []);
+
+  const handleDigit = useCallback((digit: string) => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused) return;
+    audioEngine.playKeyClick();
+    setInputBuffer((prev) => (prev.length >= 7 ? prev : prev + digit));
+  }, []);
+
+  const handleDecimal = useCallback(() => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused || !stage.allowDecimal) {
+      return;
+    }
+    audioEngine.playKeyClick();
+    setInputBuffer((prev) => {
+      if (prev.includes('.') || prev.length >= 6) return prev;
+      return prev === '' || prev === '-' ? `${prev}0.` : `${prev}.`;
+    });
+  }, [stage.allowDecimal]);
+
+  const handleToggleSign = useCallback(() => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused || !stage.allowNegative) {
+      return;
+    }
+    audioEngine.playKeyClick();
+    setInputBuffer((prev) => (prev.startsWith('-') ? prev.slice(1) : `-${prev}`));
+  }, [stage.allowNegative]);
+
+  const handleBackspace = useCallback(() => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused) return;
+    audioEngine.playBackspace();
+    setInputBuffer((prev) => prev.slice(0, -1));
+  }, []);
+
+  const handleClear = useCallback(() => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused) return;
+    audioEngine.playBackspace();
+    setInputBuffer('');
+  }, []);
+
+  const handleSubmit = useCallback(() => {
+    const s = stateRef.current;
+    if (s.phase !== 'waltzing' || s.paused || inputBuffer.length === 0) return;
+
+    const elapsedMs = Math.max(200, elapsedMsRef.current);
+
+    if (checkMathAnswer(s.currentProblem, inputBuffer)) {
+      const isFast = elapsedMs <= s.currentProblem.fastThresholdMs;
+      engineRef.current.recordCorrect(s.currentProblem.canonicalKey);
+
+      const nextCorrect = s.correctCount + 1;
+      const nextAttempted = s.attemptedCount + 1;
+      const nextStreak = s.streakCount + 1;
+      const nextBestStreak = Math.max(s.bestStreak, nextStreak);
+      const nextTotalMs = s.totalAnswerMs + elapsedMs;
+
+      setCorrectCount(nextCorrect);
+      setAttemptedCount(nextAttempted);
+      setStreakCount(nextStreak);
+      setBestStreak(nextBestStreak);
+      setTotalAnswerMs(nextTotalMs);
+
+      let nextAuraLevel: 0 | 1 | 2 = s.auraLevel;
+      const nextFastStreak = isFast ? s.fastStreak + 1 : 0;
+
+      if (isFast) {
+        if (s.auraLevel === 0 && nextFastStreak >= 2) {
+          nextAuraLevel = 1;
+          audioEngine.playAuraLevelUp(1);
+          setAuraOverlayText('Royal Aura Level 1!');
+        } else if (s.auraLevel === 1 && nextFastStreak >= 4) {
+          nextAuraLevel = 2;
+          audioEngine.playAuraLevelUp(2);
+          setAuraOverlayText('MAX ROYAL AURA!');
+        } else {
+          audioEngine.playCorrect(true);
+        }
+      } else {
+        if (s.auraLevel === 2) {
+          nextAuraLevel = 1;
+        } else if (s.auraLevel === 1) {
+          nextAuraLevel = 0;
+        }
+        audioEngine.playCorrect(false);
+      }
+
+      setAuraLevel(nextAuraLevel);
+      setFastStreak(nextFastStreak);
+      setAnswerResult({
+        status: 'correct',
+        answerText: s.currentProblem.expectedAnswer,
+      });
+
+      phaseElapsedMsRef.current = 0;
+      setPhase('suitor-fleeing');
+      setPhaseProgress(0);
+
+      const remainingAfterSolved = s.suitorsRemaining - 1;
+      const nextSuitorIdx = s.suitorIndex + 1;
+
+      window.setTimeout(() => {
+        if (finishedRef.current) return;
+
+        if (remainingAfterSolved <= 0) {
+          concludeDance(
+            true,
+            stateRef.current.mistakes,
+            stage.suitorCount,
+            stateRef.current.suitorsSkipped,
+            nextCorrect,
+            nextAttempted,
+            nextBestStreak,
+            nextTotalMs,
+            s.currentSuitor
+          );
+          return;
+        }
+
+        const shouldAutoSkipNext = isFast && nextAuraLevel >= 1 && remainingAfterSolved >= 1;
+
+        if (shouldAutoSkipNext) {
+          const skippedSuitor = generateProceduralSuitor(nextSuitorIdx);
+          const nextSkippedTotal = stateRef.current.suitorsSkipped + 1;
+          phaseElapsedMsRef.current = 0;
+          setSuitorsRemaining(remainingAfterSolved);
+          setSuitorIndex(nextSuitorIdx);
+          setCurrentSuitor(skippedSuitor);
+          setSuitorsSkipped(nextSkippedTotal);
+          setInputBuffer('');
+          setAnswerResult(null);
+          setSuitorProgress(0);
+          setPhase('aura-autoskip');
+          setPhaseProgress(0);
+          audioEngine.playAuraAutoSkip();
+          setAuraOverlayText(`Aura Skip! ${skippedSuitor.title} blown away!`);
+
+          window.setTimeout(() => {
+            if (finishedRef.current) return;
+            spawnInteractiveSuitor(
+              remainingAfterSolved - 1,
+              nextSuitorIdx + 1,
+              nextStreak,
+              nextBestStreak,
+              nextCorrect,
+              nextAttempted,
+              nextSkippedTotal,
+              nextTotalMs
+            );
+          }, AUTOSKIP_MS);
+        } else {
+          spawnInteractiveSuitor(
+            remainingAfterSolved,
+            nextSuitorIdx,
+            nextStreak,
+            nextBestStreak,
+            nextCorrect,
+            nextAttempted,
+            stateRef.current.suitorsSkipped,
+            nextTotalMs
+          );
+        }
+      }, FLEE_MS);
+    } else {
+      triggerMistake('wrong');
+    }
+  }, [concludeDance, inputBuffer, spawnInteractiveSuitor, stage.suitorCount, triggerMistake]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setPaused((p) => !p);
+        return;
+      }
+      if (stateRef.current.paused || stateRef.current.phase !== 'waltzing') return;
+
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        if (usesQuestionPanel && showingQuestion) setShowingQuestion(false);
+        handleDigit(e.key);
+      } else if (e.key === '.' && stage.allowDecimal) {
+        e.preventDefault();
+        if (usesQuestionPanel && showingQuestion) setShowingQuestion(false);
+        handleDecimal();
+      } else if (e.key === '-' && stage.allowNegative) {
+        e.preventDefault();
+        handleToggleSign();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSubmit();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    handleBackspace,
+    handleDecimal,
+    handleDigit,
+    handleSubmit,
+    handleToggleSign,
+    showingQuestion,
+    stage.allowDecimal,
+    stage.allowNegative,
+    usesQuestionPanel,
+  ]);
+
+  const showCalcIcon = Boolean(
+    stage.calculatorRecommended || currentProblem.calculatorRecommended
+  );
+
+  // Fixed-size inline result badge placed right next to the answer box (ZERO vertical movement!)
+  const renderResultBadge = () => (
+    <div
+      aria-live="polite"
+      className="flex h-9 min-w-[68px] shrink-0 items-center justify-start gap-1 text-sm font-extrabold tabular-nums"
+    >
+      {answerResult?.status === 'correct' && (
+        <span className="inline-flex items-center gap-1 text-[#68D391]">
+          <Check className="h-5 w-5 stroke-[3] shrink-0" aria-label="Correct" />
+          <span>{answerResult.answerText}</span>
+        </span>
+      )}
+      {answerResult?.status === 'wrong' && (
+        <span className="inline-flex items-center gap-1 text-[#FC8181]">
+          <X className="h-5 w-5 stroke-[3] shrink-0" aria-label="Incorrect" />
+          <span>{answerResult.answerText}</span>
+        </span>
+      )}
+    </div>
+  );
+
+  return (
+    <main className="mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden px-2.5 py-1.5 sm:px-5 sm:py-2.5">
+      {/* Ultra-Compact Slim Stage Bar */}
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#5E3B54]/70 pb-1">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
+            {stage.name}
+          </span>
+          {showCalcIcon && (
+            <Calculator
+              className="h-3.5 w-3.5 shrink-0 text-[#F3CF7A]"
+              aria-label="Calculator recommended"
+            />
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleMusic}
+            aria-label={audioPrefs.musicEnabled ? 'Mute music' : 'Unmute music'}
+            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[#2E1C2B] text-[#FAF0E6]"
+          >
+            {audioPrefs.musicEnabled ? (
+              <Volume2 className="h-3.5 w-3.5 text-[#F3CF7A]" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-[#CFAFB9]" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPaused(true)}
+            aria-label="Pause game"
+            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[#4A253C] text-[#FAF0E6]"
+          >
+            <Pause className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </header>
+
+      {/* Single-Screen Portrait & Landscape Arena */}
+      <div className="mt-1.5 grid min-h-0 flex-1 grid-cols-1 gap-2 landscape:grid-cols-12 landscape:items-center landscape:gap-3 md:grid-cols-12 md:items-center md:gap-5">
+        {/* Left Column: Ballroom Display with Overlaid Suitors (10/10) & Hearts */}
+        <section className="flex min-h-0 flex-col justify-center landscape:col-span-6 md:col-span-6">
+          <div className="pixel-frame relative mx-auto w-full max-w-[330px] landscape:max-w-none md:max-w-none bg-[#261724] p-1">
+            <div
+              ref={canvasBoxRef}
+              onDoubleClick={handleCanvasDoubleClick}
+              className="relative cursor-pointer select-none overflow-hidden border-2 border-[#0E070D]"
+            >
+              <PixelCanvas
+                width={192}
+                height={128}
+                ariaLabel={`Animated 16-bit pixel art ballroom for ${stage.name}`}
+                className="aspect-[192/128] w-full"
+                onDraw={(ctx, frame) =>
+                  drawDanceScene(ctx, appearance, currentSuitor, {
+                    frame,
+                    themeId: stage.themeId,
+                    auraLevel,
+                    scatterProgress: scatterProgressRef.current,
+                    phase,
+                    phaseProgress,
+                  })
+                }
+              />
+
+              {/* Top-Left Overlay: Suitors Remaining */}
+              <div
+                aria-label={`Suitors remaining: ${suitorsRemaining} of ${stage.suitorCount}`}
+                className="pointer-events-none absolute top-1.5 left-1.5 border border-[#0E070D] bg-[#1A0F18]/85 px-2 py-0.5 font-[family-name:var(--font-pixel)] text-[10px] sm:text-xs text-[#F3CF7A] tabular-nums"
+              >
+                {suitorsRemaining}/{stage.suitorCount}
+              </div>
+
+              {/* Top-Right Overlay: 3 Hearts */}
+              <div
+                aria-label={`Lives remaining: ${MAX_MISTAKES - mistakes} of ${MAX_MISTAKES}`}
+                className="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-1 border border-[#0E070D] bg-[#1A0F18]/85 px-1.5 py-0.5"
+              >
+                {[0, 1, 2].map((i) => {
+                  const lost = i < mistakes;
+                  return (
+                    <Heart
+                      key={i}
+                      className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
+                        lost ? 'text-[#FAF0E6]/20' : 'fill-[#E07A9B] text-[#FAF0E6]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  );
+                })}
+              </div>
+
+              {/* Non-layout-shifting Aura Overlay Banner */}
+              {auraOverlayText && (
+                <div
+                  role="status"
+                  className="pointer-events-none absolute inset-x-2 bottom-1.5 border border-[#D49B38] bg-[#1A0F18]/90 px-2 py-0.5 text-center font-[family-name:var(--font-pixel)] text-[10px] text-[#F3CF7A]"
+                >
+                  {auraOverlayText}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Right Column: Fixed-Height Suitor & Answer Strip + Fixed-Height Lower Pad/Question Box */}
+        <section className="flex min-h-0 flex-col justify-center gap-2 landscape:col-span-6 md:col-span-6">
+          <div
+            className={`pixel-frame bg-[#261724] px-3 py-2 sm:p-3 ${
+              phase === 'mistake-flash' ? 'animate-shake' : ''
+            }`}
+          >
+            {/* Full-Width Suitor Name & 2-Line Boast */}
+            <div className="min-w-0">
+              <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
+                {currentSuitor.fullName}
+              </h2>
+              <p className="mt-0.5 line-clamp-2 h-[2rem] text-[11px] leading-snug sm:text-xs italic text-[#CFAFB9]">
+                “{currentSuitor.boast}”
+              </p>
+
+              {/* Rock-Solid Suitor Progress Bar */}
+              <div className="mt-1.5 h-2 w-full overflow-hidden border border-[#0E070D] bg-[#1A0F18]">
+                <div
+                  className={`h-full ${suitorProgress > 75 ? 'bg-[#F56565]' : 'bg-[#D88AA5]'}`}
+                  style={{ width: `${suitorProgress}%` }}
+                />
+              </div>
+            </div>
+
+            {/* Fixed-Height Centered Equation / Question-Answer Toggle Strip (NEVER moves up/down!) */}
+            <div className="mt-2 flex h-11 items-center justify-center border-t border-[#5E3B54]/60 pt-2">
+              {usesQuestionPanel ? (
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowingQuestion((prev) => !prev)}
+                    className={`pixel-btn inline-flex h-9 min-w-[96px] items-center justify-center px-3 font-[family-name:var(--font-pixel)] text-[11px] ${
+                      showingQuestion
+                        ? 'bg-[#F3CF7A] text-[#1A0F18] hover:bg-[#F7DC94]'
+                        : 'bg-[#4A253C] text-[#FAF0E6] hover:bg-[#5C2F4B]'
+                    }`}
+                  >
+                    {showingQuestion ? 'Answer' : 'Question'}
+                  </button>
+
+                  {showCalcIcon && (
+                    <span
+                      title="Calculator recommended"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[#5E3B54] bg-[#1A0F18] text-[#F3CF7A]"
+                    >
+                      <Calculator className="h-4 w-4" aria-label="Calculator recommended" />
+                    </span>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setShowingQuestion(false)}
+                    aria-label="Current answer input"
+                    className={`flex h-9 min-w-[84px] items-center justify-center gap-1 border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg font-bold text-[#F3CF7A] tabular-nums ${
+                      answerResult?.status === 'correct'
+                        ? 'border-[#68D391]'
+                        : answerResult?.status === 'wrong'
+                          ? 'border-[#FC8181]'
+                          : 'border-[#6E4762]'
+                    }`}
+                  >
+                    <span>{inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}</span>
+                    {currentProblem.unit && (
+                      <span className="text-[11px] font-semibold text-[#CFAFB9]">
+                        {currentProblem.unit}
+                      </span>
+                    )}
+                  </button>
+
+                  {renderResultBadge()}
+                </div>
+              ) : currentProblem.answerLabel ? (
+                <div className="flex items-center justify-center gap-2">
+                  <span className="font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#FAF0E6] tabular-nums">
+                    {currentProblem.prompt}
+                  </span>
+                  <span className="font-[family-name:var(--font-sans)] text-base sm:text-lg font-bold text-[#F2B8C9]">
+                    {currentProblem.answerLabel}
+                  </span>
+                  <div
+                    className={`flex h-9 min-w-[70px] items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#F3CF7A] tabular-nums ${
+                      answerResult?.status === 'correct'
+                        ? 'border-[#68D391]'
+                        : answerResult?.status === 'wrong'
+                          ? 'border-[#FC8181]'
+                          : 'border-[#6E4762]'
+                    }`}
+                  >
+                    {inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}
+                  </div>
+                  {renderResultBadge()}
+                </div>
+              ) : (
+                <div className="flex items-center justify-center gap-2.5">
+                  <span className="font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-3xl font-bold tracking-tight text-[#FAF0E6] tabular-nums">
+                    {currentProblem.prompt} <span className="text-[#F3CF7A]">=</span>
+                  </span>
+                  <div
+                    className={`flex h-9 min-w-[76px] items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:min-w-[88px] sm:text-2xl font-bold text-[#F3CF7A] tabular-nums ${
+                      answerResult?.status === 'correct'
+                        ? 'border-[#68D391]'
+                        : answerResult?.status === 'wrong'
+                          ? 'border-[#FC8181]'
+                          : 'border-[#6E4762]'
+                    }`}
+                  >
+                    {inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}
+                  </div>
+                  {renderResultBadge()}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Exact Fixed-Height Lower Panel: ZERO vertical movement between Question & Answer! */}
+          <div className="pixel-frame h-[228px] landscape:h-[188px] sm:h-[264px] bg-[#261724] p-2 sm:p-2.5">
+            {usesQuestionPanel && showingQuestion ? (
+              <div className="flex h-full flex-col justify-center gap-2 overflow-y-auto px-1.5 py-1">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                  <span className="font-[family-name:var(--font-pixel)] text-[#F2B8C9]">
+                    {currentProblem.category ?? 'Geometry'}
+                  </span>
+                  {showCalcIcon && (
+                    <Calculator
+                      className="h-4 w-4 shrink-0 text-[#F3CF7A]"
+                      aria-label="Calculator recommended"
+                    />
+                  )}
+                </div>
+
+                {currentProblem.diagram && (
+                  <div className="flex justify-center border border-[#5E3B54]/60 bg-[#1A0F18] py-1">
+                    <GeometryDiagram diagram={currentProblem.diagram} />
+                  </div>
+                )}
+
+                <p className="text-xs sm:text-sm font-semibold leading-snug text-[#FAF0E6]">
+                  {currentProblem.prompt}
+                </p>
+              </div>
+            ) : (
+              <CustomNumpad
+                value={inputBuffer}
+                disabled={phase !== 'waltzing' || paused}
+                allowDecimal={Boolean(stage.allowDecimal)}
+                allowNegative={Boolean(stage.allowNegative)}
+                onDigit={handleDigit}
+                onDecimal={handleDecimal}
+                onToggleSign={handleToggleSign}
+                onBackspace={handleBackspace}
+                onClear={handleClear}
+                onSubmit={handleSubmit}
+              />
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Pause Overlay Modal */}
+      {paused && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pause-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D070C]/80 p-4"
+        >
+          <div className="pixel-frame w-full max-w-sm bg-[#261724] p-6">
+            <div className="flex items-center justify-between">
+              <h2
+                id="pause-title"
+                className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]"
+              >
+                Ballroom Paused
+              </h2>
+              <button
+                type="button"
+                onClick={() => setPaused(false)}
+                aria-label="Resume game"
+                className="inline-flex h-10 w-10 items-center justify-center text-[#CFAFB9] hover:text-[#FAF0E6]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="mt-4 flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPaused(false)}
+                className="pixel-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#F3CF7A] font-[family-name:var(--font-pixel)] text-sm text-[#1A0F18]"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+                Resume Dance
+              </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={onToggleMusic}
+                  className="pixel-btn min-h-[44px] bg-[#332030] text-xs font-bold text-[#FAF0E6]"
+                >
+                  Music: {audioPrefs.musicEnabled ? 'On' : 'Off'}
+                </button>
+                <button
+                  type="button"
+                  onClick={onToggleSfx}
+                  className="pixel-btn min-h-[44px] bg-[#332030] text-xs font-bold text-[#FAF0E6]"
+                >
+                  SFX: {audioPrefs.sfxEnabled ? 'On' : 'Off'}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={onExit}
+                className="pixel-btn min-h-[44px] w-full bg-[#4A253C] text-xs font-bold text-[#FAF0E6]"
+              >
+                Return to Stage Select
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+};

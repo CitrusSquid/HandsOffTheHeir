@@ -1,0 +1,568 @@
+{
+  "topics": [
+    {
+      "id": "times-tables",
+      "name": "Times Tables (1×–12×)",
+      "summary": "Multiplication duels across themed royal balls and custom table sets.",
+      "status": "active"
+    },
+    {
+      "id": "game-24",
+      "name": "24 Card Parlor",
+      "summary": "Combine 4 playing cards using +, −, ×, ÷ to make 24—or call Impossible.",
+      "status": "active"
+    },
+    {
+      "id": "linear-equations",
+      "name": "Linear Equations",
+      "summary": "Solve one-step, two-step, bracketed, and balanced equations for x.",
+      "status": "active"
+    },
+    {
+      "id": "basic-geometry",
+      "name": "Geometry & Angles",
+      "summary": "Area, perimeter, triangles, parallel and perpendicular line angles.",
+      "status": "active"
+    },
+    {
+      "id": "advanced-geometry",
+      "name": "Circles & Pythagoras",
+      "summary": "Radius, diameter, circumference, circle area, and right-triangle sides (1 d.p., calculator).",
+      "status": "active"
+    }
+  ],
+  "linearEquations": [
+    { "id": "lin-01", "prompt": "x + 7 = 15", "answer": 8, "explanation": "x = 15 − 7 = 8" },
+    { "id": "lin-02", "prompt": "x − 9 = 14", "answer": 23, "explanation": "x = 14 + 9 = 23" },
+    { "id": "lin-03", "prompt": "4x = 36", "answer": 9, "explanation": "x = 36 ÷ 4 = 9" },
+    { "id": "lin-04", "prompt": "7x = 56", "answer": 8, "explanation": "x = 56 ÷ 7 = 8" },
+    { "id": "lin-05", "prompt": "2x + 3 = 17", "answer": 7, "explanation": "2x = 14, so x = 7" },
+    { "id": "lin-06", "prompt": "3x − 5 = 16", "answer": 7, "explanation": "3x = 21, so x = 7" },
+    { "id": "lin-07", "prompt": "5x + 4 = 29", "answer": 5, "explanation": "5x = 25, so x = 5" },
+    { "id": "lin-08", "prompt": "4x − 7 = 25", "answer": 8, "explanation": "4x = 32, so x = 8" },
+    { "id": "lin-09", "prompt": "6x + 2 = 38", "answer": 6, "explanation": "6x = 36, so x = 6" },
+    { "id": "lin-10", "prompt": "8x − 12 = 28", "answer": 5, "explanation": "8x = 40, so x = 5" },
+    { "id": "lin-11", "prompt": "9x + 6 = 60", "answer": 6, "explanation": "9x = 54, so x = 6" },
+    { "id": "lin-12", "prompt": "2(x + 4) = 22", "answer": 7, "explanation": "x + 4 = 11, so x = 7" },
+    { "id": "lin-13", "prompt": "3(x − 2) = 21", "answer": 9, "explanation": "x − 2 = 7, so x = 9" },
+    { "id": "lin-14", "prompt": "5(x + 3) = 40", "answer": 5, "explanation": "x + 3 = 8, so x = 5" },
+    { "id": "lin-15", "prompt": "4(x − 5) = 12", "answer": 8, "explanation": "x − 5 = 3, so x = 8" },
+    { "id": "lin-16", "prompt": "x/3 + 2 = 7", "answer": 15, "explanation": "x/3 = 5, so x = 15" },
+    { "id": "lin-17", "prompt": "x/4 − 3 = 2", "answer": 20, "explanation": "x/4 = 5, so x = 20" },
+    { "id": "lin-18", "prompt": "x/2 + 6 = 13", "answer": 14, "explanation": "x/2 = 7, so x = 14" },
+    { "id": "lin-19", "prompt": "5x + 2 = 3x + 14", "answer": 6, "explanation": "2x = 12, so x = 6" },
+    { "id": "lin-20", "prompt": "7x − 4 = 4x + 11", "answer": 5, "explanation": "3x = 15, so x = 5" },
+    { "id": "lin-21", "prompt": "6x + 1 = 2x + 29", "answer": 7, "explanation": "4x = 28, so x = 7" },
+    { "id": "lin-22", "prompt": "8x − 9 = 5x + 12", "answer": 7, "explanation": "3x = 21, so x = 7" },
+    { "id": "lin-23", "prompt": "10x − 15 = 6x + 9", "answer": 6, "explanation": "4x = 24, so x = 6" },
+    { "id": "lin-24", "prompt": "20 − 2x = 6", "answer": 7, "explanation": "2x = 14, so x = 7" },
+    { "id": "lin-25", "prompt": "35 − 3x = 11", "answer": 8, "explanation": "3x = 24, so x = 8" },
+    { "id": "lin-26", "prompt": "2x + 9 = 1", "answer": -4, "explanation": "2x = −8, so x = −4" },
+    { "id": "lin-27", "prompt": "3x + 15 = 6", "answer": -3, "explanation": "3x = −9, so x = −3" },
+    { "id": "lin-28", "prompt": "4x + 10 = −2", "answer": -3, "explanation": "4x = −12, so x = −3" },
+    { "id": "lin-29", "prompt": "2x + 1 = 8", "answer": 3.5, "explanation": "2x = 7, so x = 3.5" },
+    { "id": "lin-30", "prompt": "4x − 2 = 12", "answer": 3.5, "explanation": "4x = 14, so x = 3.5" },
+    { "id": "lin-31", "prompt": "5x + 3 = 15.5", "answer": 2.5, "explanation": "5x = 12.5, so x = 2.5" },
+    { "id": "lin-32", "prompt": "2(3x − 1) = 28", "answer": 5, "explanation": "3x − 1 = 14, 3x = 15, so x = 5" },
+    { "id": "lin-33", "prompt": "3(2x + 5) = 39", "answer": 4, "explanation": "2x + 5 = 13, 2x = 8, so x = 4" },
+    { "id": "lin-34", "prompt": "(x + 6)/2 = 9", "answer": 12, "explanation": "x + 6 = 18, so x = 12" },
+    { "id": "lin-35", "prompt": "(2x − 4)/3 = 6", "answer": 11, "explanation": "2x − 4 = 18, 2x = 22, so x = 11" }
+  ],
+  "basicGeometry": [
+    {
+      "id": "geo-01",
+      "category": "Area",
+      "question": "A royal ballroom carpet is a rectangle measuring 12 m long and 7 m wide. What is its area?",
+      "answer": 84,
+      "unit": "m²",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "rectangle", "a": "12 m", "b": "7 m" },
+      "explanation": "Area = 12 × 7 = 84 m²"
+    },
+    {
+      "id": "geo-02",
+      "category": "Area",
+      "question": "A triangular royal pennant has a base of 10 cm and a perpendicular height of 7 cm. Find its area.",
+      "answer": 35,
+      "unit": "cm²",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "triangle", "a": "base 10 cm", "b": "h = 7 cm" },
+      "explanation": "Area = ½ × 10 × 7 = 35 cm²"
+    },
+    {
+      "id": "geo-03",
+      "category": "Area",
+      "question": "A triangle has base 9 cm and perpendicular height 5 cm. What is its area (to 1 d.p.)?",
+      "answer": 22.5,
+      "unit": "cm²",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "triangle", "a": "base 9 cm", "b": "h = 5 cm" },
+      "explanation": "Area = ½ × 9 × 5 = 22.5 cm²"
+    },
+    {
+      "id": "geo-04",
+      "category": "Area",
+      "question": "A rectangular garden has an area of 96 m² and a width of 8 m. What is its length?",
+      "answer": 12,
+      "unit": "m",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "rectangle", "a": "? m", "b": "8 m" },
+      "explanation": "Length = 96 ÷ 8 = 12 m"
+    },
+    {
+      "id": "geo-05",
+      "category": "Area",
+      "question": "A parallelogram banner has a base of 14 cm and a perpendicular height of 6 cm. Find its area.",
+      "answer": 84,
+      "unit": "cm²",
+      "calculatorRecommended": false,
+      "explanation": "Area = base × height = 14 × 6 = 84 cm²"
+    },
+    {
+      "id": "geo-06",
+      "category": "Area",
+      "question": "A trapezium courtyard has parallel sides of 8 m and 12 m, and a perpendicular height of 5 m. What is its area?",
+      "answer": 50,
+      "unit": "m²",
+      "calculatorRecommended": false,
+      "explanation": "Area = ½ × (8 + 12) × 5 = 50 m²"
+    },
+    {
+      "id": "geo-07",
+      "category": "Area",
+      "question": "A square marble floor tile has a perimeter of 36 cm. What is its area?",
+      "answer": 81,
+      "unit": "cm²",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "rectangle", "a": "9 cm", "b": "9 cm" },
+      "explanation": "Side = 36 ÷ 4 = 9 cm, so Area = 9 × 9 = 81 cm²"
+    },
+    {
+      "id": "geo-08",
+      "category": "Angles",
+      "question": "Two angles lie on a straight line. One angle is 64°. What is the size of the other angle?",
+      "answer": 116,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "straight-line", "a": "64°", "b": "x°" },
+      "explanation": "Angles on a straight line sum to 180°: 180 − 64 = 116°"
+    },
+    {
+      "id": "geo-09",
+      "category": "Angles",
+      "question": "Two angles in a triangle measure 48° and 77°. What is the third angle?",
+      "answer": 55,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "triangle-angles", "a": "48°", "b": "77°", "c": "x°" },
+      "explanation": "180 − (48 + 77) = 55°"
+    },
+    {
+      "id": "geo-10",
+      "category": "Angles",
+      "question": "An isosceles triangle has two equal base angles of 68° each. Find the top apex angle.",
+      "answer": 44,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "triangle-angles", "a": "68°", "b": "68°", "c": "x°" },
+      "explanation": "180 − (68 + 68) = 44°"
+    },
+    {
+      "id": "geo-11",
+      "category": "Angles",
+      "question": "An isosceles triangle has an apex angle of 40°. What is the size of each equal base angle?",
+      "answer": 70,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "triangle-angles", "a": "x°", "b": "x°", "c": "40°" },
+      "explanation": "(180 − 40) ÷ 2 = 70°"
+    },
+    {
+      "id": "geo-12",
+      "category": "Angles",
+      "question": "Three angles meet at a point: 135°, 110°, and x°. What is the value of x?",
+      "answer": 115,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "explanation": "Angles around a point sum to 360°: 360 − 245 = 115°"
+    },
+    {
+      "id": "geo-13",
+      "category": "Angles",
+      "question": "Two straight ribbons cross like an X. One of the acute angles is 52°. What is the vertically opposite angle?",
+      "answer": 52,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "explanation": "Vertically opposite angles are equal: 52°"
+    },
+    {
+      "id": "geo-14",
+      "category": "Angles",
+      "question": "Three angles of a quadrilateral are 95°, 85°, and 110°. Find the fourth angle.",
+      "answer": 70,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "explanation": "Quadrilateral angles sum to 360°: 360 − 290 = 70°"
+    },
+    {
+      "id": "geo-15",
+      "category": "Parallel Lines",
+      "question": "A transversal crosses two parallel lines. An interior angle is 62°. Find its alternate interior angle.",
+      "answer": 62,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "parallel", "a": "62°", "b": "x° (alt)" },
+      "explanation": "Alternate interior angles on parallel lines are equal: 62°"
+    },
+    {
+      "id": "geo-16",
+      "category": "Parallel Lines",
+      "question": "A transversal crosses two parallel lines. Two co-interior (same-side interior) angles are 118° and x°. Find x.",
+      "answer": 62,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "parallel", "a": "118°", "b": "x° (co-int)" },
+      "explanation": "Co-interior angles sum to 180°: 180 − 118 = 62°"
+    },
+    {
+      "id": "geo-17",
+      "category": "Parallel Lines",
+      "question": "A transversal intersects two parallel lines, forming a corresponding angle of 127°. What is the matching corresponding angle?",
+      "answer": 127,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "parallel", "a": "127°", "b": "x° (corr)" },
+      "explanation": "Corresponding angles on parallel lines are equal: 127°"
+    },
+    {
+      "id": "geo-18",
+      "category": "Parallel Lines",
+      "question": "Two parallel ballroom railings are crossed by a diagonal beam. One acute co-interior angle is 47°. Find the obtuse co-interior angle.",
+      "answer": 133,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "parallel", "a": "47°", "b": "x° (co-int)" },
+      "explanation": "Co-interior angles sum to 180°: 180 − 47 = 133°"
+    },
+    {
+      "id": "geo-19",
+      "category": "Parallel Lines",
+      "question": "Line AB is parallel to line CD. A line cuts them so an angle on AB is 74°. Find the co-interior angle on CD.",
+      "answer": 106,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "parallel", "a": "74°", "b": "x° (co-int)" },
+      "explanation": "180 − 74 = 106°"
+    },
+    {
+      "id": "geo-20",
+      "category": "Perpendicular Lines",
+      "question": "Two lines are perpendicular (meeting at 90°). A ray splits the right angle into 37° and x°. What is x?",
+      "answer": 53,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "perpendicular", "a": "37°", "b": "x°" },
+      "explanation": "Complementary angles in a right angle sum to 90°: 90 − 37 = 53°"
+    },
+    {
+      "id": "geo-21",
+      "category": "Perpendicular Lines",
+      "question": "Line PQ is perpendicular to line RS. A line divides their 90° corner into two angles: 24° and x°. Find x.",
+      "answer": 66,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "perpendicular", "a": "24°", "b": "x°" },
+      "explanation": "90 − 24 = 66°"
+    },
+    {
+      "id": "geo-22",
+      "category": "Perpendicular Lines",
+      "question": "A right-angled triangle has perpendicular sides meeting at 90°, and one acute angle is 29°. Find the other acute angle.",
+      "answer": 61,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "right-triangle", "a": "29°", "b": "x°" },
+      "explanation": "90 − 29 = 61°"
+    },
+    {
+      "id": "geo-23",
+      "category": "Perpendicular Lines",
+      "question": "Two lines meet perpendicularly at a right angle. What is the angle between them in degrees?",
+      "answer": 90,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "perpendicular", "a": "?", "b": "" },
+      "explanation": "Perpendicular lines always meet at 90°"
+    },
+    {
+      "id": "geo-24",
+      "category": "Area",
+      "question": "A right-angled triangle has perpendicular sides of 11 cm and 6 cm. Find its area.",
+      "answer": 33,
+      "unit": "cm²",
+      "calculatorRecommended": false,
+      "diagram": { "kind": "triangle", "a": "11 cm", "b": "6 cm" },
+      "explanation": "Area = ½ × 11 × 6 = 33 cm²"
+    },
+    {
+      "id": "geo-25",
+      "category": "Angles",
+      "question": "An exterior angle of a triangle equals the sum of its two opposite interior angles: 54° and 63°. Find the exterior angle.",
+      "answer": 117,
+      "unit": "°",
+      "calculatorRecommended": false,
+      "explanation": "Exterior angle = 54 + 63 = 117°"
+    },
+    {
+      "id": "geo-26",
+      "category": "Area",
+      "question": "A royal stage is made of a 10 m by 5 m rectangle joined to a 4 m by 3 m alcove. What is the total area?",
+      "answer": 62,
+      "unit": "m²",
+      "calculatorRecommended": false,
+      "explanation": "Area = (10 × 5) + (4 × 3) = 50 + 12 = 62 m²"
+    }
+  ],
+  "advancedGeometry": [
+    {
+      "id": "adv-01",
+      "category": "Circles",
+      "question": "A circular ballroom rug has a radius of 5 m. Calculate its area (to 1 decimal place).",
+      "answer": 78.5,
+      "unit": "m²",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "r = 5 m" },
+      "explanation": "Area = π × 5² ≈ 78.5 m²"
+    },
+    {
+      "id": "adv-02",
+      "category": "Circles",
+      "question": "A round banquet table has a diameter of 12 m. Find its circumference (to 1 d.p.).",
+      "answer": 37.7,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-diameter", "a": "d = 12 m" },
+      "explanation": "C = π × 12 ≈ 37.7 m"
+    },
+    {
+      "id": "adv-03",
+      "category": "Circles",
+      "question": "A royal fountain is a circle with radius 7 m. Find its circumference (to 1 d.p.).",
+      "answer": 44.0,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "r = 7 m" },
+      "explanation": "C = 2 × π × 7 ≈ 44.0 m"
+    },
+    {
+      "id": "adv-04",
+      "category": "Circles",
+      "question": "A circular rose medallion has a diameter of 10 cm. What is its area (to 1 d.p.)?",
+      "answer": 78.5,
+      "unit": "cm²",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-diameter", "a": "d = 10 cm" },
+      "explanation": "r = 5 cm, Area = π × 5² ≈ 78.5 cm²"
+    },
+    {
+      "id": "adv-05",
+      "category": "Circles",
+      "question": "A chandelier hoop has a radius of 3.5 m. Calculate its circumference (to 1 d.p.).",
+      "answer": 22.0,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "r = 3.5 m" },
+      "explanation": "C = 2 × π × 3.5 ≈ 22.0 m"
+    },
+    {
+      "id": "adv-06",
+      "category": "Circles",
+      "question": "A circular palace dome has a radius of 8 m. Find its floor area (to 1 d.p.).",
+      "answer": 201.1,
+      "unit": "m²",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "r = 8 m" },
+      "explanation": "Area = π × 8² ≈ 201.1 m²"
+    },
+    {
+      "id": "adv-07",
+      "category": "Circles",
+      "question": "A semicircular balcony has a diameter of 14 m. Find its area (to 1 d.p.).",
+      "answer": 77.0,
+      "unit": "m²",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-diameter", "a": "d = 14 m (half)" },
+      "explanation": "r = 7 m, Semicircle Area = ½ × π × 7² ≈ 77.0 m²"
+    },
+    {
+      "id": "adv-08",
+      "category": "Circles",
+      "question": "A circular garden path has a circumference of 50 m. Find its diameter (to 1 d.p.).",
+      "answer": 15.9,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-diameter", "a": "C = 50 m" },
+      "explanation": "d = 50 ÷ π ≈ 15.9 m"
+    },
+    {
+      "id": "adv-09",
+      "category": "Circles",
+      "question": "A circular dance floor has a circumference of 62.8 m. Find its radius (to 1 d.p.).",
+      "answer": 10.0,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "C = 62.8 m" },
+      "explanation": "r = 62.8 ÷ (2π) ≈ 10.0 m"
+    },
+    {
+      "id": "adv-10",
+      "category": "Circles",
+      "question": "A circular courtyard has an area of 113.1 m². What is its radius (to 1 d.p.)?",
+      "answer": 6.0,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "A = 113.1 m²" },
+      "explanation": "r = √(113.1 ÷ π) ≈ 6.0 m"
+    },
+    {
+      "id": "adv-11",
+      "category": "Circles",
+      "question": "A circular jewel brooch has a diameter of 6 cm. Find its area (to 1 d.p.).",
+      "answer": 28.3,
+      "unit": "cm²",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-diameter", "a": "d = 6 cm" },
+      "explanation": "r = 3 cm, Area = π × 3² ≈ 28.3 cm²"
+    },
+    {
+      "id": "adv-12",
+      "category": "Circles",
+      "question": "A quarter-circle corner stage has a radius of 6 m. Calculate its area (to 1 d.p.).",
+      "answer": 28.3,
+      "unit": "m²",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "r = 6 m (¼)" },
+      "explanation": "¼ × π × 6² = 9π ≈ 28.3 m²"
+    },
+    {
+      "id": "adv-13",
+      "category": "Pythagoras",
+      "question": "A right-angled triangle has shorter sides of 6 cm and 8 cm. Find the length of the hypotenuse.",
+      "answer": 10,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "6 cm", "b": "8 cm", "c": "?" },
+      "explanation": "c = √(6² + 8²) = √100 = 10 cm"
+    },
+    {
+      "id": "adv-14",
+      "category": "Pythagoras",
+      "question": "A right-angled triangle has shorter sides of 5 cm and 12 cm. Find the hypotenuse.",
+      "answer": 13,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "5 cm", "b": "12 cm", "c": "?" },
+      "explanation": "c = √(5² + 12²) = √169 = 13 cm"
+    },
+    {
+      "id": "adv-15",
+      "category": "Pythagoras",
+      "question": "A right-angled triangle has shorter sides of 7 cm and 9 cm. Find the hypotenuse (to 1 d.p.).",
+      "answer": 11.4,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "7 cm", "b": "9 cm", "c": "?" },
+      "explanation": "c = √(49 + 81) = √130 ≈ 11.4 cm"
+    },
+    {
+      "id": "adv-16",
+      "category": "Pythagoras",
+      "question": "A right-angled triangle has a hypotenuse of 15 cm and one side of 9 cm. Find the missing shorter side.",
+      "answer": 12,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "9 cm", "b": "?", "c": "15 cm" },
+      "explanation": "b = √(15² − 9²) = √144 = 12 cm"
+    },
+    {
+      "id": "adv-17",
+      "category": "Pythagoras",
+      "question": "A right-angled triangle has a hypotenuse of 14 cm and one side of 6 cm. Find the other shorter side (to 1 d.p.).",
+      "answer": 12.6,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "6 cm", "b": "?", "c": "14 cm" },
+      "explanation": "b = √(196 − 36) = √160 ≈ 12.6 cm"
+    },
+    {
+      "id": "adv-18",
+      "category": "Pythagoras",
+      "question": "A rectangular ballroom floor measures 10 m by 6 m. Find the diagonal distance across the room (to 1 d.p.).",
+      "answer": 11.7,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "6 m", "b": "10 m", "c": "?" },
+      "explanation": "d = √(10² + 6²) = √136 ≈ 11.7 m"
+    },
+    {
+      "id": "adv-19",
+      "category": "Pythagoras",
+      "question": "A 10 m ladder leans against a castle wall with its base 4 m from the wall. How high up the wall does it reach (to 1 d.p.)?",
+      "answer": 9.2,
+      "unit": "m",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "?", "b": "4 m", "c": "10 m" },
+      "explanation": "h = √(10² − 4²) = √84 ≈ 9.2 m"
+    },
+    {
+      "id": "adv-20",
+      "category": "Pythagoras",
+      "question": "A right triangle has legs of 8 cm and 11 cm. Calculate the hypotenuse (to 1 d.p.).",
+      "answer": 13.6,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "8 cm", "b": "11 cm", "c": "?" },
+      "explanation": "c = √(64 + 121) = √185 ≈ 13.6 cm"
+    },
+    {
+      "id": "adv-21",
+      "category": "Pythagoras",
+      "question": "A square portrait frame has sides of 9 cm. What is the length of its diagonal (to 1 d.p.)?",
+      "answer": 12.7,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "9 cm", "b": "9 cm", "c": "?" },
+      "explanation": "d = √(81 + 81) = √162 ≈ 12.7 cm"
+    },
+    {
+      "id": "adv-22",
+      "category": "Pythagoras",
+      "question": "A right-angled triangle has a hypotenuse of 20 cm and one leg of 13 cm. Find the other leg (to 1 d.p.).",
+      "answer": 15.2,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "pythag", "a": "13 cm", "b": "?", "c": "20 cm" },
+      "explanation": "b = √(400 − 169) = √231 ≈ 15.2 cm"
+    },
+    {
+      "id": "adv-23",
+      "category": "Circles",
+      "question": "A circle with radius 9 cm has a smaller circle of radius 4 cm cut from its center. Find the remaining ring area (to 1 d.p.).",
+      "answer": 204.2,
+      "unit": "cm²",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-radius", "a": "R=9, r=4" },
+      "explanation": "Area = π(9² − 4²) = 65π ≈ 204.2 cm²"
+    },
+    {
+      "id": "adv-24",
+      "category": "Circles",
+      "question": "A circular crown emblem has a diameter of 15 cm. Calculate its circumference (to 1 d.p.).",
+      "answer": 47.1,
+      "unit": "cm",
+      "calculatorRecommended": true,
+      "diagram": { "kind": "circle-diameter", "a": "d = 15 cm" },
+      "explanation": "C = π × 15 ≈ 47.1 cm"
+    }
+  ]
+}
