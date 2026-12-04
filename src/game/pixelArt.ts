@@ -1762,113 +1762,200 @@ export function drawWeddingScene(
   const W = 192;
   const H = 116;
 
-  // Festive royal cathedral backdrop & marble floor
-  px(ctx, 0, 0, W, 76, '#341D35');
-  px(ctx, 0, 76, W, 40, '#4A2B45');
-  // Stained-glass side windows
-  for (const wx of [10, 160]) {
-    px(ctx, wx, 14, 22, 34, '#241428');
-    px(ctx, wx + 2, 16, 18, 30, '#4E7AB5');
-    px(ctx, wx + 4, 18, 14, 12, '#8AD0F5');
-    px(ctx, wx + 10, 16, 2, 30, GOLD_BRIGHT);
-    px(ctx, wx + 2, 30, 18, 2, GOLD_BRIGHT);
+  // Sunlit Royal Garden Sky
+  px(ctx, 0, 0, W, 20, '#72BFE5');
+  px(ctx, 0, 20, W, 20, '#9AD4F0');
+  px(ctx, 0, 40, W, 24, '#CBEAF8');
+
+  // Soft drifting garden clouds
+  const cloudDrift = Math.floor(frame * 0.08) % (W + 44);
+  for (const [cx0, cy0, cw] of [
+    [16, 10, 26],
+    [122, 8, 30],
+    [168, 16, 20],
+  ]) {
+    const cx = ((cx0 + cloudDrift) % (W + 40)) - 20;
+    px(ctx, cx, cy0, cw, 5, '#F5FBFF');
+    px(ctx, cx + 4, cy0 - 2, cw - 8, 3, '#FFFFFF');
+    px(ctx, cx + 2, cy0 + 4, cw - 4, 2, '#D8EEFA');
   }
 
-  // Central gilded wedding altar arch
-  px(ctx, 48, 14, 96, 64, '#4B2D4A');
-  px(ctx, 64, 76, 64, 40, '#852B4B');
-  px(ctx, 66, 76, 2, 40, GOLD_24K);
-  px(ctx, 124, 76, 2, 40, GOLD_24K);
-
-  px(ctx, 44, 12, 8, 66, GOLD_FACE);
-  px(ctx, 46, 12, 2, 66, GOLD_24K);
-  px(ctx, 140, 12, 8, 66, GOLD_FACE);
-  px(ctx, 142, 12, 2, 66, GOLD_24K);
-  px(ctx, 44, 10, 104, 8, GOLD_FACE);
-  px(ctx, 48, 12, 96, 4, GOLD_24K);
-
-  // Floral garland across arch
-  for (let gx = 48; gx <= 140; gx += 10) {
-    px(ctx, gx, 11, 5, 5, ROSE_DARK);
-    px(ctx, gx + 1, 12, 2, 2, ROSE_LIGHT);
-    px(ctx, gx + 5, 14, 4, 3, '#4E8F64');
+  // Distant rolling garden hills
+  for (let x = 0; x < W; x += 2) {
+    const hFar = Math.round(Math.sin(x * 0.032) * 5 + 48);
+    px(ctx, x, hFar, 2, 66 - hFar, '#5C9668');
+    const hNear = Math.round(Math.cos(x * 0.045 + 1.1) * 4 + 54);
+    px(ctx, x, hNear, 2, 66 - hNear, '#427D4E');
   }
 
-  // Swinging golden wedding bell
+  // Lush garden trees, cypresses & flowering rose hedges framing left and right
+  const drawGardenTree = (tx: number, ty: number, r: number, dark: string, mid: string, hi: string) => {
+    px(ctx, tx - 2, ty + r - 2, 4, 14, '#593A27');
+    px(ctx, tx - r, ty, r * 2, r + 3, dark);
+    px(ctx, tx - r + 2, ty - 3, r * 2 - 4, r + 3, mid);
+    px(ctx, tx - r + 4, ty - 4, Math.max(4, r - 2), Math.max(4, r - 3), hi);
+  };
+  drawGardenTree(10, 32, 13, '#235232', '#347345', '#52995E');
+  drawGardenTree(28, 38, 11, '#1F4A2D', '#2F6B3F', '#4A8E56');
+  drawGardenTree(182, 32, 13, '#235232', '#347345', '#52995E');
+  drawGardenTree(164, 38, 11, '#1F4A2D', '#2F6B3F', '#4A8E56');
+
+  // Sculpted garden rose hedges along the back lawn
+  px(ctx, 0, 52, W, 14, '#2A5E39');
+  px(ctx, 0, 50, W, 4, '#3B7D4B');
+  for (let hx = 4; hx < W; hx += 12) {
+    px(ctx, hx, 53 + (hx % 3), 3, 2, hx % 24 === 0 ? '#FFF2F6' : ROSE_LIGHT);
+    px(ctx, hx + 6, 57, 2, 2, ROSE_MID);
+  }
+
+  // Sunlit emerald garden lawn & central stone/crimson wedding aisle
+  px(ctx, 0, 64, W, 52, '#3D7E4A');
+  px(ctx, 0, 64, W, 2, '#539B5E');
+  for (let gy = 70; gy < H; gy += 8) {
+    for (let gx = 4; gx < W; gx += 18) {
+      px(ctx, gx + (gy % 6), gy, 4, 1, '#4C9358');
+    }
+  }
+  // Stone garden aisle with royal crimson runner
+  px(ctx, 64, 65, 64, 51, '#E6DDD2');
+  px(ctx, 68, 65, 56, 51, '#8C2B4B');
+  px(ctx, 70, 65, 2, 51, GOLD_24K);
+  px(ctx, 120, 65, 2, 51, GOLD_24K);
+
+  // Grand Curved Stone & Ivy Floral Garden Wedding Arch framing the couple!
+  const archLeft = 48;
+  const archRight = 144;
+  // Left & right ivory garden stone columns
+  px(ctx, archLeft - 4, 28, 9, 44, INK);
+  px(ctx, archLeft - 3, 28, 7, 43, '#EAE0D5');
+  px(ctx, archLeft - 3, 28, 2, 43, '#FFF9F2');
+  px(ctx, archLeft + 2, 28, 2, 43, '#C4B6A8');
+  px(ctx, archLeft - 5, 68, 11, 4, '#D9CEC2');
+
+  px(ctx, archRight - 5, 28, 9, 44, INK);
+  px(ctx, archRight - 4, 28, 7, 43, '#EAE0D5');
+  px(ctx, archRight - 4, 28, 2, 43, '#FFF9F2');
+  px(ctx, archRight + 1, 28, 2, 43, '#C4B6A8');
+  px(ctx, archRight - 6, 68, 11, 4, '#D9CEC2');
+
+  // True curved semi-elliptical stone & floral garden arch top
+  const archCx = 96;
+  const archCy = 30;
+  for (let angle = 0; angle <= 180; angle += 4) {
+    const rad = (angle * Math.PI) / 180;
+    const ax = Math.round(archCx - Math.cos(rad) * 48);
+    const ay = Math.round(archCy - Math.sin(rad) * 21);
+    px(ctx, ax - 3, ay - 3, 7, 7, '#295C37');
+    px(ctx, ax - 2, ay - 2, 5, 5, '#EAE0D5');
+    px(ctx, ax - 2, ay - 3, 5, 2, '#438A53');
+  }
+  // Climbing ivy & blooming garden rose clusters up both pillars and across the arch!
+  for (let iy = 32; iy <= 64; iy += 7) {
+    const sway = iy % 14 === 0 ? 1 : -1;
+    px(ctx, archLeft - 3 + sway, iy, 5, 4, '#327042');
+    px(ctx, archLeft - 2 + sway, iy + 1, 3, 2, iy % 14 === 0 ? ROSE_LIGHT : ROSE_MID);
+    px(ctx, archRight - 2 - sway, iy, 5, 4, '#327042');
+    px(ctx, archRight - 1 - sway, iy + 1, 3, 2, iy % 14 === 0 ? '#FFF5F8' : ROSE_LIGHT);
+  }
+  for (let angle = 10; angle <= 170; angle += 16) {
+    const rad = (angle * Math.PI) / 180;
+    const fx = Math.round(archCx - Math.cos(rad) * 48);
+    const fy = Math.round(archCy - Math.sin(rad) * 21);
+    px(ctx, fx - 3, fy - 2, 6, 4, '#387D49');
+    px(ctx, fx - 2, fy - 2, 4, 3, angle % 32 === 10 ? ROSE_DARK : ROSE_MID);
+    px(ctx, fx - 1, fy - 1, 2, 2, angle % 32 === 10 ? ROSE_LIGHT : '#FFF5F8');
+  }
+
+  // Swinging golden wedding bell hanging from the center of the garden arch
   const bellSwing = Math.sin(frame * 0.14) * 2;
-  px(ctx, 91 + bellSwing, 20, 10, 9, GOLD_FACE);
-  px(ctx, 93 + bellSwing, 21, 6, 7, GOLD_24K);
-  px(ctx, 94 + bellSwing, 29, 4, 2, GOLD_SIDE);
+  px(ctx, 95, 11, 2, 6, GOLD_SIDE);
+  px(ctx, 91 + bellSwing, 16, 10, 9, GOLD_FACE);
+  px(ctx, 93 + bellSwing, 17, 6, 7, GOLD_24K);
+  px(ctx, 94 + bellSwing, 25, 4, 2, GOLD_SIDE);
 
-  // Groom & Princess (NO bridal veil, NO aura!)
-  drawSuitorFront(ctx, 76, 42, groom, { pose: 'groom', bob: 0 });
-  drawPrincessFront(ctx, 112, 42, appearance, {
+  // Groom & Princess under the floral garden arch (NO bridal veil, NO aura!)
+  drawSuitorFront(ctx, 78, 39, groom, { pose: 'groom', bob: 0 });
+  drawPrincessFront(ctx, 114, 39, appearance, {
     mood: 'amused',
     bouquet: true,
     bob: 0,
   });
 
   const heartBob = Math.round(Math.sin(frame * 0.12) * 2);
-  drawHeart(ctx, 91, 34 + heartBob, ROSE_MID);
+  drawHeart(ctx, 92, 31 + heartBob, ROSE_MID);
 
-  // Watching Wedding Guests seated in left & right pews (back row & front row)
+  // LARGE WATCHING GARDEN WEDDING AUDIENCE (3 tiered rows left + 2+ rows right = 20 guests!)
   const drawGuest = (
     gx: number,
     gy: number,
     coat: string,
     hair: string,
     skin: string,
-    hasHat: boolean,
-    idx: number
+    hatColor: string | null,
+    idx: number,
+    compact = false
   ) => {
-    const cheerBob = Math.floor((frame + idx * 9) / 14) % 2 === 0 ? 0 : -1;
-    // Shoulders & formal attire
-    px(ctx, gx - 5, gy + 7 + cheerBob, 10, 9, INK);
-    px(ctx, gx - 4, gy + 8 + cheerBob, 8, 7, coat);
-    // Collar / necktie accent
-    px(ctx, gx - 1, gy + 8 + cheerBob, 2, 3, CREAM);
+    const cheerBob = Math.floor((frame + idx * 7) / 13) % 2 === 0 ? 0 : -1;
+    const w = compact ? 8 : 10;
+    const hw = compact ? 6 : 8;
+    const halfW = Math.floor(w / 2);
+    const halfHw = Math.floor(hw / 2);
+    // White garden chair back peeking behind
+    px(ctx, gx - halfW, gy + 5, w, 9, '#CFC5BC');
+    px(ctx, gx - halfW + 1, gy + 6, w - 2, 7, '#FAF4EE');
+    // Formal attire & shoulders
+    px(ctx, gx - halfW, gy + 6 + cheerBob, w, compact ? 8 : 10, INK);
+    px(ctx, gx - halfW + 1, gy + 7 + cheerBob, w - 2, compact ? 6 : 8, coat);
+    px(ctx, gx - 1, gy + 7 + cheerBob, 2, 3, CREAM);
     // Head
-    px(ctx, gx - 4, gy + cheerBob, 8, 8, INK);
-    px(ctx, gx - 3, gy + 1 + cheerBob, 6, 6, skin);
+    px(ctx, gx - halfHw, gy + cheerBob, hw, compact ? 7 : 8, INK);
+    px(ctx, gx - halfHw + 1, gy + 1 + cheerBob, hw - 2, compact ? 5 : 6, skin);
     // Hair
-    px(ctx, gx - 4, gy - 1 + cheerBob, 8, 3, hair);
-    // Eyes looking inward toward the couple
-    px(ctx, gx - 2, gy + 4 + cheerBob, 1, 1, INK);
-    px(ctx, gx + 1, gy + 4 + cheerBob, 1, 1, INK);
-    if (hasHat) {
-      px(ctx, gx - 5, gy - 2 + cheerBob, 10, 2, ROSE_LIGHT);
-      px(ctx, gx - 3, gy - 4 + cheerBob, 6, 2, ROSE_MID);
+    px(ctx, gx - halfHw, gy - 1 + cheerBob, hw, 3, hair);
+    // Eyes
+    px(ctx, gx - 2, gy + 3 + cheerBob, 1, 1, INK);
+    px(ctx, gx + 1, gy + 3 + cheerBob, 1, 1, INK);
+    if (hatColor) {
+      px(ctx, gx - halfHw - 1, gy - 2 + cheerBob, hw + 2, 2, hatColor);
+      px(ctx, gx - halfHw + 1, gy - 4 + cheerBob, hw - 2, 2, hatColor);
     }
   };
 
-  // Back-row guests (left side)
-  drawGuest(14, 71, '#4C6B9E', '#3A231B', '#F1C6A8', false, 0);
-  drawGuest(30, 71, '#9E3E68', '#C79948', '#FCE1D2', true, 1);
-  drawGuest(46, 71, '#3D7A62', '#261E2B', '#8B573B', false, 2);
-  // Left back pew rail
-  px(ctx, 2, 82, 54, 4, INK);
-  px(ctx, 3, 83, 52, 2, '#7E4A28');
+  // Back row — Left garden seating (4 guests)
+  drawGuest(10, 62, '#4C6B9E', '#3A231B', '#F1C6A8', null, 0, true);
+  drawGuest(24, 62, '#9E3E68', '#C79948', '#FCE1D2', '#F7C6D9', 1, true);
+  drawGuest(38, 62, '#3D7A62', '#261E2B', '#8B573B', null, 2, true);
+  drawGuest(52, 62, '#7D5BA6', '#5A3222', '#D49A73', '#F5E09B', 3, true);
 
-  // Front-row guests (left side)
-  drawGuest(10, 88, '#7A4C8A', '#8A3E2D', '#D49A73', true, 3);
-  drawGuest(26, 88, '#3B5C8C', '#CFC6C0', '#FCE1D2', false, 4);
-  drawGuest(42, 88, '#C45B7A', '#3D261C', '#F1C6A8', true, 5);
-  // Left front pew rail
-  px(ctx, 2, 99, 54, 5, INK);
-  px(ctx, 3, 100, 52, 3, '#6B3D20');
+  // Back row — Right garden seating (4 guests)
+  drawGuest(140, 62, '#587854', '#C79948', '#FCE1D2', null, 4, true);
+  drawGuest(154, 62, '#B34D6E', '#231D29', '#D49A73', '#C9E7FF', 5, true);
+  drawGuest(168, 62, '#4B5B91', '#6D5C54', '#F1C6A8', null, 6, true);
+  drawGuest(182, 62, '#A8623B', '#2E1C16', '#8B573B', '#F7C6D9', 7, true);
 
-  // Back-row guests (right side)
-  drawGuest(146, 71, '#587854', '#C79948', '#FCE1D2', false, 6);
-  drawGuest(162, 71, '#B34D6E', '#231D29', '#D49A73', true, 7);
-  drawGuest(178, 71, '#4B5B91', '#6D5C54', '#F1C6A8', false, 8);
-  // Right back pew rail
-  px(ctx, 136, 82, 54, 4, INK);
-  px(ctx, 137, 83, 52, 2, '#7E4A28');
+  // Middle row — Left garden seating (4 guests)
+  drawGuest(8, 76, '#7A4C8A', '#8A3E2D', '#D49A73', '#FCE39C', 8, false);
+  drawGuest(23, 76, '#3B5C8C', '#CFC6C0', '#FCE1D2', null, 9, false);
+  drawGuest(38, 76, '#C45B7A', '#3D261C', '#F1C6A8', ROSE_LIGHT, 10, false);
+  drawGuest(53, 76, '#2F6F6D', '#1E1A24', '#6E422B', null, 11, false);
 
-  // Grand 3-Tier Frosted Royal Wedding Cake on a Gilded Stand (Right Foreground)
-  const cakeX = 148;
+  // Middle row — Right garden seating (3 guests beside & behind the cake)
+  drawGuest(139, 76, '#8E3B5C', '#3A231B', '#F1C6A8', '#F5D88C', 12, false);
+  drawGuest(154, 76, '#3D6B8C', '#E0D6CE', '#FCE1D2', null, 13, false);
+  drawGuest(170, 76, '#5D8C5A', '#4A2A1D', '#D49A73', '#F2B8C9', 14, false);
+
+  // Front row — Left foreground seating (4 larger guests)
+  drawGuest(12, 93, '#B83D5E', '#231D29', '#FCE1D2', '#FFF1C9', 15, false);
+  drawGuest(28, 93, '#3B4E8A', '#7A4B2E', '#F1C6A8', null, 16, false);
+  drawGuest(44, 93, '#528A68', '#C79948', '#D49A73', '#F7B8CC', 17, false);
+  drawGuest(59, 94, '#6E4380', '#2E1E1A', '#8B573B', null, 18, false);
+
+  // Extra cheering guest right beside the aisle on the right foreground
+  drawGuest(134, 94, '#3D6291', '#3A231B', '#F1C6A8', null, 19, false);
+
+  // Grand 3-Tier Frosted Royal Wedding Cake on a Gilded Garden Table (Right Foreground)
+  const cakeX = 152;
   const cakeBaseY = 104;
-  // Gilded linen cake table & pedestal
   px(ctx, cakeX - 3, cakeBaseY, 34, 12, INK);
   px(ctx, cakeX - 2, cakeBaseY + 1, 32, 10, '#FAF0E6');
   px(ctx, cakeX - 2, cakeBaseY + 2, 32, 2, ROSE_LIGHT);
@@ -1879,7 +1966,6 @@ export function drawWeddingScene(
   px(ctx, cakeX + 3, cakeBaseY - 10, 22, 7, '#FFFDF7');
   px(ctx, cakeX + 3, cakeBaseY - 5, 22, 2, ROSE_LIGHT);
   px(ctx, cakeX + 3, cakeBaseY - 10, 22, 2, '#F7DCE5');
-  // Frosting swags & roses on bottom tier
   for (let rx = cakeX + 5; rx <= cakeX + 21; rx += 5) {
     px(ctx, rx, cakeBaseY - 7, 2, 2, ROSE_DARK);
   }
@@ -1902,11 +1988,11 @@ export function drawWeddingScene(
     drawSparkle(ctx, cakeX + 23, cakeBaseY - 16, GOLD_24K, false);
   }
 
-  // Falling wedding petals
-  for (let p = 0; p < 14; p++) {
-    const pxPos = (p * 17 + frame * (p % 2 === 0 ? 0.45 : 0.3)) % W;
-    const pyPos = (p * 23 + frame * 0.65) % H;
-    px(ctx, pxPos, pyPos, 3, 2, p % 3 === 0 ? ROSE_LIGHT : p % 3 === 1 ? ROSE_MID : GOLD_24K);
+  // Falling garden rose petals
+  for (let p = 0; p < 16; p++) {
+    const pxPos = (p * 15 + frame * (p % 2 === 0 ? 0.45 : 0.3)) % W;
+    const pyPos = (p * 21 + frame * 0.65) % H;
+    px(ctx, pxPos, pyPos, 3, 2, p % 3 === 0 ? '#FFF5F8' : p % 3 === 1 ? ROSE_LIGHT : ROSE_MID);
   }
 }
 
@@ -2025,55 +2111,113 @@ export function drawLuxuryVictoryScene(
   const pBob = Math.sin(frame * 0.12) > 0.25 ? -1 : 0;
 
   if (luxuryTheme === 'gold') {
-    // ROYAL TREASURY VAULT: Gleaming 24k Gold Bullion Pyramids & Stamped Gold Coins (NO Aura!)
-    px(ctx, 0, 0, W, 64, '#182842'); // deep royal sapphire vault walls
-    // Marble pilasters & gilded vault arch
-    px(ctx, 26, 6, 140, 58, '#233B5E');
-    px(ctx, 32, 10, 128, 54, '#142238');
-    px(ctx, 24, 6, 8, 58, '#DFD2C5');
-    px(ctx, 160, 6, 8, 58, '#DFD2C5');
-    px(ctx, 24, 6, 144, 4, GOLD_24K);
-    px(ctx, 24, 10, 144, 2, GOLD_SIDE);
-
-    // Polished marble vault floor + crimson royal runner
-    px(ctx, 0, 64, W, 48, '#2E1F33');
-    px(ctx, 0, 63, W, 2, GOLD_24K);
-    for (let fy = 66; fy < H; fy += 10) {
-      for (let fx = 0; fx < W; fx += 16) {
-        const even = (Math.floor(fx / 16) + Math.floor((fy - 66) / 10)) % 2 === 0;
-        px(ctx, fx, fy, 16, 10, even ? '#432D47' : '#311E36');
+    // ROYAL TREASURY CHAMBER: Vaulted stone treasury with giant vault door & true depth perspective!
+    px(ctx, 0, 0, W, 62, '#20192E'); // deep vaulted stone ceiling/wall
+    // Stone ashlar masonry blocks across the treasury wall
+    for (let by = 2; by < 60; by += 8) {
+      const offset = (by / 8) % 2 === 0 ? 0 : 8;
+      for (let bx = -offset; bx < W; bx += 16) {
+        px(ctx, bx, by, 15, 7, '#2B223D');
+        px(ctx, bx, by, 15, 1, '#3A2F52');
       }
     }
-    px(ctx, 68, 65, 56, 47, '#872242');
-    px(ctx, 70, 65, 2, 47, GOLD_24K);
-    px(ctx, 120, 65, 2, 47, GOLD_24K);
+    // Receding vaulted stone treasury arches on left, center, and right
+    for (const ax of [12, 146]) {
+      px(ctx, ax, 14, 34, 48, '#171224');
+      px(ctx, ax + 4, 10, 26, 52, '#171224');
+      px(ctx, ax - 2, 14, 3, 48, '#5E5375');
+      px(ctx, ax + 33, 14, 3, 48, '#5E5375');
+      // Royal crimson treasury banners hanging in alcoves
+      px(ctx, ax + 11, 16, 12, 24, '#7E1E3C');
+      px(ctx, ax + 12, 17, 10, 20, '#9E294C');
+      px(ctx, ax + 15, 22, 4, 4, GOLD_24K);
+      px(ctx, ax + 11, 39, 12, 2, GOLD_24K);
+    }
+    // Grand Armored Round Royal Vault Door in the center back wall
+    px(ctx, 70, 8, 52, 54, '#3D344F');
+    px(ctx, 74, 12, 44, 50, '#272236');
+    // Circular iron-and-gold vault door plate
+    px(ctx, 82, 17, 28, 28, INK);
+    px(ctx, 84, 15, 24, 32, INK);
+    px(ctx, 84, 18, 24, 26, '#5A6275');
+    px(ctx, 86, 16, 20, 30, '#6F788F');
+    px(ctx, 88, 20, 16, 22, '#4A5266');
+    // Brass vault rim rivets & spoked locking wheel
+    px(ctx, 86, 18, 2, 2, GOLD_24K);
+    px(ctx, 104, 18, 2, 2, GOLD_24K);
+    px(ctx, 86, 42, 2, 2, GOLD_24K);
+    px(ctx, 104, 42, 2, 2, GOLD_24K);
+    px(ctx, 95, 23, 2, 16, GOLD_24K);
+    px(ctx, 89, 30, 14, 2, GOLD_24K);
+    px(ctx, 93, 28, 6, 6, GOLD_FACE);
+    px(ctx, 94, 29, 4, 4, GOLD_SPEC);
 
-    // Back-row towering 3D 24k gold bullion pyramids (4 rows high!)
-    drawGoldPyramid(ctx, 4, 82, 4, 16, 7);
-    drawGoldPyramid(ctx, 126, 82, 4, 16, 7);
+    // Flickering golden treasury wall sconces flanking the vault door
+    const flameFlicker = Math.floor(frame / 5) % 2;
+    for (const tx of [60, 130]) {
+      px(ctx, tx, 28, 3, 9, GOLD_SIDE);
+      px(ctx, tx - 1, 27, 5, 2, GOLD_24K);
+      px(ctx, tx - 1, 22 - flameFlicker, 5, 5 + flameFlicker, '#FF9B3D');
+      px(ctx, tx, 23, 3, 3, '#FFF6B8');
+      px(ctx, tx - 4, 19, 11, 11, 'rgba(255, 214, 102, 0.14)');
+    }
 
-    // Foreground 3-row gleaming 24k gold bullion stacks (large, crisp, unmistakable ingots!)
-    drawGoldPyramid(ctx, 10, 99, 3, 18, 8);
-    drawGoldPyramid(ctx, 126, 99, 3, 18, 8);
+    // Perspective stone/marble treasury floor + royal crimson runner
+    px(ctx, 0, 62, W, 50, '#2A1D30');
+    px(ctx, 0, 61, W, 2, GOLD_SIDE);
+    for (let fy = 64; fy < H; fy += 8) {
+      const rowH = fy > 86 ? 10 : 8;
+      const tileW = fy > 86 ? 20 : fy > 74 ? 14 : 10;
+      for (let fx = 0; fx < W; fx += tileW) {
+        const even = (Math.floor(fx / tileW) + Math.floor((fy - 64) / 8)) % 2 === 0;
+        px(ctx, fx, fy, tileW, rowH, even ? '#3E2B45' : '#2E1E36');
+      }
+    }
+    // Tapering perspective crimson runner (narrower at back, wider in foreground)
+    for (let ry = 63; ry < H; ry++) {
+      const t = (ry - 63) / (H - 63);
+      const halfW = Math.round(16 + t * 18);
+      px(ctx, 96 - halfW, ry, halfW * 2, 1, '#872242');
+      px(ctx, 96 - halfW + 1, ry, 2, 1, GOLD_24K);
+      px(ctx, 96 + halfW - 3, ry, 2, 1, GOLD_24K);
+    }
 
-    // Gleaming stamped 24k gold coins scattered near the ingots
-    drawGoldCoin(ctx, 64, 96);
-    drawGoldCoin(ctx, 70, 101);
-    drawGoldCoin(ctx, 59, 103);
-    drawGoldCoin(ctx, 118, 97);
-    drawGoldCoin(ctx, 124, 103);
-    drawGoldCoin(ctx, 113, 102);
+    // TRUE PERSPECTIVE GOLD BULLION PILES:
+    // 1. Far distant stacks tucked in back treasury alcoves (SMALL bars: 8x4)
+    drawGoldPyramid(ctx, 14, 64, 4, 8, 4);
+    drawGoldPyramid(ctx, 150, 64, 4, 8, 4);
+    drawGoldPyramid(ctx, 48, 65, 3, 8, 4);
+    drawGoldPyramid(ctx, 124, 65, 3, 8, 4);
+    // Subtle distance atmospheric shade over the far back stacks
+    px(ctx, 10, 48, 66, 20, 'rgba(20, 14, 34, 0.28)');
+    px(ctx, 118, 48, 68, 20, 'rgba(20, 14, 34, 0.28)');
+
+    // 2. Mid-ground treasury bullion stacks (MEDIUM bars: 12x6)
+    drawGoldPyramid(ctx, 12, 81, 3, 12, 6);
+    drawGoldPyramid(ctx, 145, 81, 3, 12, 6);
+
+    // 3. Hero FOREGROUND 24k bullion pyramids (LARGE, heavy, gleaming bars: 20x9!)
+    drawGoldPyramid(ctx, 2, 101, 3, 20, 9);
+    drawGoldPyramid(ctx, 132, 101, 3, 20, 9);
+
+    // Gleaming stamped 24k gold coins scattered near the big foreground ingots
+    drawGoldCoin(ctx, 62, 98);
+    drawGoldCoin(ctx, 68, 103);
+    drawGoldCoin(ctx, 57, 105);
+    drawGoldCoin(ctx, 122, 99);
+    drawGoldCoin(ctx, 128, 104);
+    drawGoldCoin(ctx, 117, 105);
 
     drawPrincessFront(ctx, 96, 56, appearance, { mood: 'happy', bob: pBob, frame });
 
-    // Lively metallic specular glints across the gold bars
+    // Lively metallic specular glints across the foreground & mid gold bars
     [
-      [26, 65],
-      [42, 83],
-      [18, 92],
-      [152, 65],
-      [142, 85],
-      [168, 93],
+      [28, 86],
+      [14, 96],
+      [44, 98],
+      [162, 86],
+      [146, 98],
+      [176, 96],
       [96, 42],
     ].forEach(([sx, sy], i) => {
       if (Math.floor(frame / 6 + i) % 2 === 0) {
@@ -2084,55 +2228,184 @@ export function drawLuxuryVictoryScene(
   }
 
   if (luxuryTheme === 'horses') {
-    // ROYAL CHAMPIONSHIP STABLES & TWILIGHT PADDOCK
-    px(ctx, 0, 0, W, 56, '#151B33');
-    px(ctx, 0, 56, W, 56, '#1D3D2F');
-    px(ctx, 0, 56, W, 3, '#2D5944');
-    // White wooden paddock fence
-    px(ctx, 0, 48, W, 2, CREAM);
-    px(ctx, 0, 53, W, 2, CREAM);
-    for (let fx = 8; fx < W; fx += 24) {
-      px(ctx, fx, 44, 3, 14, CREAM);
+    // ROYAL CHAMPIONSHIP PASTURES: Sunlit Rolling Hills, Lush Trees & Graceful Thoroughbreds!
+    // Bright golden-afternoon countryside sky gradient
+    px(ctx, 0, 0, W, 16, '#508ECF');
+    px(ctx, 0, 16, W, 18, '#7AB5E3');
+    px(ctx, 0, 34, W, 18, '#B6DDF5');
+    px(ctx, 0, 52, W, 10, '#E3F0DF');
+
+    // Drifting sunlit cumulus clouds
+    const cloudShift = Math.floor(frame * 0.08) % (W + 46);
+    for (const [cx0, cy0, cw] of [
+      [18, 9, 28],
+      [92, 6, 34],
+      [156, 13, 24],
+    ]) {
+      const cx = ((cx0 + cloudShift) % (W + 46)) - 24;
+      px(ctx, cx, cy0, cw, 5, '#F7FCFF');
+      px(ctx, cx + 5, cy0 - 2, cw - 10, 3, '#FFFFFF');
+      px(ctx, cx + 2, cy0 + 4, cw - 4, 2, '#D3E9F8');
     }
-    // Draw a majestic thoroughbred horse helper
-    const drawHorse = (hx: number, hy: number, body: string, shade: string, mane: string, saddle: string, flip: boolean) => {
-      const bob = Math.floor((frame + hx) / 16) % 2;
-      const y = hy + bob;
-      // 4 legs
-      px(ctx, hx + 2, y + 14, 3, 13, INK);
-      px(ctx, hx + 3, y + 14, 2, 12, shade);
-      px(ctx, hx + 8, y + 14, 3, 13, INK);
-      px(ctx, hx + 9, y + 14, 2, 12, body);
-      px(ctx, hx + 18, y + 14, 3, 13, INK);
-      px(ctx, hx + 19, y + 14, 2, 12, shade);
-      px(ctx, hx + 23, y + 14, 3, 13, INK);
-      px(ctx, hx + 24, y + 14, 2, 12, body);
-      // Body & velvet saddle cloth
-      px(ctx, hx + 1, y + 4, 26, 12, INK);
-      px(ctx, hx + 2, y + 5, 24, 10, body);
-      px(ctx, hx + 2, y + 12, 24, 3, shade);
-      px(ctx, hx + 9, y + 5, 10, 7, saddle);
-      px(ctx, hx + 9, y + 11, 10, 1, GOLD_BRIGHT);
-      if (!flip) {
-        px(ctx, hx - 3, y + 6, 4, 10, mane);
-        px(ctx, hx + 21, y - 6, 8, 12, INK);
-        px(ctx, hx + 22, y - 5, 6, 11, body);
-        px(ctx, hx + 26, y - 6, 8, 6, INK);
-        px(ctx, hx + 26, y - 5, 7, 4, body);
-        px(ctx, hx + 28, y - 4, 1, 1, INK);
-        px(ctx, hx + 20, y - 5, 3, 10, mane);
-      } else {
-        px(ctx, hx + 27, y + 6, 4, 10, mane);
-        px(ctx, hx - 1, y - 6, 8, 12, INK);
-        px(ctx, hx, y - 5, 6, 11, body);
-        px(ctx, hx - 6, y - 6, 8, 6, INK);
-        px(ctx, hx - 5, y - 5, 7, 4, body);
-        px(ctx, hx - 3, y - 4, 1, 1, INK);
-        px(ctx, hx + 5, y - 5, 3, 10, mane);
-      }
+
+    // Far misty blue-green rolling hills
+    for (let x = 0; x < W; x += 2) {
+      const farY = Math.round(Math.sin(x * 0.024 + 0.6) * 8 + Math.cos(x * 0.011) * 4 + 34);
+      px(ctx, x, farY, 2, 58 - farY, '#689A8C');
+      px(ctx, x, farY, 2, 2, '#7DB0A0');
+    }
+
+    // Mid-ground lush sunlit rolling emerald hills
+    for (let x = 0; x < W; x += 2) {
+      const midY = Math.round(Math.sin(x * 0.032 + 2.4) * 6 + 44);
+      px(ctx, x, midY, 2, 60 - midY, '#428252');
+      px(ctx, x, midY, 2, 2, '#5CA066');
+    }
+
+    // Tiny distant royal stable manor tucked on the sunlit hilltop
+    px(ctx, 88, 35, 16, 7, '#F0E4D8');
+    px(ctx, 86, 33, 20, 3, '#8F354C');
+    px(ctx, 94, 29, 4, 4, '#F0E4D8');
+    px(ctx, 93, 28, 6, 2, '#8F354C');
+    px(ctx, 91, 38, 2, 3, '#4E3B4A');
+    px(ctx, 99, 38, 2, 3, '#4E3B4A');
+
+    // Lush pixel-art oak & cypress trees dotting the hills & meadow edge
+    const drawPastureTree = (tx: number, ty: number, r: number) => {
+      px(ctx, tx - 1, ty + r - 2, 3, Math.max(6, Math.round(r * 0.9)), '#5C3B26');
+      px(ctx, tx - r, ty, r * 2, r + 2, '#245232');
+      px(ctx, tx - r + 2, ty - 2, r * 2 - 4, r + 1, '#377847');
+      px(ctx, tx - r + 3, ty - 3, Math.max(3, r - 1), Math.max(3, r - 3), '#5EA663');
     };
-    drawHorse(20, 62, '#FFFFFF', '#DED5DC', GOLD_BRIGHT, '#A83256', false);
-    drawHorse(142, 62, '#8F4E2E', '#63331C', '#2B1710', '#3E6B9E', true);
+    drawPastureTree(12, 34, 10);
+    drawPastureTree(30, 39, 7);
+    drawPastureTree(58, 42, 6);
+    drawPastureTree(136, 41, 7);
+    drawPastureTree(164, 38, 8);
+    drawPastureTree(182, 33, 11);
+
+    // Sunlit green meadow paddock + subtle grass tufts & wildflower specks
+    px(ctx, 0, 56, W, 56, '#347342');
+    px(ctx, 0, 56, W, 4, '#478E53');
+    px(ctx, 0, 86, W, 26, '#2B6137');
+    for (let gx = 6; gx < W; gx += 16) {
+      px(ctx, gx, 64 + (gx % 12), 4, 1, '#58A360');
+      px(ctx, gx + 7, 94 + (gx % 9), 3, 1, '#41804B');
+      if (gx % 32 === 6) {
+        px(ctx, gx + 2, 101, 2, 2, '#FFF3A8');
+      } else if (gx % 32 === 22) {
+        px(ctx, gx + 3, 98, 2, 2, '#FFFFFF');
+      }
+    }
+
+    // Crisp white royal wooden post-and-rail paddock fence
+    px(ctx, 0, 49, W, 2, '#F7F3EE');
+    px(ctx, 0, 54, W, 2, '#E5DDD5');
+    for (let fx = 6; fx < W; fx += 22) {
+      px(ctx, fx, 46, 3, 13, '#DFD7CE');
+      px(ctx, fx, 46, 2, 13, '#FFFFFF');
+    }
+
+    // Graceful, anatomically proportioned 16-bit thoroughbred horse helper!
+    const drawHorse = (
+      hx: number,
+      hy: number,
+      body: string,
+      shade: string,
+      hi: string,
+      mane: string,
+      saddle: string,
+      flip: boolean
+    ) => {
+      const bob = Math.floor((frame + hx) / 18) % 2;
+      const tailSway = Math.floor((frame + hx) / 14) % 2;
+      const y = hy + bob;
+      // Helper to mirror coordinates cleanly around a 36px-wide sprite box
+      const rx = (ox: number, w: number) => (flip ? hx + 36 - ox - w : hx + ox);
+
+      // Soft grass ground shadow under hooves
+      px(ctx, hx + 2, hy + 30, 32, 3, 'rgba(14, 34, 18, 0.45)');
+
+      // Flowing sculpted tail curving from croup
+      px(ctx, rx(0, 5), y + 7, 5, 4, INK);
+      px(ctx, rx(-2 + tailSway, 5), y + 10, 5, 11, INK);
+      px(ctx, rx(1, 4), y + 8, 4, 3, mane);
+      px(ctx, rx(-1 + tailSway, 3), y + 11, 3, 9, mane);
+
+      // Far-side slender legs (back & front, shaded for depth)
+      // Far hind leg
+      px(ctx, rx(8, 4), y + 15, 4, 7, INK);
+      px(ctx, rx(7, 3), y + 21, 3, 9, INK);
+      px(ctx, rx(9, 2), y + 16, 2, 6, shade);
+      px(ctx, rx(8, 2), y + 22, 2, 6, shade);
+      px(ctx, rx(7, 3), y + 28, 3, 2, '#2B2429'); // hoof
+      // Far foreleg (poised gracefully!)
+      px(ctx, rx(24, 3), y + 16, 3, 14, INK);
+      px(ctx, rx(25, 2), y + 17, 2, 11, shade);
+      px(ctx, rx(24, 3), y + 28, 3, 2, '#2B2429');
+
+      // Muscular curved barrel, rounded hindquarters & tapered chest
+      px(ctx, rx(4, 24), y + 7, 24, 11, INK);
+      px(ctx, rx(6, 20), y + 6, 20, 13, INK);
+      px(ctx, rx(5, 22), y + 8, 22, 9, body);
+      px(ctx, rx(7, 18), y + 7, 18, 10, body);
+      // Sunlit back/croup highlight & belly shading
+      px(ctx, rx(7, 17), y + 7, 17, 2, hi);
+      px(ctx, rx(7, 18), y + 15, 18, 2, shade);
+      px(ctx, rx(5, 4), y + 12, 4, 4, shade); // hindquarter contour
+
+      // Near-side slender jointed legs with fetlocks & hooves
+      // Near hind leg (muscular gaskin tapering to cannon bone)
+      px(ctx, rx(4, 5), y + 14, 5, 7, INK);
+      px(ctx, rx(4, 4), y + 15, 4, 6, body);
+      px(ctx, rx(3, 3), y + 20, 3, 10, INK);
+      px(ctx, rx(4, 2), y + 21, 2, 7, body);
+      px(ctx, rx(4, 2), y + 26, 2, 2, '#FAF5F0'); // white sock
+      px(ctx, rx(3, 3), y + 28, 3, 2, '#1E181E'); // hoof
+      // Near foreleg
+      px(ctx, rx(21, 4), y + 15, 4, 6, INK);
+      px(ctx, rx(22, 2), y + 16, 2, 5, body);
+      px(ctx, rx(22, 3), y + 20, 3, 10, INK);
+      px(ctx, rx(23, 2), y + 21, 2, 7, body);
+      px(ctx, rx(23, 2), y + 26, 2, 2, '#FAF5F0'); // white sock
+      px(ctx, rx(22, 3), y + 28, 3, 2, '#1E181E'); // hoof
+
+      // Royal velvet saddle cloth with gold trim & sculpted saddle
+      px(ctx, rx(10, 11), y + 7, 11, 8, saddle);
+      px(ctx, rx(10, 11), y + 14, 11, 1, GOLD_24K);
+      px(ctx, rx(12, 7), y + 6, 7, 4, '#5A3220');
+      px(ctx, rx(13, 5), y + 6, 5, 2, '#7D4A32');
+
+      // Gracefully arched equine neck rising forward
+      px(ctx, rx(23, 8), y + 1, 8, 12, INK);
+      px(ctx, rx(25, 7), y - 4, 7, 9, INK);
+      px(ctx, rx(24, 6), y + 2, 6, 11, body);
+      px(ctx, rx(26, 5), y - 3, 5, 8, body);
+      px(ctx, rx(28, 2), y - 2, 2, 10, hi); // sunlit neck throat
+      // Flowing sculpted mane along crest of neck
+      px(ctx, rx(22, 4), y - 3, 4, 11, mane);
+      px(ctx, rx(24, 3), y - 5, 3, 4, mane);
+
+      // Defined equine head: pointed ears, sloped forehead, tapered muzzle & bridle!
+      px(ctx, rx(27, 2), y - 8, 2, 4, INK);
+      px(ctx, rx(29, 2), y - 8, 2, 4, INK);
+      px(ctx, rx(28, 1), y - 7, 1, 2, body);
+      px(ctx, rx(30, 1), y - 7, 1, 2, body);
+      px(ctx, rx(27, 9), y - 5, 9, 6, INK);
+      px(ctx, rx(32, 6), y - 3, 6, 5, INK);
+      px(ctx, rx(28, 7), y - 4, 7, 4, body);
+      px(ctx, rx(32, 5), y - 2, 5, 3, body);
+      px(ctx, rx(35, 2), y - 1, 2, 2, shade); // soft tapered muzzle/nostril
+      // Expressive eye + golden royal bridle & reins
+      px(ctx, rx(31, 2), y - 3, 2, 2, INK);
+      px(ctx, rx(31, 1), y - 3, 1, 1, '#FFFFFF');
+      px(ctx, rx(34, 1), y - 2, 1, 3, GOLD_24K);
+      px(ctx, rx(29, 5), y - 1, 5, 1, GOLD_SIDE);
+    };
+
+    // White Arabian Steed (left) & Chestnut Royal Thoroughbred (right)
+    drawHorse(14, 62, '#FAF8FA', '#CFC8D4', '#FFFFFF', '#E8D5A8', '#9E294D', false);
+    drawHorse(142, 62, '#9E5230', '#6B341C', '#C4744B', '#2B1710', '#2E5B94', true);
     drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
     return;
   }
@@ -2239,97 +2512,320 @@ export function drawLuxuryVictoryScene(
     // Small brass doorknobs
     px(ctx, 94, 51, 1, 2, GOLD_SIDE);
     px(ctx, 97, 51, 1, 2, GOLD_SIDE);
-    // Sparkling fountains left & right
-    for (const fx of [28, 146]) {
-      px(ctx, fx, 82, 20, 8, '#C9B8D1');
-      px(ctx, fx + 2, 83, 16, 4, '#6FC8FF');
-      const sp = Math.floor(frame / 5) % 2;
-      px(ctx, fx + 9, 72 - sp, 2, 11, '#A6E4FF');
-      px(ctx, fx + 5, 74 + sp, 10, 2, '#FFFFFF');
-    }
+    // Ornate multi-tiered sculpted marble chateau fountains with cascading water arcs!
+    const drawChateauFountain = (cx: number, baseY: number) => {
+      const anim = Math.floor(frame / 4) % 3;
+      // Wide sculpted stone ground basin + shadow
+      px(ctx, cx - 18, baseY + 6, 36, 3, 'rgba(10, 6, 16, 0.45)');
+      px(ctx, cx - 17, baseY - 2, 34, 9, INK);
+      px(ctx, cx - 16, baseY - 1, 32, 7, '#B9A6C4');
+      px(ctx, cx - 16, baseY - 1, 32, 2, '#EFE6F5'); // bright carved marble rim
+      px(ctx, cx - 16, baseY + 4, 32, 2, '#82708F'); // shaded lower rim
+      // Shimmering turquoise basin pool + animated ripples
+      px(ctx, cx - 14, baseY, 28, 4, '#2E8FCC');
+      px(ctx, cx - 12, baseY + 1, 24, 2, '#69C9FA');
+      px(ctx, cx - 10 + anim * 2, baseY + 1, 5, 1, '#D8F5FF');
+      px(ctx, cx + 4 - anim * 2, baseY + 2, 5, 1, '#FFFFFF');
+
+      // Sculpted central marble pedestal & middle saucer bowl
+      px(ctx, cx - 3, baseY - 11, 6, 12, INK);
+      px(ctx, cx - 2, baseY - 10, 4, 11, '#D9CCE3');
+      px(ctx, cx - 2, baseY - 10, 2, 11, '#F5EFFA');
+      px(ctx, cx - 9, baseY - 13, 18, 4, INK);
+      px(ctx, cx - 8, baseY - 12, 16, 2, '#EAE0F2');
+      px(ctx, cx - 6, baseY - 10, 12, 1, '#9E8CAB');
+      // Upper finial bowl
+      px(ctx, cx - 4, baseY - 19, 8, 4, INK);
+      px(ctx, cx - 3, baseY - 18, 6, 2, '#F5EFFA');
+      px(ctx, cx - 1, baseY - 16, 2, 4, '#D9CCE3');
+
+      // Animated high central water plume & frothy crest
+      const plumeH = 8 + (anim === 1 ? 1 : 0);
+      px(ctx, cx - 1, baseY - 19 - plumeH, 2, plumeH, '#8CE0FF');
+      px(ctx, cx - 3, baseY - 19 - plumeH, 6, 2, '#FFFFFF');
+      px(ctx, cx - 4, baseY - 18 - plumeH + (anim % 2), 2, 2, '#B8EEFF');
+      px(ctx, cx + 2, baseY - 18 - plumeH + (anim % 2), 2, 2, '#B8EEFF');
+
+      // Graceful parabolic water jets from upper bowl into middle saucer
+      for (const dir of [-1, 1]) {
+        px(ctx, cx + dir * 3, baseY - 21 + (anim % 2), 2, 2, '#B8EEFF');
+        px(ctx, cx + dir * 5, baseY - 19, 2, 3, '#7BD5FA');
+        px(ctx, cx + dir * 6, baseY - 16 + (anim % 2), 2, 4, '#C8F4FF');
+      }
+
+      // Cascading wider water arcs pouring from middle bowl into the ground pool
+      for (const dir of [-1, 1]) {
+        px(ctx, cx + dir * 8, baseY - 11, 2, 3, '#A6E6FF');
+        px(ctx, cx + dir * 10, baseY - 9, 2, 4, '#6ECDF7');
+        px(ctx, cx + dir * 11, baseY - 5, 2, 5, '#A6E6FF');
+        // Animated splash foam where streams hit the pool
+        px(ctx, cx + dir * 10, baseY - (anim === 0 ? 1 : 0), 4, 2, '#FFFFFF');
+        px(ctx, cx + dir * 5, baseY - 10, 2, 10, 'rgba(184, 238, 255, 0.7)');
+      }
+    };
+    drawChateauFountain(32, 88);
+    drawChateauFountain(160, 88);
+
     drawPrincessFront(ctx, 96, 62, appearance, { mood: 'happy', bob: pBob, frame });
     return;
   }
 
   if (luxuryTheme === 'jets') {
-    // SUPERSONIC ROYAL FIGHTER JETS ON MOONLIT AIRFIELD RUNWAY!
-    px(ctx, 0, 0, W, 64, '#11162E');
-    px(ctx, 0, 64, W, 48, '#232736');
-    // Runway centerline dashes
-    for (let rx = 6; rx < W; rx += 22) {
-      px(ctx, rx, 88, 12, 2, GOLD_BRIGHT);
+    // LARGE TO-SCALE SUPERSONIC ROYAL FIGHTER JET WITH PRINCESS INSIDE THE OPEN CANOPY!
+    // Dramatic twilight-sunset airfield sky
+    px(ctx, 0, 0, W, 22, '#111833');
+    px(ctx, 0, 22, W, 18, '#1E2C54');
+    px(ctx, 0, 40, W, 14, '#394673');
+    px(ctx, 0, 54, W, 12, '#785B78');
+    px(ctx, 0, 62, W, 4, '#C48379');
+
+    // Twinkling twilight stars
+    [[14, 9], [44, 14], [78, 7], [136, 10], [168, 16], [184, 7]].forEach(([sx, sy], i) => {
+      px(ctx, sx, sy, 1, 1, Math.floor(frame / 10 + i) % 2 === 0 ? GOLD_BRIGHT : '#FFFFFF');
+    });
+
+    // Distant airfield hangar & control tower silhouette on the horizon
+    px(ctx, 6, 52, 34, 14, '#242A40');
+    px(ctx, 8, 50, 30, 3, '#333B57');
+    px(ctx, 14, 56, 18, 10, '#171B2B');
+    px(ctx, 44, 42, 8, 24, '#242A40');
+    px(ctx, 42, 40, 12, 5, '#333B57');
+    px(ctx, 44, 41, 8, 2, '#8CE0FF');
+    // Blinking red airfield beacon
+    if (Math.floor(frame / 12) % 2 === 0) {
+      px(ctx, 47, 37, 2, 2, '#FF5C73');
     }
-    px(ctx, 0, 64, W, 2, '#4C5470');
 
-    // Overhead soaring fighter jet with glowing contrail!
-    const flyX = ((frame * 2) % (W + 70)) - 35;
-    px(ctx, flyX - 24, 18, 22, 2, 'rgba(255,255,255,0.45)');
-    px(ctx, flyX, 16, 22, 5, '#D8DEE9');
-    px(ctx, flyX + 6, 12, 10, 13, '#A8B4C7');
-    px(ctx, flyX + 16, 17, 7, 3, GOLD_BRIGHT);
-    px(ctx, flyX + 12, 16, 5, 2, '#7FE3FF'); // canopy
+    // Wide concrete airfield tarmac & runway markings
+    px(ctx, 0, 66, W, 46, '#292E3D');
+    px(ctx, 0, 66, W, 2, '#4A526B');
+    for (let tx = 0; tx < W; tx += 32) {
+      px(ctx, tx, 68, 1, 44, 'rgba(15, 18, 28, 0.35)');
+    }
+    for (let rx = 4; rx < W; rx += 22) {
+      px(ctx, rx, 102, 12, 2, GOLD_BRIGHT);
+    }
 
-    // Hero Royal Fighter Jet parked sleekly on the tarmac (Left & Right twin formation!)
-    const drawFighterJet = (jx: number, jy: number, flip: boolean) => {
-      const dir = flip ? -1 : 1;
-      // Sleek fuselage
-      px(ctx, jx, jy + 8, 52, 8, INK);
-      px(ctx, jx + 1, jy + 9, 50, 6, '#CBD5E1');
-      px(ctx, jx + 1, jy + 13, 50, 2, '#8896AB');
-      // Nose cone
-      const noseX = flip ? jx - 10 : jx + 50;
-      px(ctx, noseX, jy + 10, 11, 4, GOLD_BRIGHT);
-      // Swept delta wings + royal rose-gold insignia
-      px(ctx, jx + 12, jy + 14, 24, 8, '#94A3B8');
-      px(ctx, jx + 15, jy + 15, 18, 3, '#E0567C');
-      // Twin tail stabilizers
-      const tailX = flip ? jx + 38 : jx + 4;
-      px(ctx, tailX, jy + 1, 10, 9, '#94A3B8');
-      px(ctx, tailX + 2, jy + 2, 6, 4, GOLD_BRIGHT);
-      // Glass cockpit canopy
-      const canopyX = flip ? jx + 10 : jx + 30;
-      px(ctx, canopyX, jy + 5, 13, 5, INK);
-      px(ctx, canopyX + 1, jy + 6, 11, 3, '#6FE2FF');
-      px(ctx, canopyX + 3, jy + 6, 5, 1, '#FFFFFF');
-      // Glowing blue-gold afterburner flicker!
-      const burnX = flip ? jx + 51 : jx - 8;
-      const burnW = Math.floor(frame / 4) % 2 === 0 ? 8 : 5;
-      px(ctx, burnX + (flip ? 0 : 8 - burnW), jy + 10, burnW, 4, '#5CC8FF');
-      px(ctx, burnX + (flip ? 0 : 8 - Math.max(2, burnW - 2)), jy + 11, Math.max(2, burnW - 2), 2, '#FFFFFF');
-      void dir;
-    };
-    drawFighterJet(12, 68, false);
-    drawFighterJet(128, 68, true);
-    drawPrincessFront(ctx, 96, 60, appearance, { mood: 'happy', bob: pBob, frame });
+    // Wide dark tarmac shadow beneath the parked fighter jet
+    px(ctx, 22, 92, 146, 5, 'rgba(8, 10, 18, 0.6)');
+    px(ctx, 32, 95, 126, 3, 'rgba(8, 10, 18, 0.4)');
+
+    // Landing Gear (Main twin gear + Nose gear resting solidly on tarmac)
+    px(ctx, 64, 77, 5, 14, '#7E8BA3');
+    px(ctx, 61, 87, 10, 7, INK);
+    px(ctx, 63, 89, 6, 3, '#94A3B8');
+    px(ctx, 136, 77, 4, 14, '#7E8BA3');
+    px(ctx, 134, 88, 8, 6, INK);
+    px(ctx, 136, 90, 4, 2, '#94A3B8');
+
+    // Tall swept vertical tail fin (x = 18..52, y = 26..64)
+    for (let row = 0; row < 36; row++) {
+      const fy = 26 + row;
+      const leftX = Math.round(20 + row * 0.14);
+      const rightX = Math.round(30 + row * 0.62);
+      px(ctx, leftX - 1, fy, rightX - leftX + 2, 1, INK);
+      px(ctx, leftX, fy, rightX - leftX, 1, row < 12 ? '#CBD5E1' : '#A6B4C8');
+      px(ctx, rightX - 2, fy, 2, 1, '#E8EEF5'); // sunlit leading edge
+    }
+    // Royal burgundy & gold squadron insignia on tail fin
+    px(ctx, 24, 34, 12, 4, '#9E2348');
+    px(ctx, 24, 38, 13, 2, GOLD_24K);
+    px(ctx, 27, 42, 6, 4, GOLD_24K);
+    px(ctx, 28, 43, 4, 2, GOLD_SPEC);
+
+    // Metallic titanium exhaust nozzle + subtle idle blue-gold heat shimmer
+    px(ctx, 14, 62, 14, 13, INK);
+    px(ctx, 15, 63, 12, 11, '#475066');
+    px(ctx, 16, 65, 10, 7, '#282E3D');
+    px(ctx, 22, 63, 2, 11, '#78849E');
+    const shimmer = Math.floor(frame / 5) % 2;
+    px(ctx, 8 + shimmer, 66, 6 - shimmer, 5, 'rgba(92, 200, 255, 0.55)');
+    px(ctx, 11 + shimmer, 67, 4 - shimmer, 3, 'rgba(255, 246, 184, 0.75)');
+
+    // OPEN HINGED BUBBLE CANOPY (tilted upward/back behind the cockpit so Princess is clearly visible!)
+    for (let step = 0; step < 26; step++) {
+      const cx = 74 + step;
+      const cy = Math.round(32 + step * 0.85 - Math.sin((step / 26) * Math.PI) * 9);
+      px(ctx, cx, cy, 3, 2, INK);
+      px(ctx, cx, cy + 2, 3, 7, 'rgba(116, 224, 255, 0.42)');
+      px(ctx, cx + 1, cy + 2, 2, 1, 'rgba(255, 255, 255, 0.85)'); // curved glass sheen
+    }
+    // Canopy hinge strut & rear frame bar
+    px(ctx, 73, 35, 3, 3, GOLD_24K);
+    px(ctx, 97, 47, 2, 12, '#64748B');
+    px(ctx, 88, 42, 2, 16, '#94A3B8'); // hydraulic lift strut
+
+    // Recessed dark cockpit interior tub & ejection seat headrest behind Princess
+    px(ctx, 98, 52, 33, 12, '#1A1E2B');
+    px(ctx, 100, 45, 7, 15, '#3D2736'); // padded royal ejection headrest
+    px(ctx, 101, 46, 5, 3, GOLD_24K); // ejection handle trim
+
+    // PRINCESS SEATED INSIDE THE OPEN COCKPIT! (Clipped at cockpit rim so her head, hair, crown & shoulders show clearly!)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, 62);
+    ctx.clip();
+    drawPrincessFront(ctx, 115, 39, appearance, { mood: 'happy', bob: pBob, frame });
+    ctx.restore();
+
+    // Forward angled glass windscreen ahead of the Princess
+    for (let w = 0; w < 10; w++) {
+      px(ctx, 128 + w, 51 + w, 3, 2, INK);
+      px(ctx, 127 + w, 53 + w, 2, 4, 'rgba(130, 232, 255, 0.55)');
+    }
+    px(ctx, 130, 53, 2, 2, '#FFFFFF');
+
+    // Main Sleek Supersonic Fuselage (x = 26..150, y = 59..78)
+    px(ctx, 26, 59, 124, 20, INK);
+    px(ctx, 27, 60, 122, 18, '#B8C4D4');
+    px(ctx, 27, 60, 122, 4, '#E2E8F0'); // sunlit upper fuselage
+    px(ctx, 27, 73, 122, 5, '#6E7D94'); // shaded underside
+    // Cockpit rim collar framing the Princess neatly
+    px(ctx, 98, 58, 34, 4, INK);
+    px(ctx, 99, 59, 32, 3, '#475569');
+    px(ctx, 99, 59, 32, 1, GOLD_24K);
+    // Royal crimson & 24k gold fuselage stripe
+    px(ctx, 27, 67, 122, 3, '#A8244D');
+    px(ctx, 27, 66, 122, 1, GOLD_24K);
+
+    // Side jet air intake scoop tucked under cockpit
+    px(ctx, 84, 69, 26, 10, INK);
+    px(ctx, 85, 70, 24, 8, '#8896AB');
+    px(ctx, 105, 70, 5, 8, '#171C26'); // dark intake mouth
+    px(ctx, 104, 70, 1, 8, '#E2E8F0');
+
+    // Long pointed supersonic radome nose cone (x = 149..183)
+    for (let col = 0; col < 32; col++) {
+      const nx = 149 + col;
+      const halfH = Math.max(1, Math.round((1 - col / 32) * 9));
+      const ny = 69 - halfH;
+      const isRadome = col > 16;
+      px(ctx, nx, ny - 1, 1, halfH * 2 + 2, INK);
+      px(ctx, nx, ny, 1, halfH * 2, isRadome ? '#3B4459' : col < 3 ? GOLD_24K : '#CBD5E1');
+      if (!isRadome && halfH > 2) {
+        px(ctx, nx, ny, 1, 2, '#EFF4FA');
+      }
+    }
+    px(ctx, 181, 68, 5, 2, '#E2E8F0'); // needle pitot probe
+
+    // Swept forward-perspective Delta Wing + gold wingtip trim
+    for (let row = 0; row < 15; row++) {
+      const wy = 70 + row;
+      const wx1 = Math.round(42 - row * 0.4);
+      const wx2 = Math.round(98 - row * 2.1);
+      if (wx2 > wx1) {
+        px(ctx, wx1 - 1, wy, wx2 - wx1 + 2, 1, INK);
+        px(ctx, wx1, wy, wx2 - wx1, 1, row < 4 ? '#CBD5E1' : '#8D9CB2');
+      }
+    }
+    px(ctx, 44, 74, 34, 2, '#A8244D');
+    px(ctx, 44, 76, 30, 1, GOLD_24K);
+    // Horizontal rear tailplane
+    px(ctx, 18, 70, 20, 5, INK);
+    px(ctx, 19, 71, 18, 3, '#94A3B8');
+
+    // Subtle glints on cockpit rim & nose
+    if (Math.floor(frame / 8) % 2 === 0) {
+      drawSparkle(ctx, 115, 36, '#FFFFFF', false);
+      drawSparkle(ctx, 152, 62, GOLD_24K, false);
+    }
     return;
   }
 
-  // 'toilet-paper' — COLOSSAL ROYAL PYRAMID OF 5-PLY QUILTED TOILET PAPER!
-  px(ctx, 0, 0, W, 62, '#221226');
-  px(ctx, 0, 62, W, 50, '#361C33');
-  // Crimson velvet carpet dais
-  px(ctx, 18, 86, 156, 22, '#6E1E3B');
-  px(ctx, 18, 86, 156, 2, GOLD_BRIGHT);
+  // 'toilet-paper' — CAVERN-DEEP ROYAL TOILET PAPER STOREROOM WITH RECEDING PILES!
+  px(ctx, 0, 0, W, 62, '#211428');
+  // Vaulted stone & oak storeroom walls with receding arches
+  for (let by = 2; by < 60; by += 8) {
+    const off = (by / 8) % 2 === 0 ? 0 : 8;
+    for (let bx = -off; bx < W; bx += 16) {
+      px(ctx, bx, by, 15, 7, '#2C1B34');
+      px(ctx, bx, by, 15, 1, '#392442');
+    }
+  }
+  // Wooden storeroom shelves lining the back & side walls packed with tiny distant rolls!
+  for (const sy of [20, 34, 48]) {
+    px(ctx, 6, sy, 180, 3, '#5C3824');
+    px(ctx, 6, sy + 2, 180, 1, '#382014');
+    for (let rx = 10; rx < 180; rx += 7) {
+      if (rx > 76 && rx < 112 && sy > 30) continue; // open center archway
+      px(ctx, rx, sy - 5, 6, 5, '#EAE2EE');
+      px(ctx, rx + 1, sy - 5, 4, 4, '#FFFFFF');
+      px(ctx, rx + 2, sy - 5, 2, 1, '#9E7860');
+    }
+  }
+  // Receding wooden storeroom posts & hanging warm royal lanterns
+  for (const pxCol of [6, 56, 132, 182]) {
+    px(ctx, pxCol, 0, 4, 62, '#4A2B1D');
+    px(ctx, pxCol + 1, 0, 1, 62, '#6E4430');
+  }
+  for (const lx of [32, 96, 160]) {
+    px(ctx, lx, 0, 2, 9, '#1A0F18');
+    px(ctx, lx - 3, 9, 8, 7, INK);
+    px(ctx, lx - 2, 10, 6, 5, GOLD_24K);
+    px(ctx, lx - 1, 11, 4, 3, '#FFF9D6');
+    px(ctx, lx - 6, 7, 14, 12, 'rgba(255, 224, 130, 0.14)');
+  }
 
-  const drawTPRoll = (tx: number, ty: number) => {
-    px(ctx, tx, ty, 12, 10, INK);
-    px(ctx, tx + 1, ty + 1, 10, 8, '#FFFFFF');
-    px(ctx, tx + 1, ty + 7, 10, 2, '#E2DCE6');
-    px(ctx, tx + 2, ty + 1, 8, 2, '#EAE4EE');
-    px(ctx, tx + 5, ty + 1, 2, 2, '#8F6A56'); // cardboard tube
-    px(ctx, tx + 10, ty + 3, 2, 6, '#F5F0F7');
+  // Perspective storeroom stone floor & crimson royal aisle runner
+  px(ctx, 0, 62, W, 50, '#361E36');
+  px(ctx, 0, 61, W, 2, '#5C3824');
+  for (let ry = 63; ry < H; ry++) {
+    const t = (ry - 63) / (H - 63);
+    const halfW = Math.round(14 + t * 18);
+    px(ctx, 96 - halfW, ry, halfW * 2, 1, '#78203F');
+    px(ctx, 96 - halfW + 1, ry, 1, 1, GOLD_24K);
+    px(ctx, 96 + halfW - 2, ry, 1, 1, GOLD_24K);
+  }
+
+  // Scalable plush 5-ply toilet paper roll helper (distant small -> mid -> foreground large!)
+  const drawTPRoll = (tx: number, ty: number, rw = 12, rh = 10, withTail = false) => {
+    px(ctx, tx, ty, rw, rh, INK);
+    px(ctx, tx + 1, ty + 1, rw - 2, rh - 2, '#FFFFFF');
+    px(ctx, tx + 1, ty + rh - 3, rw - 2, 2, '#DFD8E6');
+    px(ctx, tx + 2, ty + 1, rw - 4, 2, '#EAE4F0');
+    const tubeW = Math.max(2, Math.floor(rw / 4));
+    px(ctx, tx + Math.floor((rw - tubeW) / 2), ty + 1, tubeW, Math.min(2, rh - 4), '#8F6A56');
+    if (rw >= 11) {
+      // Subtle quilted 5-ply emboss dots on foreground rolls
+      px(ctx, tx + 3, ty + 4, 1, 1, '#DDD6E4');
+      px(ctx, tx + rw - 4, ty + 5, 1, 1, '#DDD6E4');
+    }
+    if (withTail) {
+      px(ctx, tx + rw - 2, ty + 4, 3, 6, '#F7F3FA');
+      px(ctx, tx + rw - 2, ty + 9, 3, 1, '#D5CDE0');
+    }
   };
-  // Left & Right giant palace TP pyramids flanking the triumphant princess!
-  const drawPyramid = (baseX: number, baseY: number) => {
-    for (let i = 0; i < 4; i++) drawTPRoll(baseX + i * 12, baseY);
-    for (let i = 0; i < 3; i++) drawTPRoll(baseX + 6 + i * 12, baseY - 9);
-    for (let i = 0; i < 2; i++) drawTPRoll(baseX + 12 + i * 12, baseY - 18);
-    drawTPRoll(baseX + 18, baseY - 27);
+
+  const drawTPPyramid = (baseX: number, baseY: number, rows: number, rw: number, rh: number) => {
+    for (let r = 0; r < rows; r++) {
+      const count = rows - r;
+      const rowY = baseY - r * (rh - 1);
+      const startX = baseX + Math.round((r * (rw - 1)) / 2);
+      for (let c = 0; c < count; c++) {
+        drawTPRoll(startX + c * (rw - 1), rowY, rw, rh, rw >= 12 && r === 0 && c === count - 1);
+      }
+    }
   };
-  drawPyramid(16, 84);
-  drawPyramid(128, 84);
+
+  // 1. Far distant storeroom piles packed across the background (SMALL: 7x6)
+  drawTPPyramid(6, 65, 4, 7, 6);
+  drawTPPyramid(40, 66, 3, 7, 6);
+  drawTPPyramid(126, 66, 3, 7, 6);
+  drawTPPyramid(156, 65, 4, 7, 6);
+  // Subtle depth shading on distant stacks
+  px(ctx, 4, 44, 62, 28, 'rgba(30, 16, 38, 0.22)');
+  px(ctx, 124, 44, 64, 28, 'rgba(30, 16, 38, 0.22)');
+
+  // 2. Mid-ground storeroom pyramids (MEDIUM: 10x8)
+  drawTPPyramid(12, 81, 3, 10, 8);
+  drawTPPyramid(148, 81, 3, 10, 8);
+
+  // 3. Colossal FOREGROUND 5-ply quilted pyramids flanking the Princess (LARGE: 13x11!)
+  drawTPPyramid(4, 98, 4, 13, 11);
+  drawTPPyramid(134, 98, 4, 13, 11);
+
   drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
-  [[40, 52], [152, 52], [96, 42]].forEach(([sx, sy], i) => {
+  [[32, 62], [160, 62], [20, 88], [170, 88], [96, 42]].forEach(([sx, sy], i) => {
     if (Math.floor(frame / 7 + i) % 2 === 0) drawSparkle(ctx, sx, sy, GOLD_BRIGHT, true);
   });
 }

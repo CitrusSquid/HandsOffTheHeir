@@ -1,5 +1,4 @@
 import React from 'react';
-import { Crown, RotateCcw } from 'lucide-react';
 import { drawWeddingScene } from '../game/pixelArt';
 import type { DanceSummary, PrincessAppearance } from '../game/types';
 import { PixelCanvas } from './PixelCanvas';
@@ -61,18 +60,16 @@ export const WeddingScreen: React.FC<WeddingScreenProps> = ({
             <button
               type="button"
               onClick={onPlayAgain}
-              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 bg-[#F3CF7A] px-5 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94]"
+              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center bg-[#F3CF7A] px-5 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94] cursor-pointer"
             >
-              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
               Try Again
             </button>
             <button
               type="button"
               onClick={onChooseStage}
-              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 bg-[#4A253C] px-5 font-[family-name:var(--font-pixel)] text-xs text-[#FAF0E6] hover:bg-[#5C2F4B]"
+              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center bg-[#4A253C] px-5 font-[family-name:var(--font-pixel)] text-xs text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
             >
-              <Crown className="h-4 w-4 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
-              Change Stage
+              Ballroom
             </button>
           </div>
         </div>
