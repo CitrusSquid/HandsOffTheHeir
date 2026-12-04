@@ -61,7 +61,7 @@ export interface MusicCatalogEntry {
 export const MUSIC_CATALOG: MusicCatalogEntry[] = [
   { id: 'royal-waltz', title: 'Royal Salon Waltz', composer: 'Court Original' },
   { id: 'adagio-for-strings', title: 'Adagio for Strings', composer: 'Samuel Barber' },
-  { id: 'vivaldi-a-minor', title: 'Concerto in A Minor (Op. 3, No. 6)', composer: 'Vivaldi' },
+  { id: 'vivaldi-a-minor', title: 'Concerto in A Minor, Op. 3, No. 6 (1st Mvt)', composer: 'Vivaldi' },
   { id: 'spring-vivaldi', title: 'The Four Seasons: Spring', composer: 'Vivaldi' },
   { id: 'summer-vivaldi', title: 'The Four Seasons: Summer (Storm)', composer: 'Vivaldi' },
   { id: 'autumn-vivaldi', title: 'The Four Seasons: Autumn', composer: 'Vivaldi' },
@@ -560,28 +560,37 @@ const TRACKS: Record<MusicTrackId, TrackScore> = {
     ],
   },
 
-  // 22. Vivaldi — Violin Concerto in A Minor (Op. 3, No. 6, RV 356 — Allegro!)
+  // 22. Vivaldi — Violin Concerto in A Minor, Op. 3, No. 6 (RV 356), 1st Movement — Allegro!
   'vivaldi-a-minor': {
-    beatMs: 165,
+    beatMs: 145,
     melodyWave: 'sawtooth',
     bassWave: 'triangle',
     melody: [
-      'A4', 'C5', 'E5', 'A5', 'E5', 'C5', 'A4', 'E5', 'A5', 'E5', 'C5', 'A4', 'B4', 'D5', 'E5', 'Gs5',
-      'E5', 'D5', 'B4', 'E5', 'Gs5', 'E5', 'D5', 'B4', 'C5', 'E5', 'A5', 'C6', 'B5', 'A5', 'Gs5', 'A5',
-      'E5', 'A5', 'Gs5', 'A5', 'F5', 'A5', 'E5', 'A5', 'D5', 'F5', 'E5', 'D5', 'C5', 'E5', 'D5', 'C5',
-      'B4', 'D5', 'C5', 'B4', 'A4', 'C5', 'B4', 'Gs4', 'A4', 'E5', 'C5', 'A4', 'A5', null, 'A4', null,
+      // Tutti Ritornello opening (bold A minor triad & sequential drive)
+      'A4', 'C5', 'E5', 'A5', 'E5', 'C5', 'A4', 'E5', 'Gs5', 'E5', 'B4', 'E5', 'Gs5', 'B5', 'E5', null,
+      'A5', 'E5', 'C5', 'A4', 'C5', 'E5', 'A5', 'C6', 'B5', 'Gs5', 'E5', 'B4', 'E5', 'Gs5', 'B5', null,
+      // Iconic 1st-movement solo violin scalar run & rising Baroque sequence!
+      'A5', null, 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'E5', 'A5', 'Gs5', 'A5', 'E5', 'C5', 'A4', null,
+      'B5', null, 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'F5', 'B5', 'A5', 'B5', 'F5', 'D5', 'B4', null,
+      'C6', null, 'C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'G5', 'C6', 'B5', 'A5', 'G5', 'F5', 'E5', 'D5',
+      // Cadential Baroque flourish back to A minor
+      'C5', 'E5', 'A5', 'E5', 'D5', 'F5', 'B5', 'F5', 'E5', 'Gs5', 'B5', 'Gs5', 'A5', 'E5', 'A4', null,
     ],
     bass: [
-      'A2', 'A2', 'A3', 'A3', 'A2', 'A2', 'A3', 'A3', 'A2', 'E3', 'A3', 'E3', 'E2', 'E2', 'E3', 'E3',
-      'E2', 'E2', 'E3', 'E3', 'E2', 'B2', 'E3', 'B2', 'A2', 'E3', 'A3', 'E3', 'D3', 'E3', 'E2', 'A2',
-      'C3', 'C3', 'B2', 'A2', 'D3', 'D3', 'C3', 'C3', 'B2', 'B2', 'Gs2', 'E2', 'A2', 'A2', 'F2', 'F2',
-      'D3', 'D3', 'E3', 'E3', 'F3', 'D3', 'E3', 'E2', 'A2', 'E3', 'A2', 'E2', 'A2', null, 'A2', null,
+      'A2', 'A2', 'A3', 'A3', 'A2', 'A2', 'A3', 'A3', 'E2', 'E2', 'E3', 'E3', 'E2', 'E2', 'E3', null,
+      'A2', 'E3', 'A3', 'E3', 'A2', 'E3', 'A3', 'E3', 'E2', 'B2', 'E3', 'B2', 'E2', 'B2', 'E3', null,
+      'A2', 'A2', 'A2', 'A2', 'A3', 'A3', 'A3', 'A3', 'C3', 'C3', 'B2', 'A2', 'A2', 'E3', 'A2', null,
+      'G2', 'G2', 'G2', 'G2', 'G3', 'G3', 'G3', 'G3', 'B2', 'B2', 'A2', 'G2', 'G2', 'D3', 'G2', null,
+      'C3', 'C3', 'C3', 'C3', 'C4', 'C4', 'C4', 'C4', 'E3', 'E3', 'D3', 'C3', 'B2', 'A2', 'G2', 'F2',
+      'E2', 'A2', 'C3', 'A2', 'D3', 'D3', 'B2', 'D3', 'E2', 'E3', 'Gs3', 'E3', 'A2', 'E3', 'A2', null,
     ],
     harmony: [
-      'C4', null, 'E4', null, 'C4', null, 'E4', null, 'C4', null, 'E4', null, 'Gs4', null, 'B4', null,
-      'Gs4', null, 'B4', null, 'Gs4', null, 'B4', null, 'E4', null, 'A4', null, 'F4', null, 'E4', null,
-      'E4', null, 'E4', null, 'D4', null, 'C4', null, 'D4', null, 'B3', null, 'C4', null, 'A3', null,
-      'D4', null, 'E4', null, 'C4', null, 'B3', null, 'C4', null, 'E4', null, 'C4', null, null, null,
+      'C4', null, 'E4', null, 'C4', null, 'E4', null, 'B3', null, 'E4', null, 'Gs4', null, 'B4', null,
+      'C4', null, 'E4', null, 'A4', null, 'E4', null, 'Gs4', null, 'B4', null, 'E4', null, 'Gs4', null,
+      'C5', null, 'C4', null, 'E4', null, 'A4', null, 'E4', null, 'D4', null, 'C4', null, 'E4', null,
+      'D5', null, 'D4', null, 'F4', null, 'G4', null, 'D4', null, 'C4', null, 'B3', null, 'D4', null,
+      'E5', null, 'E4', null, 'G4', null, 'C5', null, 'E4', null, 'G4', null, 'D4', null, 'C4', null,
+      'A4', null, 'C5', null, 'F4', null, 'D4', null, 'Gs4', null, 'B4', null, 'C5', null, 'A4', null,
     ],
   },
 
