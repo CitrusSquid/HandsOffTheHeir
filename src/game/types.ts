@@ -43,7 +43,8 @@ export type MusicTrackId =
   | 'gymnopedie'
   | 'carmen-habanera'
   | 'william-tell'
-  | 'hungarian-dance';
+  | 'hungarian-dance'
+  | 'vivaldi-op3-no6-mvt1';
 
 export type LuxuryThemeId =
   | 'gold'

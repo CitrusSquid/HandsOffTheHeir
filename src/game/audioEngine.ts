@@ -1,6 +1,7 @@
 import type { AudioPrefs, MusicTrackId } from './types';
 
 const NOTE_FREQ: Record<string, number> = {
+  D2: 73.42,
   E2: 82.41,
   F2: 87.31,
   Fs2: 92.5,
@@ -61,7 +62,7 @@ export interface MusicCatalogEntry {
 export const MUSIC_CATALOG: MusicCatalogEntry[] = [
   { id: 'royal-waltz', title: 'Royal Salon Waltz', composer: 'Court Original' },
   { id: 'adagio-for-strings', title: 'Adagio for Strings', composer: 'Samuel Barber' },
-  { id: 'vivaldi-a-minor', title: 'Concerto in A Minor, Op. 3, No. 6 (1st Mvt)', composer: 'Vivaldi' },
+  { id: 'vivaldi-a-minor', title: 'Concerto in A Minor', composer: 'Vivaldi' },
   { id: 'spring-vivaldi', title: 'The Four Seasons: Spring', composer: 'Vivaldi' },
   { id: 'summer-vivaldi', title: 'The Four Seasons: Summer (Storm)', composer: 'Vivaldi' },
   { id: 'autumn-vivaldi', title: 'The Four Seasons: Autumn', composer: 'Vivaldi' },
@@ -83,6 +84,7 @@ export const MUSIC_CATALOG: MusicCatalogEntry[] = [
   { id: 'carmen-habanera', title: 'Habanera (Carmen)', composer: 'Bizet' },
   { id: 'william-tell', title: 'William Tell Overture', composer: 'Rossini' },
   { id: 'hungarian-dance', title: 'Hungarian Dance No. 5', composer: 'Brahms' },
+  { id: 'vivaldi-op3-no6-mvt1', title: 'Concerto in A Minor, Op. 3, No. 6 (1st Mvt)', composer: 'Vivaldi' },
 ];
 
 export function pickRandomMusicTrack(exclude?: MusicTrackId): MusicTrackId {
@@ -100,6 +102,8 @@ interface TrackScore {
   melody: Array<string | null>;
   bass: Array<string | null>;
   harmony?: Array<string | null>;
+  harmony2?: Array<string | null>;
+  legato?: boolean;
 }
 
 const TRACKS: Record<MusicTrackId, TrackScore> = {
@@ -529,34 +533,59 @@ const TRACKS: Record<MusicTrackId, TrackScore> = {
     ],
   },
 
-  // 21. Adagio for Strings (Samuel Barber — lush, slow Bb minor string lament)
+  // 21. Adagio for Strings (Samuel Barber — Op. 11, authentic legato Bb minor string lament)
   'adagio-for-strings': {
-    beatMs: 410,
-    melodyWave: 'sine',
+    beatMs: 460,
+    melodyWave: 'sawtooth',
     bassWave: 'triangle',
+    legato: true,
     melody: [
-      'Bb4', 'Bb4', 'Bb4', 'Bb4', 'C5', 'Bb4', 'C5', 'Cs5',
-      'Cs5', 'Cs5', 'C5', 'Bb4', 'Gs4', 'Bb4', 'C5', 'Bb4',
-      'Gs4', 'Fs4', 'Fs4', 'Fs4', 'Gs4', 'Bb4', 'C5', 'Cs5',
-      'Eb5', 'Eb5', 'F5', 'Eb5', 'Cs5', 'C5', 'Bb4', 'Bb4',
-      'F5', 'F5', 'Fs5', 'F5', 'Eb5', 'Cs5', 'Eb5', 'F5',
-      'Gs5', 'Fs5', 'F5', 'Eb5', 'Cs5', 'C5', 'Bb4', null,
-    ],
-    bass: [
-      'Bb2', 'Bb2', 'F3', 'F3', 'Gs2', 'Gs2', 'Eb3', 'Eb3',
-      'Fs2', 'Fs2', 'Cs3', 'Cs3', 'F2', 'F2', 'C3', 'C3',
-      'Eb3', 'Eb3', 'Bb2', 'Bb2', 'Cs3', 'Cs3', 'Gs2', 'Gs2',
-      'Fs2', 'Fs2', 'C3', 'C3', 'F2', 'F2', 'Bb2', 'Bb2',
-      'Bb2', 'F3', 'Bb2', 'F3', 'Eb3', 'Bb3', 'Eb3', 'Bb3',
-      'Cs3', 'Gs3', 'Fs2', 'Cs3', 'F2', 'C3', 'Bb2', null,
+      // Bar 1: Solo 1st Violin Bb4 -> lower strings swell in (Bbm -> Ebm7) -> steps up to C5
+      'Bb4', '-', '-', '-', '-', '-', 'C5', '-',
+      // Bar 2: Bb4 -> Ab4 -> Bb4 -> sustained C5 (F -> Cø7 -> Dbmaj7)
+      'Bb4', 'Gs4', 'Bb4', '-', 'C5', '-', '-', '-',
+      // Bar 3: Db5 -> C5 -> Bb4 -> Ab4 -> Gb4 (Abmaj7 -> Ebm7 -> Cø7 -> F)
+      'Cs5', '-', 'C5', 'Bb4', 'Gs4', '-', 'Fs4', '-',
+      // Bar 4: Ab4 -> sustained Bb4 -> rising to C5 (F -> Bbm -> Gb -> Ab)
+      'Gs4', '-', 'Bb4', '-', '-', '-', 'C5', '-',
+      // Bar 5: Rising arch Db5 -> Eb5 -> Db5 -> C5 -> Db5 (Bbm -> Ebm7 -> Ab -> Dbmaj7)
+      'Cs5', '-', 'Eb5', '-', 'Cs5', 'C5', 'Cs5', '-',
+      // Bar 6: Soaring emotional peak Eb5 -> F5 -> held Gb5 (Cø7 -> F7 -> Ebm7)
+      'Eb5', '-', 'F5', '-', 'Fs5', '-', '-', '-',
+      // Bar 7: Tender descent F5 -> Eb5 -> Db5 -> C5 (Bbm/F -> Ebm7 -> Cø7 -> F)
+      'F5', '-', 'Eb5', '-', 'Cs5', '-', 'C5', '-',
+      // Bar 8: Resolving softly home to Bb4 with a plagal sigh
+      'Bb4', '-', '-', '-', 'Bb4', '-', null, null,
     ],
     harmony: [
-      'Cs4', 'Cs4', 'F4', 'F4', 'Eb4', 'Eb4', 'Gs4', 'Gs4',
-      'Bb3', 'Bb3', 'Fs4', 'Fs4', 'C4', 'C4', 'F4', 'F4',
-      'Bb3', 'Bb3', 'Eb4', 'Eb4', 'F4', 'F4', 'Gs4', 'Gs4',
-      'Bb4', 'Bb4', 'Gs4', 'Gs4', 'A4', 'A4', 'F4', 'F4',
-      'Cs5', 'Cs5', 'Bb4', 'Bb4', 'Bb4', 'Gs4', 'Bb4', 'Cs5',
-      'Eb5', 'Cs5', 'C5', 'Bb4', 'A4', 'Gs4', 'F4', null,
+      null, null, 'F4', '-', 'Fs4', '-', 'Fs4', '-',
+      'F4', '-', 'Fs4', '-', 'F4', '-', 'Gs4', '-',
+      'Gs4', '-', 'Fs4', '-', 'Eb4', '-', 'Eb4', '-',
+      'F4', '-', 'F4', '-', 'Fs4', '-', 'Gs4', '-',
+      'Bb4', '-', 'Bb4', '-', 'Gs4', '-', 'Bb4', '-',
+      'Bb4', '-', 'C5', '-', 'Cs5', '-', 'Bb4', '-',
+      'Cs5', '-', 'Bb4', '-', 'Bb4', '-', 'A4', '-',
+      'F4', '-', 'Fs4', '-', 'F4', '-', null, null,
+    ],
+    harmony2: [
+      null, null, 'Cs4', '-', 'Eb4', '-', 'Eb4', '-',
+      'C4', '-', 'Eb4', '-', 'Cs4', '-', 'F4', '-',
+      'Eb4', '-', 'Eb4', '-', 'C4', '-', 'C4', '-',
+      'C4', '-', 'Cs4', '-', 'Cs4', '-', 'Eb4', '-',
+      'F4', '-', 'Fs4', '-', 'Eb4', '-', 'F4', '-',
+      'Fs4', '-', 'A4', '-', 'Bb4', '-', 'Fs4', '-',
+      'F4', '-', 'Fs4', '-', 'Fs4', '-', 'F4', '-',
+      'Cs4', '-', 'Eb4', '-', 'Cs4', '-', null, null,
+    ],
+    bass: [
+      null, null, 'Bb2', '-', 'Eb3', '-', 'Eb3', '-',
+      'F2', '-', 'C3', '-', 'Cs3', '-', 'Cs3', '-',
+      'Gs2', '-', 'Eb3', '-', 'C3', '-', 'F2', '-',
+      'F2', '-', 'Bb2', '-', 'Fs2', '-', 'Gs2', '-',
+      'Bb2', '-', 'Eb3', '-', 'Gs2', '-', 'Cs3', '-',
+      'C3', '-', 'F2', '-', 'Eb3', '-', 'Fs2', '-',
+      'F2', '-', 'Eb3', '-', 'C3', '-', 'F2', '-',
+      'Bb2', '-', 'Eb3', '-', 'Bb2', '-', null, null,
     ],
   },
 
@@ -637,10 +666,52 @@ const TRACKS: Record<MusicTrackId, TrackScore> = {
       'D5', 'C5', 'Bb4', 'A4', 'Bb4', 'C5', 'Bb4', 'G4', 'A4', 'A4', 'F4', 'A4', 'A4', null, null, null,
     ],
   },
+
+  // 25. Vivaldi — Violin Concerto in A Minor, Op. 3, No. 6 (RV 356), 1st Movement — Allegro!
+  'vivaldi-op3-no6-mvt1': {
+    beatMs: 135,
+    melodyWave: 'sawtooth',
+    bassWave: 'triangle',
+    melody: [
+      // Bars 1-2: Iconic opening tutti ritornello (A-minor rhythmic drive + 16th-note turn)
+      'A4', null, 'E5', null, 'E5', null, 'E5', null, 'E5', 'F5', 'E5', 'D5', 'C5', null, 'B4', null,
+      'A4', null, 'C5', null, 'E5', null, 'A5', null, 'Gs5', null, 'E5', null, 'B4', null, 'E5', null,
+      // Bars 3-4: Sequential answer & rising Baroque scalar drive
+      'A5', null, 'E5', 'F5', 'E5', 'D5', 'C5', 'B4', 'C5', null, 'D5', null, 'E5', null, 'E4', null,
+      'A4', null, 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'E5', null, 'Gs5', null, 'A5', null, null, null,
+      // Bars 5-6: Signature solo violin string-crossing bariolage (open E string crossings!)
+      'A5', 'E5', 'A5', 'E5', 'A5', 'E5', 'C5', 'E5', 'B5', 'E5', 'B5', 'E5', 'B5', 'E5', 'D5', 'E5',
+      'C6', 'E5', 'C6', 'E5', 'C6', 'E5', 'A5', 'E5', 'B5', 'Gs5', 'E5', 'B4', 'E5', 'Gs5', 'B5', 'E5',
+      // Bars 7-8: Descending 16th-note Baroque sequence & dramatic A-minor tutti cadence
+      'A5', 'G5', 'F5', 'E5', 'D5', 'C5', 'B4', 'A4', 'G5', 'F5', 'E5', 'D5', 'C5', 'B4', 'A4', 'G4',
+      'F5', 'E5', 'D5', 'C5', 'B4', 'E5', 'Gs5', 'B5', 'A5', 'E5', 'C5', 'E5', 'A5', null, 'A4', null,
+    ],
+    bass: [
+      'A2', 'A2', 'A3', 'A3', 'A2', 'A2', 'A3', 'A3', 'C3', 'C3', 'B2', 'B2', 'A2', 'A2', 'E2', 'E2',
+      'A2', 'A2', 'A2', 'A2', 'C3', 'C3', 'A2', 'A2', 'E2', 'E2', 'E3', 'E3', 'Gs2', 'Gs2', 'E2', 'E2',
+      'A2', 'A2', 'C3', 'C3', 'D3', 'D3', 'E3', 'E3', 'A2', 'A2', 'F2', 'F2', 'E2', 'E2', 'E3', 'E3',
+      'A2', 'A2', 'G2', 'G2', 'F2', 'F2', 'D2', 'D2', 'E2', 'E2', 'E3', 'E3', 'A2', null, 'A2', null,
+      'A2', 'A2', 'A2', 'A2', 'A3', 'A3', 'A3', 'A3', 'Gs2', 'Gs2', 'Gs2', 'Gs2', 'E3', 'E3', 'E3', 'E3',
+      'A2', 'A2', 'A2', 'A2', 'C3', 'C3', 'A2', 'A2', 'E2', 'E2', 'E3', 'E3', 'E2', 'E2', 'E3', 'E3',
+      'F2', 'F2', 'F2', 'F2', 'D3', 'D3', 'D3', 'D3', 'E2', 'E2', 'E2', 'E2', 'C3', 'C3', 'C3', 'C3',
+      'D3', 'D3', 'D3', 'D3', 'E2', 'E2', 'E3', 'E3', 'A2', 'E3', 'A3', 'E3', 'A2', null, 'A2', null,
+    ],
+    harmony: [
+      'C4', null, 'C5', null, 'C5', null, 'C5', null, 'C5', null, 'B4', null, 'A4', null, 'Gs4', null,
+      'C4', null, 'E4', null, 'A4', null, 'C5', null, 'B4', null, 'Gs4', null, 'E4', null, 'Gs4', null,
+      'C5', null, 'C5', null, 'B4', null, 'Gs4', null, 'A4', null, 'A4', null, 'Gs4', null, 'B4', null,
+      'C4', null, 'C4', null, 'A4', null, 'A4', null, 'Gs4', null, 'B4', null, 'C5', null, null, null,
+      'C5', null, 'C5', null, 'A4', null, 'A4', null, 'Gs4', null, 'Gs4', null, 'B4', null, 'B4', null,
+      'A4', null, 'A4', null, 'E4', null, 'C5', null, 'Gs4', null, 'B4', null, 'Gs4', null, 'B4', null,
+      'C5', null, 'A4', null, 'F4', null, 'F4', null, 'B4', null, 'G4', null, 'E4', null, 'E4', null,
+      'A4', null, 'F4', null, 'Gs4', null, 'B4', null, 'C5', null, 'A4', null, 'C5', null, 'A4', null,
+    ],
+  },
 };
 
 class ChiptuneAudioEngine {
   private ctx: AudioContext | null = null;
+  private musicBus: GainNode | null = null;
   private prefs: AudioPrefs = { musicEnabled: true, sfxEnabled: true };
   private waltzTimer: number | null = null;
   private step = 0;
@@ -721,41 +792,77 @@ class ChiptuneAudioEngine {
     }
   }
 
+  private countTieSteps(track: Array<string | null>, startIdx: number): number {
+    let count = 1;
+    let i = startIdx + 1;
+    while (i < track.length && track[i] === '-') {
+      count += 1;
+      i += 1;
+    }
+    return count;
+  }
+
   public startMusic(): void {
     if (!this.prefs.musicEnabled || this.isRunning) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
     const score = TRACKS[this.currentTrack] ?? TRACKS['royal-waltz'];
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(1, ctx.currentTime);
+    bus.connect(ctx.destination);
+    this.musicBus = bus;
     this.isRunning = true;
 
     const tick = () => {
       if (!this.isRunning || !this.prefs.musicEnabled) return;
       const activeCtx = this.ctx;
-      if (!activeCtx || activeCtx.state !== 'running') return;
+      const activeBus = this.musicBus;
+      if (!activeCtx || !activeBus || activeCtx.state !== 'running') return;
 
       const idx = this.step % score.melody.length;
       const mel = score.melody[idx];
       const bass = score.bass[idx];
       const harm = score.harmony ? score.harmony[idx] : null;
+      const harm2 = score.harmony2 ? score.harmony2[idx] : null;
       const now = activeCtx.currentTime;
-      const noteDur = Math.max(0.16, (score.beatMs / 1000) * 0.92);
+      const stepSec = score.beatMs / 1000;
 
-      if (mel && NOTE_FREQ[mel]) {
-        const vol =
-          score.melodyWave === 'sawtooth'
-            ? 0.026
-            : score.melodyWave === 'square'
-              ? 0.03
-              : 0.052;
-        this.playTone(activeCtx, NOTE_FREQ[mel], score.melodyWave, now, noteDur, vol);
-      }
-      if (bass && NOTE_FREQ[bass]) {
-        const vol = score.bassWave === 'square' ? 0.022 : 0.044;
-        this.playTone(activeCtx, NOTE_FREQ[bass], score.bassWave, now, noteDur, vol);
-      }
-      if (harm && NOTE_FREQ[harm]) {
-        this.playTone(activeCtx, NOTE_FREQ[harm], 'sine', now, noteDur * 0.85, 0.02);
+      if (score.legato) {
+        if (mel && mel !== '-' && NOTE_FREQ[mel]) {
+          const dur = this.countTieSteps(score.melody, idx) * stepSec;
+          this.playStringTone(activeCtx, activeBus, NOTE_FREQ[mel], now, dur, 0.048, 1350);
+        }
+        if (harm && harm !== '-' && NOTE_FREQ[harm]) {
+          const dur = this.countTieSteps(score.harmony!, idx) * stepSec;
+          this.playStringTone(activeCtx, activeBus, NOTE_FREQ[harm], now, dur, 0.026, 900);
+        }
+        if (harm2 && harm2 !== '-' && NOTE_FREQ[harm2]) {
+          const dur = this.countTieSteps(score.harmony2!, idx) * stepSec;
+          this.playStringTone(activeCtx, activeBus, NOTE_FREQ[harm2], now, dur, 0.024, 780);
+        }
+        if (bass && bass !== '-' && NOTE_FREQ[bass]) {
+          const dur = this.countTieSteps(score.bass, idx) * stepSec;
+          this.playStringTone(activeCtx, activeBus, NOTE_FREQ[bass], now, dur, 0.042, 460);
+        }
+      } else {
+        const noteDur = Math.max(0.16, stepSec * 0.92);
+        if (mel && NOTE_FREQ[mel]) {
+          const vol =
+            score.melodyWave === 'sawtooth'
+              ? 0.026
+              : score.melodyWave === 'square'
+                ? 0.03
+                : 0.052;
+          this.playTone(activeCtx, NOTE_FREQ[mel], score.melodyWave, now, noteDur, vol, activeBus);
+        }
+        if (bass && NOTE_FREQ[bass]) {
+          const vol = score.bassWave === 'square' ? 0.022 : 0.044;
+          this.playTone(activeCtx, NOTE_FREQ[bass], score.bassWave, now, noteDur, vol, activeBus);
+        }
+        if (harm && NOTE_FREQ[harm]) {
+          this.playTone(activeCtx, NOTE_FREQ[harm], 'sine', now, noteDur * 0.85, 0.02, activeBus);
+        }
       }
 
       this.step += 1;
@@ -771,6 +878,61 @@ class ChiptuneAudioEngine {
       window.clearInterval(this.waltzTimer);
       this.waltzTimer = null;
     }
+    if (this.musicBus && this.ctx) {
+      const oldBus = this.musicBus;
+      this.musicBus = null;
+      const now = this.ctx.currentTime;
+      oldBus.gain.cancelScheduledValues(now);
+      oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+      oldBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      window.setTimeout(() => {
+        try {
+          oldBus.disconnect();
+        } catch {
+          // Already disconnected
+        }
+      }, 80);
+    }
+  }
+
+  private playStringTone(
+    ctx: AudioContext,
+    dest: AudioNode,
+    freq: number,
+    startTime: number,
+    duration: number,
+    volume: number,
+    cutoffHz: number
+  ): void {
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(cutoffHz, startTime);
+    filter.Q.setValueAtTime(0.7, startTime);
+
+    const gain = ctx.createGain();
+    const attack = Math.min(0.26, duration * 0.3);
+    const release = 0.24;
+    const holdEnd = startTime + Math.max(attack + 0.04, duration);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + attack);
+    gain.gain.setValueAtTime(volume * 0.96, holdEnd);
+    gain.gain.exponentialRampToValueAtTime(0.0001, holdEnd + release);
+
+    filter.connect(gain);
+    gain.connect(dest);
+
+    // Pair of gently detuned oscillators creates a warm orchestral string ensemble shimmer
+    const detunes = [-4, 4];
+    for (const detune of detunes) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, startTime);
+      osc.detune.setValueAtTime(detune, startTime);
+      osc.connect(filter);
+      osc.start(startTime);
+      osc.stop(holdEnd + release + 0.03);
+    }
   }
 
   private playTone(
@@ -779,7 +941,8 @@ class ChiptuneAudioEngine {
     type: OscillatorType,
     startTime: number,
     duration: number,
-    volume: number
+    volume: number,
+    dest?: AudioNode
   ): void {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -791,7 +954,7 @@ class ChiptuneAudioEngine {
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(dest ?? ctx.destination);
     osc.start(startTime);
     osc.stop(startTime + duration + 0.02);
   }
