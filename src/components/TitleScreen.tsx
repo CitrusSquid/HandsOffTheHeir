@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calculator,
   Crown,
@@ -64,6 +64,41 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
   const isStandaloneHtml =
     typeof __OFFLINE_SINGLEFILE__ !== 'undefined' && __OFFLINE_SINGLEFILE__ === true;
+
+  const [offlineBlobUrl, setOfflineBlobUrl] = useState<string | null>(null);
+  const [offlineFetchFailed, setOfflineFetchFailed] = useState(false);
+
+  useEffect(() => {
+    if (isStandaloneHtml) return;
+    let active = true;
+    let createdUrl: string | null = null;
+
+    fetch('./hands-off-the-heir-offline.html', { credentials: 'same-origin' })
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then((html) => {
+        if (!active) return;
+        // Guard against AI Studio proxy returning its cookie-auth HTML page instead of the real game
+        if (!html.includes('<div id="root"></div>') || html.includes('Action required to load your app')) {
+          setOfflineFetchFailed(true);
+          return;
+        }
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        createdUrl = URL.createObjectURL(blob);
+        setOfflineBlobUrl(createdUrl);
+        setOfflineFetchFailed(false);
+      })
+      .catch(() => {
+        if (active) setOfflineFetchFailed(true);
+      });
+
+    return () => {
+      active = false;
+      if (createdUrl) URL.revokeObjectURL(createdUrl);
+    };
+  }, [isStandaloneHtml]);
 
   const totalWardrobe =
     HAIR_STYLES.length + HAIR_COLORS.length + DRESSES.length + ACCESSORIES.length;
@@ -352,9 +387,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </p>
                 ) : (
                   <p className="mt-2 text-xs leading-relaxed">
-                    Open the hosted app directly in Chrome, Edge, or Safari and click the browser
-                    install icon (or <strong className="text-[#FAF0E6]">Add to Home Screen</strong>{' '}
-                    on mobile) to install offline.
+                    If you are viewing inside Google AI Studio preview, the preview cookie gate blocks
+                    standalone PWA windows. Host on{' '}
+                    <strong className="text-[#FAF0E6]">GitHub Pages</strong> below for 1-tap PWA
+                    install, or use the <strong className="text-[#FAF0E6]">All-in-One .html</strong>{' '}
+                    file right away!
                   </p>
                 )}
 
@@ -365,7 +402,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 )}
               </div>
 
-              {/* 2. All-in-One Standalone Offline HTML (Left-Click OR Right-Click -> Save Link As!) */}
+              {/* 2. All-in-One Standalone Offline HTML (Blob URL so Left-Click OR Right-Click -> Save Link As works inside AI Studio!) */}
               <div className="border-2 border-[#522D48] bg-[#1E111D] p-3.5">
                 <div className="flex items-center gap-2 font-[family-name:var(--font-pixel)] text-xs text-[#F3CF7A]">
                   <Download className="h-4 w-4 text-[#F3CF7A]" aria-hidden="true" />
@@ -377,14 +414,27 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                     : 'Left-click to download — or right-click and choose "Save link as…" — to keep a single 100% offline .html file you can open anytime with zero internet.'}
                 </p>
                 {!isStandaloneHtml && (
-                  <a
-                    href="./hands-off-the-heir-offline.html"
-                    download="Hands-off-the-Heir-Offline.html"
-                    className="pixel-btn mt-2.5 inline-flex min-h-[42px] w-full items-center justify-center gap-2 bg-[#F3CF7A] px-4 text-xs font-extrabold text-[#1A0F18] hover:bg-[#F7DC94]"
-                  >
-                    <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    Download Hands-off-the-Heir-Offline.html
-                  </a>
+                  offlineBlobUrl ? (
+                    <a
+                      href={offlineBlobUrl}
+                      download="Hands-off-the-Heir-Offline.html"
+                      className="pixel-btn mt-2.5 inline-flex min-h-[42px] w-full items-center justify-center gap-2 bg-[#F3CF7A] px-4 text-xs font-extrabold text-[#1A0F18] hover:bg-[#F7DC94]"
+                    >
+                      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      Download Hands-off-the-Heir-Offline.html
+                    </a>
+                  ) : (
+                    <a
+                      href="./hands-off-the-heir-offline.html"
+                      download="Hands-off-the-Heir-Offline.html"
+                      className="pixel-btn mt-2.5 inline-flex min-h-[42px] w-full items-center justify-center gap-2 bg-[#F3CF7A] px-4 text-xs font-extrabold text-[#1A0F18] hover:bg-[#F7DC94]"
+                    >
+                      <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      {offlineFetchFailed
+                        ? 'Download Offline .html (Open in New Tab if Blocked)'
+                        : 'Preparing Offline .html…'}
+                    </a>
+                  )
                 )}
               </div>
 
@@ -573,7 +623,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               {!isStandaloneHtml && (
                 <div className="border-t border-[#5E3B54]/50 pt-3 flex flex-col gap-2">
                   <a
-                    href="./hands-off-the-heir-offline.html"
+                    href={offlineBlobUrl ?? './hands-off-the-heir-offline.html'}
                     download="Hands-off-the-Heir-Offline.html"
                     className="pixel-btn inline-flex min-h-[40px] w-full items-center justify-center gap-2 bg-[#F3CF7A] px-3 text-xs font-extrabold text-[#1A0F18] hover:bg-[#F7DC94]"
                   >

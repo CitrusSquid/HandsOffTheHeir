@@ -55,6 +55,7 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           globIgnores: ['**/hands-off-the-heir-offline.html'],
+          navigateFallbackDenylist: [/hands-off-the-heir-offline\.html$/],
         },
         devOptions: {
           enabled: true,

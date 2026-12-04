@@ -310,8 +310,10 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
           const pct = Math.max(0, Math.min(100, (elapsedMsRef.current / stage.suitorThinkMs) * 100));
           setSuitorProgress(pct);
 
-          // Adagio-only 1-heart helper dancer whispers the answer after 15 seconds!
-          if (stage.difficulty === 'adagio' && s.mistakes === 2 && elapsedMsRef.current >= 15000) {
+          // Adagio-only 1-heart helper dancer whispers the answer after 15 seconds (only if guests are still present!)
+          if (s.auraLevel === 2 || scatterProgressRef.current >= 0.25) {
+            setShowHelperHint(false);
+          } else if (stage.difficulty === 'adagio' && s.mistakes === 2 && elapsedMsRef.current >= 15000) {
             setShowHelperHint(true);
           }
 
@@ -351,6 +353,9 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
       const current = stateRef.current.auraLevel;
       const nextLevel = (current < 2 ? current + 1 : 2) as 0 | 1 | 2;
       setAuraLevel(nextLevel);
+      if (nextLevel === 2) {
+        setShowHelperHint(false);
+      }
       if (nextLevel >= 1) {
         audioEngine.playAuraLevelUp(nextLevel === 2 ? 2 : 1);
       }
@@ -685,8 +690,8 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 })}
               </div>
 
-              {/* Adagio 1-Heart Helpful Background Dancer Speech Bubble */}
-              {showHelperHint && phase === 'waltzing' && stage.difficulty === 'adagio' && (
+              {/* Adagio 1-Heart Helpful Background Dancer Speech Bubble (hidden when Aura Level 2 clears the floor) */}
+              {showHelperHint && auraLevel < 2 && phase === 'waltzing' && stage.difficulty === 'adagio' && (
                 <div
                   role="status"
                   className="pointer-events-none absolute top-[18%] left-[8%] max-w-[65%] border-2 border-[#0E070D] bg-[#FAF0E6] px-2 py-1 text-[10px] sm:text-xs font-extrabold text-[#1A0F18] shadow-[2px_2px_0_#0E070D]"
