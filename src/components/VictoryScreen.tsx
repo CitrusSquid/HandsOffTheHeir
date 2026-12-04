@@ -132,7 +132,7 @@ export const VictoryScreen: React.FC<VictoryScreenProps> = ({
             <button
               type="button"
               onClick={onOpenWardrobe}
-              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center bg-[#332030] px-4 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D] cursor-pointer"
+              className="pixel-btn inline-flex min-h-[44px] flex-1 items-center justify-center bg-[#4A253C] px-4 font-[family-name:var(--font-pixel)] text-xs text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
             >
               Wardrobe
             </button>

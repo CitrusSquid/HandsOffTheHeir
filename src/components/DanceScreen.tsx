@@ -593,26 +593,39 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
     stage.calculatorRecommended || currentProblem.calculatorRecommended
   );
 
-  // Fixed-size inline result badge placed right next to the answer box (ZERO vertical movement!)
-  const renderResultBadge = () => (
-    <div
-      aria-live="polite"
-      className="flex h-9 min-w-[68px] shrink-0 items-center justify-start gap-1 text-sm font-extrabold tabular-nums"
-    >
-      {answerResult?.status === 'correct' && (
-        <span className="inline-flex items-center gap-1 text-[#68D391]">
-          <Check className="h-5 w-5 stroke-[3] shrink-0" aria-label="Correct" />
+  // Render answer text or inline correct/wrong feedback directly inside the answer box (zero layout shift!)
+  const renderAnswerBoxContent = (showUnit = false) => {
+    if (answerResult?.status === 'correct') {
+      return (
+        <span
+          aria-live="polite"
+          className="inline-flex items-center justify-center gap-1 text-[#68D391]"
+        >
+          <Check className="h-4 w-4 sm:h-5 sm:w-5 stroke-[3] shrink-0" aria-label="Correct" />
           <span>{answerResult.answerText}</span>
         </span>
-      )}
-      {answerResult?.status === 'wrong' && (
-        <span className="inline-flex items-center gap-1 text-[#FC8181]">
-          <X className="h-5 w-5 stroke-[3] shrink-0" aria-label="Incorrect" />
+      );
+    }
+    if (answerResult?.status === 'wrong') {
+      return (
+        <span
+          aria-live="polite"
+          className="inline-flex items-center justify-center gap-1 text-[#FC8181]"
+        >
+          <X className="h-4 w-4 sm:h-5 sm:w-5 stroke-[3] shrink-0" aria-label="Incorrect" />
           <span>{answerResult.answerText}</span>
         </span>
-      )}
-    </div>
-  );
+      );
+    }
+    return (
+      <>
+        <span>{inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}</span>
+        {showUnit && currentProblem.unit && (
+          <span className="text-[11px] font-semibold text-[#CFAFB9]">{currentProblem.unit}</span>
+        )}
+      </>
+    );
+  };
 
   return (
     <main className="mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden px-2.5 py-1.5 sm:px-5 sm:py-2.5">
@@ -774,14 +787,14 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               </div>
             </div>
 
-            {/* Fixed-Height Centered Equation / Question-Answer Toggle Strip (NEVER moves up/down!) */}
-            <div className="mt-1.5 flex h-10 items-center justify-center border-t border-[#5E3B54]/60 pt-1.5">
+            {/* Fixed-Height Equation / Question-Answer Strip (Answer box flush right, zero layout shift!) */}
+            <div className="mt-1.5 flex h-10 w-full items-center border-t border-[#5E3B54]/60 pt-1.5">
               {usesQuestionPanel ? (
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex w-full items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => setShowingQuestion((prev) => !prev)}
-                    className={`pixel-btn inline-flex h-9 min-w-[96px] items-center justify-center px-3 font-[family-name:var(--font-pixel)] text-[11px] ${
+                    className={`pixel-btn inline-flex h-9 min-w-[96px] shrink-0 items-center justify-center px-3 font-[family-name:var(--font-pixel)] text-[11px] cursor-pointer ${
                       showingQuestion
                         ? 'bg-[#F3CF7A] text-[#1A0F18] hover:bg-[#F7DC94]'
                         : 'bg-[#4A253C] text-[#FAF0E6] hover:bg-[#5C2F4B]'
@@ -794,7 +807,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                     type="button"
                     onClick={() => setShowingQuestion(false)}
                     aria-label="Current answer input"
-                    className={`flex h-9 min-w-[84px] items-center justify-center gap-1 border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg font-bold text-[#F3CF7A] tabular-nums ${
+                    className={`flex h-9 min-w-[96px] sm:min-w-[108px] shrink-0 items-center justify-center gap-1 border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg font-bold text-[#F3CF7A] tabular-nums cursor-pointer ${
                       answerResult?.status === 'correct'
                         ? 'border-[#68D391]'
                         : answerResult?.status === 'wrong'
@@ -802,44 +815,38 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                           : 'border-[#6E4762]'
                     }`}
                   >
-                    <span>{inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}</span>
-                    {currentProblem.unit && (
-                      <span className="text-[11px] font-semibold text-[#CFAFB9]">
-                        {currentProblem.unit}
-                      </span>
-                    )}
+                    {renderAnswerBoxContent(true)}
                   </button>
-
-                  {renderResultBadge()}
                 </div>
               ) : currentProblem.answerLabel ? (
-                <div className="flex items-center justify-center gap-2">
-                  <span className="font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#FAF0E6] tabular-nums">
+                <div className="flex w-full items-center justify-between gap-4">
+                  <span className="min-w-0 truncate font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#FAF0E6] tabular-nums">
                     {currentProblem.prompt}
                   </span>
-                  <span className="font-[family-name:var(--font-sans)] text-base sm:text-lg font-bold text-[#F2B8C9]">
-                    {currentProblem.answerLabel}
-                  </span>
-                  <div
-                    className={`flex h-9 min-w-[70px] items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#F3CF7A] tabular-nums ${
-                      answerResult?.status === 'correct'
-                        ? 'border-[#68D391]'
-                        : answerResult?.status === 'wrong'
-                          ? 'border-[#FC8181]'
-                          : 'border-[#6E4762]'
-                    }`}
-                  >
-                    {inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}
+                  <div className="flex shrink-0 items-center gap-2 pl-2">
+                    <span className="font-[family-name:var(--font-sans)] text-base sm:text-lg font-bold text-[#F2B8C9] whitespace-nowrap">
+                      {currentProblem.answerLabel}
+                    </span>
+                    <div
+                      className={`flex h-9 min-w-[84px] sm:min-w-[96px] items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#F3CF7A] tabular-nums ${
+                        answerResult?.status === 'correct'
+                          ? 'border-[#68D391]'
+                          : answerResult?.status === 'wrong'
+                            ? 'border-[#FC8181]'
+                            : 'border-[#6E4762]'
+                      }`}
+                    >
+                      {renderAnswerBoxContent(false)}
+                    </div>
                   </div>
-                  {renderResultBadge()}
                 </div>
               ) : (
-                <div className="flex items-center justify-center gap-2.5">
-                  <span className="font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-3xl font-bold tracking-tight text-[#FAF0E6] tabular-nums">
+                <div className="flex w-full items-center justify-between gap-3">
+                  <span className="min-w-0 truncate font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-3xl font-bold tracking-tight text-[#FAF0E6] tabular-nums">
                     {currentProblem.prompt} <span className="text-[#F3CF7A]">=</span>
                   </span>
                   <div
-                    className={`flex h-9 min-w-[76px] items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:min-w-[88px] sm:text-2xl font-bold text-[#F3CF7A] tabular-nums ${
+                    className={`flex h-9 min-w-[92px] sm:min-w-[104px] shrink-0 items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-2xl font-bold text-[#F3CF7A] tabular-nums ${
                       answerResult?.status === 'correct'
                         ? 'border-[#68D391]'
                         : answerResult?.status === 'wrong'
@@ -847,9 +854,8 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                           : 'border-[#6E4762]'
                     }`}
                   >
-                    {inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}
+                    {renderAnswerBoxContent(false)}
                   </div>
-                  {renderResultBadge()}
                 </div>
               )}
             </div>

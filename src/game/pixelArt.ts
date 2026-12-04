@@ -1884,74 +1884,79 @@ export function drawWeddingScene(
   const heartBob = Math.round(Math.sin(frame * 0.12) * 2);
   drawHeart(ctx, 92, 31 + heartBob, ROSE_MID);
 
-  // LARGE WATCHING GARDEN WEDDING AUDIENCE (3 tiered rows left + 2+ rows right = 20 guests!)
+  // FULL-SIZE WATCHING GARDEN WEDDING SPECTATORS (same head & torso scale as Princess & Groom!)
   const drawGuest = (
     gx: number,
     gy: number,
     coat: string,
+    coatShade: string,
     hair: string,
     skin: string,
     hatColor: string | null,
     idx: number,
-    compact = false
+    lookRight: boolean
   ) => {
-    const cheerBob = Math.floor((frame + idx * 7) / 13) % 2 === 0 ? 0 : -1;
-    const w = compact ? 8 : 10;
-    const hw = compact ? 6 : 8;
-    const halfW = Math.floor(w / 2);
-    const halfHw = Math.floor(hw / 2);
-    // White garden chair back peeking behind
-    px(ctx, gx - halfW, gy + 5, w, 9, '#CFC5BC');
-    px(ctx, gx - halfW + 1, gy + 6, w - 2, 7, '#FAF4EE');
-    // Formal attire & shoulders
-    px(ctx, gx - halfW, gy + 6 + cheerBob, w, compact ? 8 : 10, INK);
-    px(ctx, gx - halfW + 1, gy + 7 + cheerBob, w - 2, compact ? 6 : 8, coat);
-    px(ctx, gx - 1, gy + 7 + cheerBob, 2, 3, CREAM);
-    // Head
-    px(ctx, gx - halfHw, gy + cheerBob, hw, compact ? 7 : 8, INK);
-    px(ctx, gx - halfHw + 1, gy + 1 + cheerBob, hw - 2, compact ? 5 : 6, skin);
-    // Hair
-    px(ctx, gx - halfHw, gy - 1 + cheerBob, hw, 3, hair);
-    // Eyes
-    px(ctx, gx - 2, gy + 3 + cheerBob, 1, 1, INK);
-    px(ctx, gx + 1, gy + 3 + cheerBob, 1, 1, INK);
+    const cheerBob = Math.floor((frame + idx * 7) / 14) % 2 === 0 ? 0 : -1;
+    const y = gy + cheerBob;
+    const eyeShift = lookRight ? 1 : -1;
+
+    // Full-scale shoulders & formal coat/gown (18px wide, matching main characters)
+    px(ctx, gx - 9, y + 13, 18, 22, INK);
+    px(ctx, gx - 8, y + 14, 16, 20, coat);
+    px(ctx, gx - 8, y + 14, 3, 20, coatShade);
+    px(ctx, gx + 5, y + 14, 3, 20, coatShade);
+    // Crisp shirt collar & bowtie / pearl necklace accent
+    px(ctx, gx - 3, y + 14, 6, 4, CREAM);
+    px(ctx, gx - 1, y + 16, 2, 2, hatColor ?? GOLD_24K);
+
+    // Neck
+    px(ctx, gx - 2, y + 11, 4, 3, skin);
+
+    // Full-scale Head (14x11 — exact same size as Princess & Groom!)
+    px(ctx, gx - 7, y + 1, 14, 11, INK);
+    px(ctx, gx - 6, y + 2, 12, 9, skin);
+    // Styled hair framing head
+    px(ctx, gx - 8, y, 16, 5, INK);
+    px(ctx, gx - 7, y + 1, 14, 4, hair);
+    px(ctx, gx - 7, y + 4, 2, 5, hair);
+    px(ctx, gx + 5, y + 4, 2, 5, hair);
+    // Expressive eyes looking toward the couple + warm smile & rosy cheeks
+    px(ctx, gx - 4 + eyeShift, y + 6, 2, 2, INK);
+    px(ctx, gx + 2 + eyeShift, y + 6, 2, 2, INK);
+    px(ctx, gx - 4 + eyeShift, y + 6, 1, 1, '#FFFFFF');
+    px(ctx, gx + 2 + eyeShift, y + 6, 1, 1, '#FFFFFF');
+    px(ctx, gx - 5, y + 8, 2, 1, ROSE_LIGHT);
+    px(ctx, gx + 3, y + 8, 2, 1, ROSE_LIGHT);
+    px(ctx, gx - 2, y + 9, 4, 1, '#9E4D5E');
+
+    // Optional royal garden sun hat / fascinator
     if (hatColor) {
-      px(ctx, gx - halfHw - 1, gy - 2 + cheerBob, hw + 2, 2, hatColor);
-      px(ctx, gx - halfHw + 1, gy - 4 + cheerBob, hw - 2, 2, hatColor);
+      px(ctx, gx - 9, y - 1, 18, 2, INK);
+      px(ctx, gx - 8, y - 1, 16, 2, hatColor);
+      px(ctx, gx - 5, y - 4, 10, 3, INK);
+      px(ctx, gx - 4, y - 3, 8, 2, hatColor);
+      px(ctx, gx + 1, y - 3, 3, 2, ROSE_MID);
     }
   };
 
-  // Back row — Left garden seating (4 guests)
-  drawGuest(10, 62, '#4C6B9E', '#3A231B', '#F1C6A8', null, 0, true);
-  drawGuest(24, 62, '#9E3E68', '#C79948', '#FCE1D2', '#F7C6D9', 1, true);
-  drawGuest(38, 62, '#3D7A62', '#261E2B', '#8B573B', null, 2, true);
-  drawGuest(52, 62, '#7D5BA6', '#5A3222', '#D49A73', '#F5E09B', 3, true);
+  // Back row — Left full-size spectators (3 guests standing behind front row)
+  drawGuest(12, 62, '#4C6B9E', '#354D75', '#3A231B', '#F1C6A8', null, 0, true);
+  drawGuest(32, 62, '#9E3E68', '#75294B', '#C79948', '#FCE1D2', '#F7C6D9', 1, true);
+  drawGuest(52, 62, '#3D7A62', '#295745', '#261E2B', '#8B573B', null, 2, true);
 
-  // Back row — Right garden seating (4 guests)
-  drawGuest(140, 62, '#587854', '#C79948', '#FCE1D2', null, 4, true);
-  drawGuest(154, 62, '#B34D6E', '#231D29', '#D49A73', '#C9E7FF', 5, true);
-  drawGuest(168, 62, '#4B5B91', '#6D5C54', '#F1C6A8', null, 6, true);
-  drawGuest(182, 62, '#A8623B', '#2E1C16', '#8B573B', '#F7C6D9', 7, true);
+  // Back row — Right full-size spectators (3 guests standing behind cake & right aisle)
+  drawGuest(140, 62, '#587854', '#3D573A', '#C79948', '#FCE1D2', null, 3, false);
+  drawGuest(160, 62, '#B34D6E', '#82324D', '#231D29', '#D49A73', '#C9E7FF', 4, false);
+  drawGuest(180, 62, '#4B5B91', '#34406B', '#6D5C54', '#F1C6A8', null, 5, false);
 
-  // Middle row — Left garden seating (4 guests)
-  drawGuest(8, 76, '#7A4C8A', '#8A3E2D', '#D49A73', '#FCE39C', 8, false);
-  drawGuest(23, 76, '#3B5C8C', '#CFC6C0', '#FCE1D2', null, 9, false);
-  drawGuest(38, 76, '#C45B7A', '#3D261C', '#F1C6A8', ROSE_LIGHT, 10, false);
-  drawGuest(53, 76, '#2F6F6D', '#1E1A24', '#6E422B', null, 11, false);
+  // Front row — Left full-size spectators (4 guests shoulder-to-shoulder in foreground)
+  drawGuest(8, 84, '#7A4C8A', '#563363', '#8A3E2D', '#D49A73', '#FCE39C', 6, true);
+  drawGuest(26, 85, '#3B5C8C', '#284066', '#CFC6C0', '#FCE1D2', null, 7, true);
+  drawGuest(44, 84, '#C45B7A', '#943D58', '#3D261C', '#F1C6A8', ROSE_LIGHT, 8, true);
+  drawGuest(60, 86, '#2F6F6D', '#1E4D4B', '#1E1A24', '#8B573B', null, 9, true);
 
-  // Middle row — Right garden seating (3 guests beside & behind the cake)
-  drawGuest(139, 76, '#8E3B5C', '#3A231B', '#F1C6A8', '#F5D88C', 12, false);
-  drawGuest(154, 76, '#3D6B8C', '#E0D6CE', '#FCE1D2', null, 13, false);
-  drawGuest(170, 76, '#5D8C5A', '#4A2A1D', '#D49A73', '#F2B8C9', 14, false);
-
-  // Front row — Left foreground seating (4 larger guests)
-  drawGuest(12, 93, '#B83D5E', '#231D29', '#FCE1D2', '#FFF1C9', 15, false);
-  drawGuest(28, 93, '#3B4E8A', '#7A4B2E', '#F1C6A8', null, 16, false);
-  drawGuest(44, 93, '#528A68', '#C79948', '#D49A73', '#F7B8CC', 17, false);
-  drawGuest(59, 94, '#6E4380', '#2E1E1A', '#8B573B', null, 18, false);
-
-  // Extra cheering guest right beside the aisle on the right foreground
-  drawGuest(134, 94, '#3D6291', '#3A231B', '#F1C6A8', null, 19, false);
+  // Front row — Right full-size spectator beside the aisle next to the wedding cake
+  drawGuest(134, 86, '#8E3B5C', '#63263F', '#3A231B', '#F1C6A8', '#F5D88C', 10, false);
 
   // Grand 3-Tier Frosted Royal Wedding Cake on a Gilded Garden Table (Right Foreground)
   const cakeX = 152;
@@ -2262,13 +2267,13 @@ export function drawLuxuryVictoryScene(
       px(ctx, x, midY, 2, 2, '#5CA066');
     }
 
-    // Tiny distant royal stable manor tucked on the sunlit hilltop
-    px(ctx, 88, 35, 16, 7, '#F0E4D8');
-    px(ctx, 86, 33, 20, 3, '#8F354C');
-    px(ctx, 94, 29, 4, 4, '#F0E4D8');
-    px(ctx, 93, 28, 6, 2, '#8F354C');
-    px(ctx, 91, 38, 2, 3, '#4E3B4A');
-    px(ctx, 99, 38, 2, 3, '#4E3B4A');
+    // Tiny distant royal stable manor tucked on the sunlit hilltop to the left of the princess
+    px(ctx, 58, 33, 16, 7, '#F0E4D8');
+    px(ctx, 56, 31, 20, 3, '#8F354C');
+    px(ctx, 64, 27, 4, 4, '#F0E4D8');
+    px(ctx, 63, 26, 6, 2, '#8F354C');
+    px(ctx, 61, 36, 2, 3, '#4E3B4A');
+    px(ctx, 69, 36, 2, 3, '#4E3B4A');
 
     // Lush pixel-art oak & cypress trees dotting the hills & meadow edge
     const drawPastureTree = (tx: number, ty: number, r: number) => {
@@ -2278,8 +2283,8 @@ export function drawLuxuryVictoryScene(
       px(ctx, tx - r + 3, ty - 3, Math.max(3, r - 1), Math.max(3, r - 3), '#5EA663');
     };
     drawPastureTree(12, 34, 10);
-    drawPastureTree(30, 39, 7);
-    drawPastureTree(58, 42, 6);
+    drawPastureTree(28, 39, 7);
+    drawPastureTree(44, 41, 6);
     drawPastureTree(136, 41, 7);
     drawPastureTree(164, 38, 8);
     drawPastureTree(182, 33, 11);
@@ -2571,7 +2576,7 @@ export function drawLuxuryVictoryScene(
   }
 
   if (luxuryTheme === 'jets') {
-    // LARGE TO-SCALE SUPERSONIC ROYAL FIGHTER JET WITH PRINCESS INSIDE THE OPEN CANOPY!
+    // MODERN F-35 LIGHTNING II STEALTH FIGHTER JET WITH PRINCESS IN FORWARD-HINGED OPEN COCKPIT!
     // Dramatic twilight-sunset airfield sky
     px(ctx, 0, 0, W, 22, '#111833');
     px(ctx, 0, 22, W, 18, '#1E2C54');
@@ -2591,7 +2596,6 @@ export function drawLuxuryVictoryScene(
     px(ctx, 44, 42, 8, 24, '#242A40');
     px(ctx, 42, 40, 12, 5, '#333B57');
     px(ctx, 44, 41, 8, 2, '#8CE0FF');
-    // Blinking red airfield beacon
     if (Math.floor(frame / 12) % 2 === 0) {
       px(ctx, 47, 37, 2, 2, '#FF5C73');
     }
@@ -2606,128 +2610,162 @@ export function drawLuxuryVictoryScene(
       px(ctx, rx, 102, 12, 2, GOLD_BRIGHT);
     }
 
-    // Wide dark tarmac shadow beneath the parked fighter jet
-    px(ctx, 22, 92, 146, 5, 'rgba(8, 10, 18, 0.6)');
-    px(ctx, 32, 95, 126, 3, 'rgba(8, 10, 18, 0.4)');
+    // Wide dark tarmac shadow beneath the parked F-35
+    px(ctx, 18, 92, 152, 5, 'rgba(8, 10, 18, 0.62)');
+    px(ctx, 28, 95, 132, 3, 'rgba(8, 10, 18, 0.4)');
 
-    // Landing Gear (Main twin gear + Nose gear resting solidly on tarmac)
-    px(ctx, 64, 77, 5, 14, '#7E8BA3');
-    px(ctx, 61, 87, 10, 7, INK);
-    px(ctx, 63, 89, 6, 3, '#94A3B8');
-    px(ctx, 136, 77, 4, 14, '#7E8BA3');
+    // Retractable Tricycle Landing Gear (F-35 rugged struts & tyres on tarmac)
+    px(ctx, 66, 77, 5, 14, '#6E7A8F');
+    px(ctx, 63, 87, 10, 7, INK);
+    px(ctx, 65, 89, 6, 3, '#8D9AAF');
+    px(ctx, 136, 77, 4, 14, '#6E7A8F');
     px(ctx, 134, 88, 8, 6, INK);
-    px(ctx, 136, 90, 4, 2, '#94A3B8');
+    px(ctx, 136, 90, 4, 2, '#8D9AAF');
 
-    // Tall swept vertical tail fin (x = 18..52, y = 26..64)
-    for (let row = 0; row < 36; row++) {
-      const fy = 26 + row;
-      const leftX = Math.round(20 + row * 0.14);
-      const rightX = Math.round(30 + row * 0.62);
+    // F-35 Canted Twin Stealth Vertical Stabilizers (Far tail peeking behind near tail!)
+    // Far canted tail stabilizer (darker stealth slate for depth)
+    for (let row = 0; row < 28; row++) {
+      const fy = 33 + row;
+      const leftX = Math.round(28 + row * 0.25);
+      const rightX = Math.round(42 + row * 0.68);
       px(ctx, leftX - 1, fy, rightX - leftX + 2, 1, INK);
-      px(ctx, leftX, fy, rightX - leftX, 1, row < 12 ? '#CBD5E1' : '#A6B4C8');
-      px(ctx, rightX - 2, fy, 2, 1, '#E8EEF5'); // sunlit leading edge
+      px(ctx, leftX, fy, rightX - leftX, 1, '#394150');
     }
-    // Royal burgundy & gold squadron insignia on tail fin
-    px(ctx, 24, 34, 12, 4, '#9E2348');
-    px(ctx, 24, 38, 13, 2, GOLD_24K);
-    px(ctx, 27, 42, 6, 4, GOLD_24K);
-    px(ctx, 28, 43, 4, 2, GOLD_SPEC);
+    // Near canted trapezoidal stealth tail stabilizer
+    for (let row = 0; row < 31; row++) {
+      const fy = 30 + row;
+      const leftX = Math.round(21 + row * 0.24);
+      const rightX = Math.round(35 + row * 0.72);
+      px(ctx, leftX - 1, fy, rightX - leftX + 2, 1, INK);
+      px(ctx, leftX, fy, rightX - leftX, 1, row < 10 ? '#687385' : '#525B6B');
+      px(ctx, rightX - 2, fy, 2, 1, '#8490A3'); // angled stealth RAM edge
+    }
+    // Low-vis royal gold crown emblem & burgundy tail flash on F-35 vertical tail
+    px(ctx, 25, 37, 13, 3, '#8F2446');
+    px(ctx, 25, 40, 14, 1, GOLD_24K);
+    px(ctx, 29, 43, 6, 4, GOLD_24K);
+    px(ctx, 30, 44, 4, 2, GOLD_SPEC);
 
-    // Metallic titanium exhaust nozzle + subtle idle blue-gold heat shimmer
-    px(ctx, 14, 62, 14, 13, INK);
-    px(ctx, 15, 63, 12, 11, '#475066');
-    px(ctx, 16, 65, 10, 7, '#282E3D');
-    px(ctx, 22, 63, 2, 11, '#78849E');
+    // F-35 Sawtooth Stealth Exhaust Nozzle + subtle idle heat shimmer
+    px(ctx, 12, 62, 14, 13, INK);
+    px(ctx, 13, 63, 12, 11, '#333A48');
+    px(ctx, 14, 65, 10, 7, '#1D222D');
+    // Sawtooth chevron exhaust petals
+    px(ctx, 21, 63, 3, 2, '#596375');
+    px(ctx, 22, 66, 3, 3, '#596375');
+    px(ctx, 21, 70, 3, 3, '#596375');
     const shimmer = Math.floor(frame / 5) % 2;
-    px(ctx, 8 + shimmer, 66, 6 - shimmer, 5, 'rgba(92, 200, 255, 0.55)');
-    px(ctx, 11 + shimmer, 67, 4 - shimmer, 3, 'rgba(255, 246, 184, 0.75)');
+    px(ctx, 7 + shimmer, 66, 5 - shimmer, 5, 'rgba(92, 200, 255, 0.45)');
+    px(ctx, 9 + shimmer, 67, 3 - shimmer, 3, 'rgba(255, 240, 175, 0.65)');
 
-    // OPEN HINGED BUBBLE CANOPY (tilted upward/back behind the cockpit so Princess is clearly visible!)
-    for (let step = 0; step < 26; step++) {
-      const cx = 74 + step;
-      const cy = Math.round(32 + step * 0.85 - Math.sin((step / 26) * Math.PI) * 9);
-      px(ctx, cx, cy, 3, 2, INK);
-      px(ctx, cx, cy + 2, 3, 7, 'rgba(116, 224, 255, 0.42)');
-      px(ctx, cx + 1, cy + 2, 2, 1, 'rgba(255, 255, 255, 0.85)'); // curved glass sheen
+    // Sleek continuous F-35 dorsal stealth spine sloping cleanly behind the cockpit (NO weird rear canopy bit!)
+    for (let col = 0; col < 54; col++) {
+      const sx = 44 + col;
+      const topY = Math.round(60 - Math.min(6, col * 0.14));
+      px(ctx, sx, topY - 1, 1, 61 - topY, INK);
+      px(ctx, sx, topY, 1, 60 - topY, '#5A6373');
+      px(ctx, sx, topY, 1, 2, '#788396');
     }
-    // Canopy hinge strut & rear frame bar
-    px(ctx, 73, 35, 3, 3, GOLD_24K);
-    px(ctx, 97, 47, 2, 12, '#64748B');
-    px(ctx, 88, 42, 2, 16, '#94A3B8'); // hydraulic lift strut
 
-    // Recessed dark cockpit interior tub & ejection seat headrest behind Princess
-    px(ctx, 98, 52, 33, 12, '#1A1E2B');
-    px(ctx, 100, 45, 7, 15, '#3D2736'); // padded royal ejection headrest
-    px(ctx, 101, 46, 5, 3, GOLD_24K); // ejection handle trim
+    // Recessed F-35 cockpit tub & stealth ejection seat headrest behind the Princess
+    px(ctx, 98, 52, 34, 12, '#1A1F2B');
+    px(ctx, 98, 46, 7, 14, '#2E3342');
+    px(ctx, 99, 47, 5, 3, GOLD_24K);
 
-    // PRINCESS SEATED INSIDE THE OPEN COCKPIT! (Clipped at cockpit rim so her head, hair, crown & shoulders show clearly!)
+    // PRINCESS SEATED INSIDE THE OPEN F-35 COCKPIT (Head, hair, crown & shoulders clearly visible!)
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0, 0, W, 62);
+    ctx.rect(0, 0, W, 61);
     ctx.clip();
-    drawPrincessFront(ctx, 115, 39, appearance, { mood: 'happy', bob: pBob, frame });
+    drawPrincessFront(ctx, 113, 39, appearance, { mood: 'happy', bob: pBob, frame });
     ctx.restore();
 
-    // Forward angled glass windscreen ahead of the Princess
-    for (let w = 0; w < 10; w++) {
-      px(ctx, 128 + w, 51 + w, 3, 2, INK);
-      px(ctx, 127 + w, 53 + w, 2, 4, 'rgba(130, 232, 255, 0.55)');
+    // AUTHENTIC F-35 FORWARD-HINGED OPEN CANOPY (hinged cleanly at front x=144, lifted smoothly up & forward!)
+    // Tinted gold-amber stealth canopy arch lifting cleanly ahead of the Princess
+    for (let step = 0; step < 26; step++) {
+      const cx = 124 + step;
+      const t = step / 25;
+      const topY = Math.round(37 + t * 22 - Math.sin(t * Math.PI) * 7);
+      const thickness = Math.max(3, Math.round(Math.sin(t * Math.PI) * 7 + 3));
+      px(ctx, cx, topY, 2, 2, INK);
+      px(ctx, cx, topY + 2, 2, thickness, 'rgba(247, 212, 124, 0.42)');
+      px(ctx, cx, topY + 2, 2, 1, 'rgba(255, 252, 230, 0.85)'); // stealth gold-coated glass sheen
     }
-    px(ctx, 130, 53, 2, 2, '#FFFFFF');
+    // Crisp dark lower rim & forward hinge strut connecting canopy cleanly to cockpit front
+    for (let step = 0; step < 22; step++) {
+      const lx = 125 + step;
+      const ly = Math.round(44 + step * 0.72);
+      px(ctx, lx, ly, 2, 2, '#2B3240');
+    }
+    px(ctx, 134, 51, 2, 10, '#6E7A8F'); // neat internal canopy actuator strut
 
-    // Main Sleek Supersonic Fuselage (x = 26..150, y = 59..78)
-    px(ctx, 26, 59, 124, 20, INK);
-    px(ctx, 27, 60, 122, 18, '#B8C4D4');
-    px(ctx, 27, 60, 122, 4, '#E2E8F0'); // sunlit upper fuselage
-    px(ctx, 27, 73, 122, 5, '#6E7D94'); // shaded underside
-    // Cockpit rim collar framing the Princess neatly
-    px(ctx, 98, 58, 34, 4, INK);
-    px(ctx, 99, 59, 32, 3, '#475569');
-    px(ctx, 99, 59, 32, 1, GOLD_24K);
-    // Royal crimson & 24k gold fuselage stripe
-    px(ctx, 27, 67, 122, 3, '#A8244D');
-    px(ctx, 27, 66, 122, 1, GOLD_24K);
+    // Main F-35 Stealth Fuselage (Faceted matte charcoal-grey RAM body + sharp chine edge!)
+    px(ctx, 25, 59, 125, 20, INK);
+    px(ctx, 26, 60, 123, 18, '#535C6D');
+    px(ctx, 26, 60, 123, 4, '#6F7A8E'); // upper stealth facet
+    px(ctx, 26, 73, 123, 5, '#353C4A'); // shaded stealth weapons-bay belly
+    // Crisp light-grey F-35 stealth chine crease & low-vis RAM panel tape
+    px(ctx, 26, 66, 123, 2, '#8A96AB');
+    px(ctx, 50, 61, 12, 1, '#788499');
+    px(ctx, 74, 61, 14, 1, '#788499');
+    // Royal burgundy & gold accent band along fuselage side
+    px(ctx, 26, 68, 123, 2, '#8F2446');
+    px(ctx, 26, 67, 123, 1, GOLD_24K);
 
-    // Side jet air intake scoop tucked under cockpit
-    px(ctx, 84, 69, 26, 10, INK);
-    px(ctx, 85, 70, 24, 8, '#8896AB');
-    px(ctx, 105, 70, 5, 8, '#171C26'); // dark intake mouth
-    px(ctx, 104, 70, 1, 8, '#E2E8F0');
+    // Sleek cockpit rim collar framing the Princess
+    px(ctx, 97, 58, 36, 4, INK);
+    px(ctx, 98, 59, 34, 3, '#3B4354');
+    px(ctx, 98, 59, 34, 1, GOLD_24K);
 
-    // Long pointed supersonic radome nose cone (x = 149..183)
-    for (let col = 0; col < 32; col++) {
+    // Signature F-35 Forward-Swept Diverterless Supersonic Intake (DSI) right below cockpit
+    px(ctx, 106, 68, 26, 10, INK);
+    px(ctx, 107, 69, 24, 8, '#464F60');
+    px(ctx, 107, 69, 24, 2, '#788499');
+    // Dark angled DSI inlet opening
+    for (let r = 0; r < 8; r++) {
+      px(ctx, 126 + Math.floor(r * 0.4), 69 + r, 5, 1, '#161A24');
+    }
+
+    // Faceted Diamond-Chined F-35 Stealth Radome Nose Cone (clean sharp stealth tip, no pitot probe!)
+    for (let col = 0; col < 34; col++) {
       const nx = 149 + col;
-      const halfH = Math.max(1, Math.round((1 - col / 32) * 9));
+      const halfH = Math.max(1, Math.round((1 - col / 34) * 9));
       const ny = 69 - halfH;
-      const isRadome = col > 16;
+      const isRadome = col > 14;
       px(ctx, nx, ny - 1, 1, halfH * 2 + 2, INK);
-      px(ctx, nx, ny, 1, halfH * 2, isRadome ? '#3B4459' : col < 3 ? GOLD_24K : '#CBD5E1');
-      if (!isRadome && halfH > 2) {
-        px(ctx, nx, ny, 1, 2, '#EFF4FA');
+      px(ctx, nx, ny, 1, halfH * 2, isRadome ? '#3C4454' : col < 3 ? GOLD_24K : '#5B6475');
+      if (halfH > 2) {
+        px(ctx, nx, ny, 1, 2, isRadome ? '#555F73' : '#7C879C');
       }
+      // Sharp F-35 horizontal stealth chine running cleanly to the tip
+      px(ctx, nx, 68, 1, 1, '#8E9BB0');
     }
-    px(ctx, 181, 68, 5, 2, '#E2E8F0'); // needle pitot probe
+    // Small F-35 EOTS electro-optical diamond sensor prism under the chin!
+    px(ctx, 156, 75, 5, 3, INK);
+    px(ctx, 157, 75, 3, 2, '#7CE6FF');
 
-    // Swept forward-perspective Delta Wing + gold wingtip trim
+    // Trapezoidal Cropped-Delta F-35 Stealth Main Wing
     for (let row = 0; row < 15; row++) {
       const wy = 70 + row;
-      const wx1 = Math.round(42 - row * 0.4);
-      const wx2 = Math.round(98 - row * 2.1);
+      const wx1 = Math.round(44 - row * 0.35);
+      const wx2 = Math.round(102 - row * 2.2);
       if (wx2 > wx1) {
         px(ctx, wx1 - 1, wy, wx2 - wx1 + 2, 1, INK);
-        px(ctx, wx1, wy, wx2 - wx1, 1, row < 4 ? '#CBD5E1' : '#8D9CB2');
+        px(ctx, wx1, wy, wx2 - wx1, 1, row < 4 ? '#6C778A' : '#4A5363');
       }
     }
-    px(ctx, 44, 74, 34, 2, '#A8244D');
-    px(ctx, 44, 76, 30, 1, GOLD_24K);
-    // Horizontal rear tailplane
-    px(ctx, 18, 70, 20, 5, INK);
-    px(ctx, 19, 71, 18, 3, '#94A3B8');
+    px(ctx, 45, 74, 34, 2, '#8F2446');
+    px(ctx, 45, 76, 30, 1, GOLD_24K);
 
-    // Subtle glints on cockpit rim & nose
+    // Swept F-35 stealth horizontal stabilator
+    px(ctx, 16, 70, 22, 5, INK);
+    px(ctx, 17, 71, 20, 3, '#5A6375');
+    px(ctx, 17, 71, 20, 1, '#7F8BA0');
+
+    // Subtle glints on cockpit crown & stealth nose
     if (Math.floor(frame / 8) % 2 === 0) {
-      drawSparkle(ctx, 115, 36, '#FFFFFF', false);
-      drawSparkle(ctx, 152, 62, GOLD_24K, false);
+      drawSparkle(ctx, 113, 35, '#FFFFFF', false);
+      drawSparkle(ctx, 154, 62, GOLD_24K, false);
     }
     return;
   }
