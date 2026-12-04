@@ -72,7 +72,9 @@ export const GAME24_DIFFICULTY_TIMINGS: Record<
 
 export function getTimingsForWing(wingId: StageWingId) {
   if (wingId === 'game-24') return GAME24_DIFFICULTY_TIMINGS;
-  if (wingId === 'algebra' || wingId === 'geometry') return EXTENDED_DIFFICULTY_TIMINGS;
+  if (wingId === 'fractions' || wingId === 'algebra' || wingId === 'geometry') {
+    return EXTENDED_DIFFICULTY_TIMINGS;
+  }
   return STANDARD_DIFFICULTY_TIMINGS;
 }
 
@@ -89,6 +91,12 @@ export const STAGE_WINGS: StageWingMeta[] = [
     name: 'Multiplication Wing',
     subtitle: 'Times tables ballrooms & custom practice',
     accent: '#E07A9B',
+  },
+  {
+    id: 'fractions',
+    name: 'Fractions Wing',
+    subtitle: 'Add, subtract, multiply, divide & fraction algebra',
+    accent: '#68D391',
   },
   {
     id: 'algebra',
@@ -169,6 +177,85 @@ export const BALLROOM_STAGES: StageDefinition[] = [
   },
 ];
 
+export const FRACTION_STAGES: StageDefinition[] = [
+  {
+    id: 'fractions-add-sub',
+    wingId: 'fractions',
+    name: 'Adding & Subtracting Fractions',
+    subtitle: 'Clean Sums & Differences',
+    themeId: 'tea-parlor',
+    musicTrackId: 'gymnopedie',
+    tables: [],
+    suitorCount: 10,
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    questionKind: 'fractions-add-sub',
+    usesQuestionPanel: false,
+    allowDecimal: false,
+    allowNegative: false,
+    allowFraction: true,
+    calculatorRecommended: false,
+  },
+  {
+    id: 'fractions-mul',
+    wingId: 'fractions',
+    name: 'Multiplying Fractions',
+    subtitle: 'Clean Products & Cancellation',
+    themeId: 'rose-conservatory',
+    musicTrackId: 'clair-de-lune',
+    tables: [],
+    suitorCount: 10,
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    questionKind: 'fractions-mul',
+    usesQuestionPanel: false,
+    allowDecimal: false,
+    allowNegative: false,
+    allowFraction: true,
+    calculatorRecommended: false,
+  },
+  {
+    id: 'fractions-div',
+    wingId: 'fractions',
+    name: 'Dividing Fractions',
+    subtitle: 'Invert, Multiply & Simplify',
+    themeId: 'gilded-ballroom',
+    musicTrackId: 'ode-to-joy',
+    tables: [],
+    suitorCount: 10,
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    questionKind: 'fractions-div',
+    usesQuestionPanel: false,
+    allowDecimal: false,
+    allowNegative: false,
+    allowFraction: true,
+    calculatorRecommended: false,
+  },
+  {
+    id: 'fractions-algebra',
+    wingId: 'fractions',
+    name: 'Fraction Algebra',
+    subtitle: 'Solve Fraction Equations for Whole x',
+    themeId: 'grand-gala',
+    musicTrackId: 'winter-vivaldi',
+    tables: [],
+    suitorCount: 10,
+    difficulty: 'adagio',
+    suitorThinkMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.suitorThinkMs,
+    fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
+    questionKind: 'fractions-algebra',
+    usesQuestionPanel: false,
+    allowDecimal: false,
+    allowNegative: true,
+    allowFraction: false,
+    calculatorRecommended: false,
+  },
+];
+
 export const ALGEBRA_STAGES: StageDefinition[] = [
   {
     id: 'linear-salon',
@@ -184,7 +271,7 @@ export const ALGEBRA_STAGES: StageDefinition[] = [
     fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'linear-basic',
     usesQuestionPanel: false,
-    allowDecimal: true,
+    allowDecimal: false,
     allowNegative: true,
     calculatorRecommended: false,
   },
@@ -192,7 +279,7 @@ export const ALGEBRA_STAGES: StageDefinition[] = [
     id: 'linear-conservatory',
     wingId: 'algebra',
     name: 'The Sovereign Equation Hall',
-    subtitle: 'Multi-Step, Negatives & Decimals',
+    subtitle: 'Multi-Step & Balanced Equations',
     themeId: 'gilded-ballroom',
     musicTrackId: 'moonlight-sonata',
     tables: [],
@@ -202,7 +289,7 @@ export const ALGEBRA_STAGES: StageDefinition[] = [
     fastAnswerMs: EXTENDED_DIFFICULTY_TIMINGS.adagio.fastAnswerMs,
     questionKind: 'linear-advanced',
     usesQuestionPanel: false,
-    allowDecimal: true,
+    allowDecimal: false,
     allowNegative: true,
     calculatorRecommended: false,
   },
@@ -280,6 +367,7 @@ export const GAME24_STAGES: StageDefinition[] = [
 
 export const ALL_STAGES: StageDefinition[] = [
   ...BALLROOM_STAGES,
+  ...FRACTION_STAGES,
   ...ALGEBRA_STAGES,
   ...GEOMETRY_STAGES,
   ...GAME24_STAGES,
@@ -387,19 +475,54 @@ export function getLuxuryCopy(id: LuxuryThemeId): LuxuryThemeCopy {
   return LUXURY_THEMES.find((t) => t.id === id) ?? LUXURY_THEMES[0];
 }
 
+function parseRationalValue(raw: string): { n: number; d: number } | null {
+  const s = raw.trim();
+  if (!s || s === '-' || s === '.' || s === '-.' || s === '/') return null;
+
+  if (s.includes('/')) {
+    const parts = s.split('/');
+    if (parts.length !== 2) return null;
+    const [numStr, denStr] = parts;
+    if (!/^-?\d+$/.test(numStr) || !/^\d+$/.test(denStr)) return null;
+    const n = Number(numStr);
+    const d = Number(denStr);
+    if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return null;
+    return { n, d };
+  }
+
+  if (/^-?\d+$/.test(s)) {
+    return { n: Number(s), d: 1 };
+  }
+
+  const dec = Number(s);
+  if (Number.isNaN(dec)) return null;
+  const [, frac = ''] = s.split('.');
+  const scale = Math.pow(10, Math.min(6, frac.length));
+  return { n: Math.round(dec * scale), d: scale };
+}
+
 /**
  * Validates player input against a MathProblem.
- * For decimal/geometry/circles/Pythagoras questions, accepts answers accurate to 1 decimal place.
+ * Supports exact integers, equivalent fractions (e.g. 1/2, 2/4, 0.5), and 1dp geometry decimals.
  */
 export function checkMathAnswer(problem: MathProblem, rawInput: string): boolean {
   const cleaned = rawInput.trim();
-  if (!cleaned || cleaned === '-' || cleaned === '.' || cleaned === '-.') return false;
+  if (!cleaned || cleaned === '-' || cleaned === '.' || cleaned === '-.' || cleaned === '/') {
+    return false;
+  }
+
+  if (problem.answerType === 'fraction') {
+    const userRat = parseRationalValue(cleaned);
+    const expectedRat = parseRationalValue(problem.expectedAnswer);
+    if (!userRat || !expectedRat) return false;
+    return userRat.n * expectedRat.d === expectedRat.n * userRat.d;
+  }
 
   const parsed = Number(cleaned);
   if (Number.isNaN(parsed)) return false;
 
   if (problem.answerType === 'integer') {
-    return String(parsed) === problem.expectedAnswer;
+    return Number.isInteger(parsed) && String(parsed) === problem.expectedAnswer;
   }
 
   const target = problem.numericAnswer ?? Number(problem.expectedAnswer);
@@ -518,7 +641,7 @@ interface RawBankItem {
   category?: string;
   prompt?: string;
   question?: string;
-  answer: number;
+  answer: number | string;
   unit?: string;
   calculatorRecommended?: boolean;
   diagram?: QuestionDiagram;
@@ -544,6 +667,14 @@ export class JsonQuestionBankEngine implements MathProblemProvider {
       this.items = allLinear.slice(0, mid);
     } else if (kind === 'linear-advanced') {
       this.items = allLinear.slice(mid);
+    } else if (kind === 'fractions-add-sub') {
+      this.items = questionsData.fractionsAddSub as RawBankItem[];
+    } else if (kind === 'fractions-mul') {
+      this.items = questionsData.fractionsMultiply as RawBankItem[];
+    } else if (kind === 'fractions-div') {
+      this.items = questionsData.fractionsDivide as RawBankItem[];
+    } else if (kind === 'fractions-algebra') {
+      this.items = questionsData.fractionsAlgebra as RawBankItem[];
     } else if (kind === 'basic-geometry') {
       this.items = questionsData.basicGeometry as RawBankItem[];
     } else {
@@ -584,17 +715,44 @@ export class JsonQuestionBankEngine implements MathProblemProvider {
     }
 
     const isLinear = this.kind === 'linear-basic' || this.kind === 'linear-advanced';
+    const isFractionAlgebra = this.kind === 'fractions-algebra';
+    const isFractionArithmetic =
+      this.kind === 'fractions-add-sub' ||
+      this.kind === 'fractions-mul' ||
+      this.kind === 'fractions-div';
+
+    const answerStr = String(picked.answer);
+    const parsedRat = parseRationalValue(answerStr);
+    const numericVal =
+      typeof picked.answer === 'number'
+        ? picked.answer
+        : parsedRat
+          ? parsedRat.n / parsedRat.d
+          : undefined;
+
     return {
       id: `${picked.id}-${Date.now()}-${this.counter}`,
       topicId: this.kind,
-      category: picked.category ?? (isLinear ? 'Linear Equation' : 'Geometry'),
+      category:
+        picked.category ??
+        (isLinear
+          ? 'Linear Equation'
+          : isFractionAlgebra
+            ? 'Fraction Algebra'
+            : isFractionArithmetic
+              ? 'Fractions'
+              : 'Geometry'),
       prompt: picked.prompt ?? picked.question ?? '',
-      answerLabel: isLinear ? 'x =' : undefined,
+      answerLabel: isLinear || isFractionAlgebra ? 'x =' : undefined,
       unit: picked.unit,
-      expectedAnswer: String(picked.answer),
-      numericAnswer: picked.answer,
+      expectedAnswer: answerStr,
+      numericAnswer: numericVal,
       canonicalKey: picked.id,
-      answerType: 'signed-decimal',
+      answerType: isFractionArithmetic
+        ? 'fraction'
+        : isLinear || isFractionAlgebra
+          ? 'integer'
+          : 'signed-decimal',
       fastThresholdMs: this.fastThresholdMs,
       explanation: picked.explanation,
       calculatorRecommended: Boolean(picked.calculatorRecommended),
@@ -636,7 +794,7 @@ export function pickRandomLossRemark(): string {
   return pickRandom(suitorsData.lossRemarks);
 }
 
-export function generateProceduralSuitor(index: number): SuitorProfile {
+export function generateProceduralSuitor(index: number, usedBoasts?: Set<string>): SuitorProfile {
   const title = pickRandom(suitorsData.titles);
   const first = pickRandom(suitorsData.firstNames);
   const last = pickRandom(suitorsData.surnames);
@@ -644,11 +802,25 @@ export function generateProceduralSuitor(index: number): SuitorProfile {
   const palette = pickRandom(SUITOR_COATS);
   const skin = pickRandom(SUITOR_SKIN);
 
+  let pool = suitorsData.statements;
+  if (usedBoasts) {
+    const unused = suitorsData.statements.filter((s) => !usedBoasts.has(s));
+    if (unused.length > 0) {
+      pool = unused;
+    } else {
+      usedBoasts.clear();
+    }
+  }
+  const boast = pickRandom(pool);
+  if (usedBoasts) {
+    usedBoasts.add(boast);
+  }
+
   return {
     id: `suitor-${Date.now()}-${index}-${Math.floor(Math.random() * 9999)}`,
     title,
     fullName: `${title} ${first} ${last}${suffix}`,
-    boast: pickRandom(suitorsData.statements),
+    boast,
     coatColor: palette.coat,
     coatShade: palette.shade,
     sashColor: palette.sash,

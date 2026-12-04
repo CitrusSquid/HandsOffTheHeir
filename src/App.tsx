@@ -8,7 +8,7 @@ import { TitleScreen } from './components/TitleScreen';
 import { VictoryScreen } from './components/VictoryScreen';
 import { WardrobeScreen } from './components/WardrobeScreen';
 import { WeddingScreen } from './components/WeddingScreen';
-import { audioEngine } from './game/audioEngine';
+import { audioEngine, pickRandomMusicTrack } from './game/audioEngine';
 import { BALLROOM_STAGES } from './game/mathEngine';
 import { createDefaultProfile, loadProfile, saveProfile } from './game/storage';
 import type {
@@ -154,24 +154,25 @@ export default function App() {
 
   const handlePlayFromTitle = () => {
     audioEngine.unlockAndMaybeStartMusic('royal-waltz');
-    if (!profile.hasSeenIntro) {
-      setScreen('INTRO');
-    } else {
-      setScreen('STAGES');
-    }
+    setScreen('STAGES');
   };
 
   const handleIntroComplete = () => {
     audioEngine.unlockAndMaybeStartMusic('royal-waltz');
     setProfile((prev) => ({ ...prev, hasSeenIntro: true }));
-    setScreen('STAGES');
+    setScreen('TITLE');
   };
 
   const handleStartStage = (stage: StageDefinition) => {
-    audioEngine.unlockAndMaybeStartMusic(stage.musicTrackId);
-    setActiveStage(stage);
+    const randomTrack = pickRandomMusicTrack(audioEngine.getCurrentTrack());
+    const stageWithRandomTrack: StageDefinition = {
+      ...stage,
+      musicTrackId: randomTrack,
+    };
+    audioEngine.unlockAndMaybeStartMusic(randomTrack);
+    setActiveStage(stageWithRandomTrack);
     setSessionKey((k) => k + 1);
-    setScreen(stage.game24Mode ? 'PLAY_24' : 'DANCE');
+    setScreen(stageWithRandomTrack.game24Mode ? 'PLAY_24' : 'DANCE');
   };
 
   const handleDanceFinish = (rawSummary: DanceSummary) => {

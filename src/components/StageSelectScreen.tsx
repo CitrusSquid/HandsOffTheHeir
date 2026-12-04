@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Calculator, Crown, SlidersHorizontal, Star } from 'lucide-react';
+import { ArrowLeft, Calculator, Star } from 'lucide-react';
 import {
   buildCustomStage,
   getStagesForWing,
   getTimingsForWing,
   STAGE_WINGS,
-  STANDARD_DIFFICULTY_TIMINGS,
   withDifficulty,
 } from '../game/mathEngine';
 import type {
@@ -59,26 +58,23 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
   onStartStage,
 }) => {
   const [selectedWing, setSelectedWing] = useState<StageWingId | null>(null);
-  const [showCustom, setShowCustom] = useState(false);
   const [customTables, setCustomTables] = useState<number[]>([6, 7, 8, 9]);
   const [customSuitors, setCustomSuitors] = useState<number>(12);
-  const [customDifficulty, setCustomDifficulty] = useState<DanceDifficulty>('adagio');
 
   const toggleTable = (num: number) => {
     setCustomTables((prev) =>
       prev.includes(num)
-        ? prev.length > 1
-          ? prev.filter((n) => n !== num)
-          : prev
+        ? prev.filter((n) => n !== num)
         : [...prev, num].sort((a, b) => a - b)
     );
   };
 
-  const handleStartCustom = () => {
+  const handleStartCustom = (difficulty: DanceDifficulty) => {
+    if (customTables.length === 0) return;
     const stage = buildCustomStage({
       tables: customTables,
       suitorCount: customSuitors,
-      difficulty: customDifficulty,
+      difficulty,
     });
     onStartStage(stage);
   };
@@ -99,7 +95,6 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
             onClick={() => {
               if (selectedWing) {
                 setSelectedWing(null);
-                setShowCustom(false);
               } else {
                 onBack();
               }
@@ -138,10 +133,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                 <button
                   key={wing.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedWing(wing.id);
-                    setShowCustom(false);
-                  }}
+                  onClick={() => setSelectedWing(wing.id)}
                   className="pixel-panel p-4 sm:p-5 text-left transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer flex items-center justify-between gap-3"
                 >
                   <h3 className="font-pixel text-sm sm:text-base text-[#FAF0E6] leading-snug">
@@ -165,7 +157,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
         ) : (
           /* LEVEL 2: DANCES WITHIN THE CHOSEN WING */
           <div className="flex flex-col gap-3">
-            {/* Compact Timing Legend (No "Total Earned") */}
+            {/* Compact Timing Legend */}
             {activeWingTimings && (
               <div className="bg-[#281524] border-2 border-[#522D48] px-3 py-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-[11px] sm:text-xs text-[#E3C8D6]">
                 <span className="inline-flex items-center gap-1.5">
@@ -212,23 +204,21 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                       </div>
                     </div>
 
-                    {/* Adagio & Allegro Launch Buttons (Seconds listed at top of wing) */}
+                    {/* Adagio & Allegro Launch Buttons (No stars) */}
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#522D48]">
                       <button
                         type="button"
                         onClick={() => onStartStage(withDifficulty(stage, 'adagio'))}
-                        className="pixel-btn pixel-btn-gold py-2 px-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="pixel-btn pixel-btn-gold py-2 px-2.5 text-xs font-extrabold flex items-center justify-center cursor-pointer"
                       >
-                        <Star className="w-3.5 h-3.5 fill-[#2C1808] text-[#2C1808] shrink-0" />
-                        <span>Adagio</span>
+                        Adagio
                       </button>
                       <button
                         type="button"
                         onClick={() => onStartStage(withDifficulty(stage, 'allegro'))}
-                        className="pixel-btn py-2 px-2.5 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer bg-[#3A84B8] text-[#FAF0E6] hover:bg-[#4995CA]"
+                        className="pixel-btn py-2 px-2.5 text-xs font-extrabold flex items-center justify-center cursor-pointer bg-[#3A84B8] text-[#FAF0E6] hover:bg-[#4995CA]"
                       >
-                        <Star className="w-3.5 h-3.5 fill-[#FAF0E6] text-[#FAF0E6] shrink-0" />
-                        <span>Allegro</span>
+                        Allegro
                       </button>
                     </div>
                   </div>
@@ -236,133 +226,92 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
               })}
             </div>
 
-            {/* Custom Times Tables Ball — Lives inside the Multiplication Wing */}
+            {/* Custom Times Tables Ball — Permanently Expanded inside Multiplication Wing */}
             {selectedWing === 'times-tables' && (
-              <div className="pixel-panel p-4">
+              <div className="pixel-panel p-4 flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-[#F3CF7A] shrink-0" />
-                    <div>
-                      <h3 className="font-pixel text-xs sm:text-sm text-[#FAF0E6]">
-                        Custom Times Tables Ball
-                      </h3>
-                      <p className="text-[11px] sm:text-xs text-[#D9B8C8]">
-                        Pick any tables for targeted practice (no stars awarded)
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCustom((v) => !v)}
-                    className="pixel-btn pixel-btn-gold px-3 py-1.5 text-xs font-bold cursor-pointer shrink-0"
-                  >
-                    {showCustom ? 'Hide' : 'Configure'}
-                  </button>
-                </div>
-
-                {showCustom && (
-                  <div className="mt-3 pt-3 border-t border-[#522D48] flex flex-col gap-3">
-                    <div>
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-xs font-bold text-[#FAF0E6]">
-                          Select Tables ({customTables.length} chosen)
-                        </span>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setCustomTables([...ALL_TABLES])}
-                            className="text-xs font-bold text-[#F3CF7A] underline cursor-pointer"
-                          >
-                            All 1–12
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setCustomTables([6, 7, 8, 9, 12])}
-                            className="text-xs font-bold text-[#F2B8C9] underline cursor-pointer"
-                          >
-                            Tricky Ones
-                          </button>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
-                        {ALL_TABLES.map((n) => {
-                          const active = customTables.includes(n);
-                          return (
-                            <button
-                              key={n}
-                              type="button"
-                              onClick={() => toggleTable(n)}
-                              className={`py-2 text-xs font-extrabold border-2 transition-colors cursor-pointer ${
-                                active
-                                  ? 'bg-[#C45D82] text-[#FAF0E6] border-[#FAF0E6]'
-                                  : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
-                              }`}
-                            >
-                              {n}×
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <span className="block text-xs font-bold text-[#FAF0E6] mb-1.5">
-                          Suitors to Outsmart
-                        </span>
-                        <div className="grid grid-cols-4 gap-1.5">
-                          {[8, 12, 16, 20].map((count) => (
-                            <button
-                              key={count}
-                              type="button"
-                              onClick={() => setCustomSuitors(count)}
-                              className={`py-1.5 text-xs font-bold border-2 cursor-pointer ${
-                                customSuitors === count
-                                  ? 'bg-[#E5B852] text-[#2C1808] border-[#FAF0E6]'
-                                  : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
-                              }`}
-                            >
-                              {count}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <span className="block text-xs font-bold text-[#FAF0E6] mb-1.5">
-                          Difficulty Timing
-                        </span>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          {(['adagio', 'allegro'] as DanceDifficulty[]).map((diff) => (
-                            <button
-                              key={diff}
-                              type="button"
-                              onClick={() => setCustomDifficulty(diff)}
-                              className={`py-1.5 px-2 text-xs font-bold border-2 cursor-pointer ${
-                                customDifficulty === diff
-                                  ? diff === 'allegro'
-                                    ? 'bg-[#3A84B8] text-[#FAF0E6] border-[#FAF0E6]'
-                                    : 'bg-[#E5B852] text-[#2C1808] border-[#FAF0E6]'
-                                  : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
-                              }`}
-                            >
-                              {STANDARD_DIFFICULTY_TIMINGS[diff].label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
+                  <h3 className="font-pixel text-xs sm:text-sm text-[#FAF0E6]">
+                    Custom Times Tables Ball
+                  </h3>
+                  <div className="flex items-center gap-3">
                     <button
                       type="button"
-                      onClick={handleStartCustom}
-                      className="pixel-btn pixel-btn-rose py-2.5 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer"
+                      onClick={() => setCustomTables([...ALL_TABLES])}
+                      className="text-xs font-bold text-[#F3CF7A] underline cursor-pointer"
                     >
-                      <Crown className="w-4 h-4" />
-                      Launch Custom Ball (No Stars)
+                      All
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCustomTables([])}
+                      className="text-xs font-bold text-[#F2B8C9] underline cursor-pointer"
+                    >
+                      Clear
                     </button>
                   </div>
-                )}
+                </div>
+
+                <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
+                  {ALL_TABLES.map((n) => {
+                    const active = customTables.includes(n);
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => toggleTable(n)}
+                        className={`py-2 text-xs font-extrabold border-2 transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#C45D82] text-[#FAF0E6] border-[#FAF0E6]'
+                            : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
+                        }`}
+                      >
+                        {n}×
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div>
+                  <span className="block text-xs font-bold text-[#FAF0E6] mb-1.5">
+                    Suitors to Outsmart
+                  </span>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[8, 12, 16, 20].map((count) => (
+                      <button
+                        key={count}
+                        type="button"
+                        onClick={() => setCustomSuitors(count)}
+                        className={`py-1.5 text-xs font-bold border-2 cursor-pointer ${
+                          customSuitors === count
+                            ? 'bg-[#E5B852] text-[#2C1808] border-[#FAF0E6]'
+                            : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
+                        }`}
+                      >
+                        {count}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Direct Adagio & Allegro Launch Buttons (No stars) */}
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#522D48]">
+                  <button
+                    type="button"
+                    disabled={customTables.length === 0}
+                    onClick={() => handleStartCustom('adagio')}
+                    className="pixel-btn pixel-btn-gold py-2 px-2.5 text-xs font-extrabold flex items-center justify-center cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    Adagio
+                  </button>
+                  <button
+                    type="button"
+                    disabled={customTables.length === 0}
+                    onClick={() => handleStartCustom('allegro')}
+                    className="pixel-btn py-2 px-2.5 text-xs font-extrabold flex items-center justify-center cursor-pointer bg-[#3A84B8] text-[#FAF0E6] hover:bg-[#4995CA] disabled:opacity-45 disabled:cursor-not-allowed"
+                  >
+                    Allegro
+                  </button>
+                </div>
               </div>
             )}
           </div>

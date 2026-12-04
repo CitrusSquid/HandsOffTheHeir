@@ -60,6 +60,12 @@ export interface MusicCatalogEntry {
 
 export const MUSIC_CATALOG: MusicCatalogEntry[] = [
   { id: 'royal-waltz', title: 'Royal Salon Waltz', composer: 'Court Original' },
+  { id: 'adagio-for-strings', title: 'Adagio for Strings', composer: 'Samuel Barber' },
+  { id: 'vivaldi-a-minor', title: 'Concerto in A Minor (Op. 3, No. 6)', composer: 'Vivaldi' },
+  { id: 'spring-vivaldi', title: 'The Four Seasons: Spring', composer: 'Vivaldi' },
+  { id: 'summer-vivaldi', title: 'The Four Seasons: Summer (Storm)', composer: 'Vivaldi' },
+  { id: 'autumn-vivaldi', title: 'The Four Seasons: Autumn', composer: 'Vivaldi' },
+  { id: 'winter-vivaldi', title: 'The Four Seasons: Winter', composer: 'Vivaldi' },
   { id: 'moonlight-sonata', title: 'Moonlight Sonata', composer: 'Beethoven' },
   { id: 'fur-elise', title: 'Für Elise', composer: 'Beethoven' },
   { id: 'canon-in-d', title: 'Canon in D', composer: 'Pachelbel' },
@@ -67,8 +73,6 @@ export const MUSIC_CATALOG: MusicCatalogEntry[] = [
   { id: 'eine-kleine', title: 'Eine Kleine Nachtmusik', composer: 'Mozart' },
   { id: 'minuet-in-g', title: 'Minuet in G', composer: 'Bach / Petzold' },
   { id: 'toccata-fugue', title: 'Toccata & Fugue in D Minor', composer: 'J.S. Bach' },
-  { id: 'spring-vivaldi', title: 'The Four Seasons: Spring', composer: 'Vivaldi' },
-  { id: 'winter-vivaldi', title: 'The Four Seasons: Winter', composer: 'Vivaldi' },
   { id: 'blue-danube', title: 'The Blue Danube Waltz', composer: 'J. Strauss II' },
   { id: 'swan-lake', title: 'Swan Lake Theme', composer: 'Tchaikovsky' },
   { id: 'sugar-plum', title: 'Dance of the Sugar Plum Fairy', composer: 'Tchaikovsky' },
@@ -80,6 +84,14 @@ export const MUSIC_CATALOG: MusicCatalogEntry[] = [
   { id: 'william-tell', title: 'William Tell Overture', composer: 'Rossini' },
   { id: 'hungarian-dance', title: 'Hungarian Dance No. 5', composer: 'Brahms' },
 ];
+
+export function pickRandomMusicTrack(exclude?: MusicTrackId): MusicTrackId {
+  const pool =
+    exclude && MUSIC_CATALOG.length > 1
+      ? MUSIC_CATALOG.filter((t) => t.id !== exclude)
+      : MUSIC_CATALOG;
+  return pool[Math.floor(Math.random() * pool.length)].id;
+}
 
 interface TrackScore {
   beatMs: number;
@@ -514,6 +526,106 @@ const TRACKS: Record<MusicTrackId, TrackScore> = {
       'C3', 'G3', 'Eb3', 'G3', 'G2', 'D3', 'Bb2', 'D3', 'D3', 'A3', 'Fs3', 'A3', 'G2', 'D3', 'G2', null,
       'G2', 'D3', 'Bb2', 'D3', 'C3', 'G3', 'Eb3', 'G3', 'D3', 'A3', 'Fs3', 'A3', 'G2', 'D3', 'Bb2', 'D3',
       'C3', 'G3', 'Eb3', 'G3', 'D3', 'A3', 'Fs3', 'A3', 'D3', 'A3', 'Fs3', 'A3', 'G2', null, null, null,
+    ],
+  },
+
+  // 21. Adagio for Strings (Samuel Barber — lush, slow Bb minor string lament)
+  'adagio-for-strings': {
+    beatMs: 410,
+    melodyWave: 'sine',
+    bassWave: 'triangle',
+    melody: [
+      'Bb4', 'Bb4', 'Bb4', 'Bb4', 'C5', 'Bb4', 'C5', 'Cs5',
+      'Cs5', 'Cs5', 'C5', 'Bb4', 'Gs4', 'Bb4', 'C5', 'Bb4',
+      'Gs4', 'Fs4', 'Fs4', 'Fs4', 'Gs4', 'Bb4', 'C5', 'Cs5',
+      'Eb5', 'Eb5', 'F5', 'Eb5', 'Cs5', 'C5', 'Bb4', 'Bb4',
+      'F5', 'F5', 'Fs5', 'F5', 'Eb5', 'Cs5', 'Eb5', 'F5',
+      'Gs5', 'Fs5', 'F5', 'Eb5', 'Cs5', 'C5', 'Bb4', null,
+    ],
+    bass: [
+      'Bb2', 'Bb2', 'F3', 'F3', 'Gs2', 'Gs2', 'Eb3', 'Eb3',
+      'Fs2', 'Fs2', 'Cs3', 'Cs3', 'F2', 'F2', 'C3', 'C3',
+      'Eb3', 'Eb3', 'Bb2', 'Bb2', 'Cs3', 'Cs3', 'Gs2', 'Gs2',
+      'Fs2', 'Fs2', 'C3', 'C3', 'F2', 'F2', 'Bb2', 'Bb2',
+      'Bb2', 'F3', 'Bb2', 'F3', 'Eb3', 'Bb3', 'Eb3', 'Bb3',
+      'Cs3', 'Gs3', 'Fs2', 'Cs3', 'F2', 'C3', 'Bb2', null,
+    ],
+    harmony: [
+      'Cs4', 'Cs4', 'F4', 'F4', 'Eb4', 'Eb4', 'Gs4', 'Gs4',
+      'Bb3', 'Bb3', 'Fs4', 'Fs4', 'C4', 'C4', 'F4', 'F4',
+      'Bb3', 'Bb3', 'Eb4', 'Eb4', 'F4', 'F4', 'Gs4', 'Gs4',
+      'Bb4', 'Bb4', 'Gs4', 'Gs4', 'A4', 'A4', 'F4', 'F4',
+      'Cs5', 'Cs5', 'Bb4', 'Bb4', 'Bb4', 'Gs4', 'Bb4', 'Cs5',
+      'Eb5', 'Cs5', 'C5', 'Bb4', 'A4', 'Gs4', 'F4', null,
+    ],
+  },
+
+  // 22. Vivaldi — Violin Concerto in A Minor (Op. 3, No. 6, RV 356 — Allegro!)
+  'vivaldi-a-minor': {
+    beatMs: 165,
+    melodyWave: 'sawtooth',
+    bassWave: 'triangle',
+    melody: [
+      'A4', 'C5', 'E5', 'A5', 'E5', 'C5', 'A4', 'E5', 'A5', 'E5', 'C5', 'A4', 'B4', 'D5', 'E5', 'Gs5',
+      'E5', 'D5', 'B4', 'E5', 'Gs5', 'E5', 'D5', 'B4', 'C5', 'E5', 'A5', 'C6', 'B5', 'A5', 'Gs5', 'A5',
+      'E5', 'A5', 'Gs5', 'A5', 'F5', 'A5', 'E5', 'A5', 'D5', 'F5', 'E5', 'D5', 'C5', 'E5', 'D5', 'C5',
+      'B4', 'D5', 'C5', 'B4', 'A4', 'C5', 'B4', 'Gs4', 'A4', 'E5', 'C5', 'A4', 'A5', null, 'A4', null,
+    ],
+    bass: [
+      'A2', 'A2', 'A3', 'A3', 'A2', 'A2', 'A3', 'A3', 'A2', 'E3', 'A3', 'E3', 'E2', 'E2', 'E3', 'E3',
+      'E2', 'E2', 'E3', 'E3', 'E2', 'B2', 'E3', 'B2', 'A2', 'E3', 'A3', 'E3', 'D3', 'E3', 'E2', 'A2',
+      'C3', 'C3', 'B2', 'A2', 'D3', 'D3', 'C3', 'C3', 'B2', 'B2', 'Gs2', 'E2', 'A2', 'A2', 'F2', 'F2',
+      'D3', 'D3', 'E3', 'E3', 'F3', 'D3', 'E3', 'E2', 'A2', 'E3', 'A2', 'E2', 'A2', null, 'A2', null,
+    ],
+    harmony: [
+      'C4', null, 'E4', null, 'C4', null, 'E4', null, 'C4', null, 'E4', null, 'Gs4', null, 'B4', null,
+      'Gs4', null, 'B4', null, 'Gs4', null, 'B4', null, 'E4', null, 'A4', null, 'F4', null, 'E4', null,
+      'E4', null, 'E4', null, 'D4', null, 'C4', null, 'D4', null, 'B3', null, 'C4', null, 'A3', null,
+      'D4', null, 'E4', null, 'C4', null, 'B3', null, 'C4', null, 'E4', null, 'C4', null, null, null,
+    ],
+  },
+
+  // 23. Vivaldi — The Four Seasons: Summer (Presto Storm in G minor!)
+  'summer-vivaldi': {
+    beatMs: 140,
+    melodyWave: 'sawtooth',
+    bassWave: 'triangle',
+    melody: [
+      'G5', 'G5', 'G5', 'G5', 'A5', 'A5', 'A5', 'A5', 'Bb5', 'Bb5', 'Bb5', 'Bb5', 'C6', 'C6', 'C6', 'C6',
+      'D6', 'C6', 'Bb5', 'A5', 'G5', 'Fs5', 'G5', 'A5', 'Bb5', 'A5', 'G5', 'Fs5', 'G5', 'D5', 'Bb4', 'G4',
+      'Eb5', 'G5', 'Bb5', 'Eb6', 'D6', 'C6', 'Bb5', 'A5', 'D5', 'Fs5', 'A5', 'D6', 'C6', 'Bb5', 'A5', 'G5',
+      'G5', 'Fs5', 'G5', 'A5', 'Bb5', 'A5', 'G5', 'Fs5', 'G5', 'D5', 'Bb4', 'D5', 'G5', null, 'G4', null,
+    ],
+    bass: [
+      'G2', 'G2', 'G2', 'G2', 'Fs2', 'Fs2', 'Fs2', 'Fs2', 'G2', 'G2', 'G2', 'G2', 'Eb3', 'Eb3', 'Eb3', 'Eb3',
+      'D3', 'D3', 'D3', 'D3', 'G2', 'G2', 'D3', 'D3', 'G2', 'G2', 'D3', 'D3', 'G2', 'G2', 'G2', 'G2',
+      'Eb3', 'Eb3', 'Eb3', 'Eb3', 'C3', 'C3', 'C3', 'C3', 'D3', 'D3', 'D3', 'D3', 'D3', 'D3', 'Fs2', 'G2',
+      'C3', 'D3', 'Eb3', 'C3', 'D3', 'D3', 'D3', 'D3', 'G2', 'D3', 'G2', 'D3', 'G2', null, 'G2', null,
+    ],
+  },
+
+  // 24. Vivaldi — The Four Seasons: Autumn (Joyful F Major Harvest Dance!)
+  'autumn-vivaldi': {
+    beatMs: 210,
+    melodyWave: 'triangle',
+    bassWave: 'sine',
+    melody: [
+      'A5', null, 'F5', 'A5', 'C6', null, 'Bb5', 'A5', 'G5', 'A5', 'Bb5', 'G5', 'A5', 'F5', 'C5', null,
+      'A5', null, 'F5', 'A5', 'C6', null, 'Bb5', 'A5', 'G5', 'F5', 'E5', 'D5', 'C5', null, null, null,
+      'G5', 'A5', 'Bb5', 'G5', 'A5', 'Bb5', 'C6', 'A5', 'Bb5', 'C6', 'D6', 'Bb5', 'C6', 'A5', 'F5', null,
+      'Bb5', 'A5', 'G5', 'F5', 'G5', 'A5', 'G5', 'E5', 'F5', 'C5', 'A4', 'C5', 'F5', null, null, null,
+    ],
+    bass: [
+      'F2', 'C3', 'F3', 'C3', 'F2', 'C3', 'F3', 'C3', 'C3', 'G3', 'C3', 'E3', 'F2', 'C3', 'F3', 'C3',
+      'F2', 'C3', 'F3', 'C3', 'F2', 'C3', 'F3', 'C3', 'G2', 'D3', 'G3', 'G2', 'C3', 'G3', 'C3', null,
+      'C3', 'G3', 'E3', 'C3', 'F2', 'C3', 'A3', 'F3', 'Bb2', 'F3', 'D3', 'Bb2', 'F2', 'C3', 'A3', 'F3',
+      'Bb2', 'F3', 'G2', 'D3', 'C3', 'G3', 'C3', 'Bb2', 'F2', 'C3', 'F2', 'C3', 'F2', null, null, null,
+    ],
+    harmony: [
+      'C5', null, 'A4', 'C5', 'F5', null, 'D5', 'C5', 'E5', 'F5', 'G5', 'E5', 'F5', 'C5', 'A4', null,
+      'C5', null, 'A4', 'C5', 'F5', null, 'D5', 'C5', 'B4', 'A4', 'G4', 'F4', 'E4', null, null, null,
+      'E5', 'F5', 'G5', 'E5', 'F5', 'G5', 'A5', 'F5', 'D5', 'E5', 'F5', 'D5', 'A5', 'F5', 'C5', null,
+      'D5', 'C5', 'Bb4', 'A4', 'Bb4', 'C5', 'Bb4', 'G4', 'A4', 'A4', 'F4', 'A4', 'A4', null, null, null,
     ],
   },
 };

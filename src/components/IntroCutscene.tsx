@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, FastForward } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { drawIntroCutscenePanel } from '../game/pixelArt';
 import type { PrincessAppearance } from '../game/types';
 import { PixelCanvas } from './PixelCanvas';
@@ -39,7 +39,16 @@ const PANELS = [
 export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComplete }) => {
   const [index, setIndex] = useState(0);
   const current = PANELS[index];
+  const isFirst = index === 0;
   const isLast = index === PANELS.length - 1;
+
+  const handlePrev = () => {
+    if (isFirst) {
+      onComplete();
+    } else {
+      setIndex((i) => i - 1);
+    }
+  };
 
   const handleNext = () => {
     if (isLast) {
@@ -54,6 +63,9 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') {
         e.preventDefault();
         handleNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handlePrev();
       } else if (e.key === 'Escape') {
         e.preventDefault();
         onComplete();
@@ -64,20 +76,12 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
   });
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-4 py-6 sm:px-6">
+    <main className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col items-center justify-center px-4 py-6 sm:px-6">
       <div className="pixel-frame w-full bg-[#261724] p-4 sm:p-6">
         <div className="flex items-center justify-between gap-4 pb-3">
           <span className="font-[family-name:var(--font-pixel)] text-xs text-[#F3CF7A]">
             {current.chapter}
           </span>
-          <button
-            type="button"
-            onClick={onComplete}
-            className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-bold text-[#CFAFB9] hover:text-[#FAF0E6]"
-          >
-            <FastForward className="h-3.5 w-3.5" aria-hidden="true" />
-            Skip Intro
-          </button>
         </div>
 
         <div className="border-2 border-[#0E070D] bg-[#1A0F18] p-2">
@@ -100,11 +104,24 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
         </div>
 
         <div className="mt-6 flex items-center justify-between gap-4 border-t-2 border-[#5E3B54]/60 pt-4">
-          <div className="flex items-center gap-2" aria-label={`Scene ${index + 1} of ${PANELS.length}`}>
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label={isFirst ? 'Return to Title' : 'Previous scene'}
+            title={isFirst ? 'Return to Title' : 'Previous scene'}
+            className="pixel-btn inline-flex h-11 w-12 items-center justify-center bg-[#3A2437] text-[#FAF0E6] hover:bg-[#4D3049] cursor-pointer"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <div
+            className="flex items-center gap-2.5"
+            aria-label={`Scene ${index + 1} of ${PANELS.length}`}
+          >
             {PANELS.map((_, i) => (
               <span
                 key={i}
-                className={`h-2.5 w-2.5 border border-[#0E070D] ${
+                className={`h-3 w-3 border border-[#0E070D] ${
                   i === index ? 'bg-[#F3CF7A]' : i < index ? 'bg-[#C46F8B]' : 'bg-[#3A2437]'
                 }`}
               />
@@ -114,10 +131,11 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
           <button
             type="button"
             onClick={handleNext}
-            className="pixel-btn inline-flex min-h-[46px] items-center gap-2 bg-[#F3CF7A] px-5 py-2.5 font-[family-name:var(--font-pixel)] text-sm text-[#1A0F18] hover:bg-[#F7DC94] whitespace-nowrap"
+            aria-label={isLast ? 'Return to Title' : 'Next scene'}
+            title={isLast ? 'Return to Title' : 'Next scene'}
+            className="pixel-btn inline-flex h-11 w-12 items-center justify-center bg-[#F3CF7A] text-[#1A0F18] hover:bg-[#F7DC94] cursor-pointer"
           >
-            {isLast ? 'Choose a Ball' : 'Next'}
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>

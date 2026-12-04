@@ -6,8 +6,10 @@ interface CustomNumpadProps {
   disabled: boolean;
   allowDecimal?: boolean;
   allowNegative?: boolean;
+  allowFraction?: boolean;
   onDigit: (digit: string) => void;
   onDecimal?: () => void;
+  onSlash?: () => void;
   onToggleSign?: () => void;
   onBackspace: () => void;
   onClear: () => void;
@@ -20,20 +22,33 @@ const ROWS = [
   ['1', '2', '3'],
 ];
 
+function isValidSubmittable(value: string): boolean {
+  if (!value || value === '-' || value === '.' || value === '-.' || value === '/') return false;
+  if (value.includes('/')) {
+    const parts = value.split('/');
+    if (parts.length !== 2) return false;
+    const [num, den] = parts;
+    if (!num || num === '-' || !den || Number(den) === 0) return false;
+  }
+  return true;
+}
+
 export const CustomNumpad: React.FC<CustomNumpadProps> = ({
   value,
   disabled,
   allowDecimal = false,
   allowNegative = false,
+  allowFraction = false,
   onDigit,
   onDecimal,
+  onSlash,
   onToggleSign,
   onBackspace,
   onClear,
   onSubmit,
 }) => {
-  const canSubmit =
-    !disabled && value.length > 0 && value !== '-' && value !== '.' && value !== '-.';
+  const canSubmit = !disabled && isValidSubmittable(value);
+  const slashDisabled = disabled || value.length === 0 || value === '-' || value.includes('/');
 
   return (
     <div className="flex h-full select-none flex-col gap-1.5 sm:gap-2" aria-label="Number pad">
@@ -50,7 +65,7 @@ export const CustomNumpad: React.FC<CustomNumpadProps> = ({
           </button>
         ))}
 
-        {/* Bottom numeric row adapts cleanly for integer vs decimal/signed stages */}
+        {/* Bottom numeric row adapts cleanly for integer, fraction, signed, or decimal stages */}
         {allowNegative && allowDecimal ? (
           <>
             <button
@@ -78,6 +93,66 @@ export const CustomNumpad: React.FC<CustomNumpadProps> = ({
               className="pixel-btn flex h-full w-full items-center justify-center bg-[#2B1928] text-xl font-bold text-[#F3CF7A] hover:bg-[#3A2236]"
             >
               .
+            </button>
+          </>
+        ) : allowFraction ? (
+          <>
+            <button
+              type="button"
+              disabled={slashDisabled}
+              onClick={onSlash}
+              aria-label="Fraction bar"
+              className="pixel-btn flex h-full w-full items-center justify-center bg-[#2B1928] text-xl font-bold text-[#68D391] hover:bg-[#3A2236]"
+            >
+              /
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onDigit('0')}
+              className="pixel-btn flex h-full w-full items-center justify-center bg-[#362233] font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#FAF0E6] tabular-nums hover:bg-[#462D42]"
+            >
+              0
+            </button>
+            <button
+              type="button"
+              disabled={disabled || value.length === 0}
+              onClick={onBackspace}
+              aria-label="Delete last character"
+              className="pixel-btn inline-flex h-full w-full items-center justify-center gap-1 bg-[#2B1928] text-xs font-bold text-[#CFAFB9] hover:bg-[#3A2236]"
+            >
+              <Delete className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Del
+            </button>
+          </>
+        ) : allowNegative ? (
+          <>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={onToggleSign}
+              aria-label="Toggle negative sign"
+              className="pixel-btn flex h-full w-full items-center justify-center bg-[#2B1928] text-base font-bold text-[#F2B8C9] hover:bg-[#3A2236]"
+            >
+              ±
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onDigit('0')}
+              className="pixel-btn flex h-full w-full items-center justify-center bg-[#362233] font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#FAF0E6] tabular-nums hover:bg-[#462D42]"
+            >
+              0
+            </button>
+            <button
+              type="button"
+              disabled={disabled || value.length === 0}
+              onClick={onBackspace}
+              aria-label="Delete last character"
+              className="pixel-btn inline-flex h-full w-full items-center justify-center gap-1 bg-[#2B1928] text-xs font-bold text-[#CFAFB9] hover:bg-[#3A2236]"
+            >
+              <Delete className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Del
             </button>
           </>
         ) : allowDecimal ? (
@@ -175,7 +250,7 @@ export const CustomNumpad: React.FC<CustomNumpadProps> = ({
             Answer
           </button>
         </div>
-      ) : allowDecimal ? (
+      ) : allowDecimal || allowFraction || allowNegative ? (
         <div className="grid h-10 landscape:h-9 sm:h-11 shrink-0 grid-cols-12 gap-1.5 sm:gap-2">
           <button
             type="button"

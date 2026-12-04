@@ -10,7 +10,7 @@ export type GameScreen =
 
 export type DanceDifficulty = 'adagio' | 'allegro';
 
-export type StageWingId = 'times-tables' | 'algebra' | 'geometry' | 'game-24';
+export type StageWingId = 'times-tables' | 'fractions' | 'algebra' | 'geometry' | 'game-24';
 
 export type StageThemeId =
   | 'tea-parlor'
@@ -21,6 +21,12 @@ export type StageThemeId =
 
 export type MusicTrackId =
   | 'royal-waltz'
+  | 'adagio-for-strings'
+  | 'vivaldi-a-minor'
+  | 'spring-vivaldi'
+  | 'summer-vivaldi'
+  | 'autumn-vivaldi'
+  | 'winter-vivaldi'
   | 'moonlight-sonata'
   | 'fur-elise'
   | 'canon-in-d'
@@ -28,8 +34,6 @@ export type MusicTrackId =
   | 'eine-kleine'
   | 'minuet-in-g'
   | 'toccata-fugue'
-  | 'spring-vivaldi'
-  | 'winter-vivaldi'
   | 'blue-danube'
   | 'swan-lake'
   | 'sugar-plum'
@@ -54,6 +58,10 @@ export type Game24Mode = 'classic' | 'possible-only';
 
 export type QuestionBankKind =
   | 'times-tables'
+  | 'fractions-add-sub'
+  | 'fractions-mul'
+  | 'fractions-div'
+  | 'fractions-algebra'
   | 'linear-basic'
   | 'linear-advanced'
   | 'basic-geometry'
@@ -132,6 +140,7 @@ export interface StageDefinition {
   usesQuestionPanel?: boolean;
   allowDecimal?: boolean;
   allowNegative?: boolean;
+  allowFraction?: boolean;
   calculatorRecommended?: boolean;
 }
 

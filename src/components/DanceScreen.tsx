@@ -35,7 +35,7 @@ interface DanceScreenProps {
 const MAX_MISTAKES = 3;
 const FLEE_MS = 650;
 const AUTOSKIP_MS = 640;
-const MISTAKE_FLASH_MS = 1200;
+const MISTAKE_FLASH_MS = 3000;
 
 export const DanceScreen: React.FC<DanceScreenProps> = ({
   stage,
@@ -47,12 +47,14 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
   onExit,
 }) => {
   const engineRef = useRef<MathProblemProvider>(createProblemProviderForStage(stage));
+  const usedBoastsRef = useRef<Set<string>>(new Set());
   const usesQuestionPanel = Boolean(stage.usesQuestionPanel);
+  const isTimesTables = stage.wingId === 'times-tables';
 
   const [suitorsRemaining, setSuitorsRemaining] = useState(stage.suitorCount);
   const [suitorIndex, setSuitorIndex] = useState(1);
   const [currentSuitor, setCurrentSuitor] = useState<SuitorProfile>(() =>
-    generateProceduralSuitor(1)
+    generateProceduralSuitor(1, usedBoastsRef.current)
   );
   const [currentProblem, setCurrentProblem] = useState<MathProblem>(() =>
     engineRef.current.nextProblem()
@@ -210,7 +212,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
       phaseElapsedMsRef.current = 0;
       setSuitorsRemaining(remainingCount);
       setSuitorIndex(nextIdx);
-      setCurrentSuitor(generateProceduralSuitor(nextIdx));
+      setCurrentSuitor(generateProceduralSuitor(nextIdx, usedBoastsRef.current));
       setCurrentProblem(engineRef.current.nextProblem());
       setInputBuffer('');
       setAnswerResult(null);
@@ -310,8 +312,8 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
           const pct = Math.max(0, Math.min(100, (elapsedMsRef.current / stage.suitorThinkMs) * 100));
           setSuitorProgress(pct);
 
-          // Adagio-only 1-heart helper dancer whispers the answer after 15 seconds (only if guests are still present!)
-          if (s.auraLevel === 2 || scatterProgressRef.current >= 0.25) {
+          // Times-tables Adagio-only 1-heart helper dancer whispers the answer after 15 seconds (only if guests are still present!)
+          if (!isTimesTables || s.auraLevel === 2 || scatterProgressRef.current >= 0.25) {
             setShowHelperHint(false);
           } else if (stage.difficulty === 'adagio' && s.mistakes === 2 && elapsedMsRef.current >= 15000) {
             setShowHelperHint(true);
@@ -338,7 +340,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [stage.difficulty, stage.suitorThinkMs]);
+  }, [isTimesTables, stage.difficulty, stage.suitorThinkMs]);
 
   // Debug shortcut: double left-click on princess -> increase Aura level & reset prince timer to 0
   const handleCanvasDoubleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -380,6 +382,17 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
       return prev === '' || prev === '-' ? `${prev}0.` : `${prev}.`;
     });
   }, [stage.allowDecimal]);
+
+  const handleSlash = useCallback(() => {
+    if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused || !stage.allowFraction) {
+      return;
+    }
+    audioEngine.playKeyClick();
+    setInputBuffer((prev) => {
+      if (prev.length === 0 || prev === '-' || prev.includes('/') || prev.length >= 6) return prev;
+      return `${prev}/`;
+    });
+  }, [stage.allowFraction]);
 
   const handleToggleSign = useCallback(() => {
     if (stateRef.current.phase !== 'waltzing' || stateRef.current.paused || !stage.allowNegative) {
@@ -482,7 +495,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
         const shouldAutoSkipNext = isFast && nextAuraLevel >= 1 && remainingAfterSolved >= 1;
 
         if (shouldAutoSkipNext) {
-          const skippedSuitor = generateProceduralSuitor(nextSuitorIdx);
+          const skippedSuitor = generateProceduralSuitor(nextSuitorIdx, usedBoastsRef.current);
           const nextSkippedTotal = stateRef.current.suitorsSkipped + 1;
           phaseElapsedMsRef.current = 0;
           setSuitorsRemaining(remainingAfterSolved);
@@ -545,6 +558,10 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
         e.preventDefault();
         if (usesQuestionPanel && showingQuestion) setShowingQuestion(false);
         handleDecimal();
+      } else if (e.key === '/' && stage.allowFraction) {
+        e.preventDefault();
+        if (usesQuestionPanel && showingQuestion) setShowingQuestion(false);
+        handleSlash();
       } else if (e.key === '-' && stage.allowNegative) {
         e.preventDefault();
         handleToggleSign();
@@ -562,10 +579,12 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
     handleBackspace,
     handleDecimal,
     handleDigit,
+    handleSlash,
     handleSubmit,
     handleToggleSign,
     showingQuestion,
     stage.allowDecimal,
+    stage.allowFraction,
     stage.allowNegative,
     usesQuestionPanel,
   ]);
@@ -690,8 +709,8 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 })}
               </div>
 
-              {/* Adagio 1-Heart Helpful Background Dancer Speech Bubble (hidden when Aura Level 2 clears the floor) */}
-              {showHelperHint && auraLevel < 2 && phase === 'waltzing' && stage.difficulty === 'adagio' && (
+              {/* Times Tables Adagio 1-Heart Helpful Background Dancer Speech Bubble (hidden when Aura Level 2 clears the floor) */}
+              {isTimesTables && showHelperHint && auraLevel < 2 && phase === 'waltzing' && stage.difficulty === 'adagio' && (
                 <div
                   role="status"
                   className="pointer-events-none absolute top-[18%] left-[8%] max-w-[65%] border-2 border-[#0E070D] bg-[#FAF0E6] px-2 py-1 text-[10px] sm:text-xs font-extrabold text-[#1A0F18] shadow-[2px_2px_0_#0E070D]"
@@ -868,8 +887,10 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 disabled={phase !== 'waltzing' || paused}
                 allowDecimal={Boolean(stage.allowDecimal)}
                 allowNegative={Boolean(stage.allowNegative)}
+                allowFraction={Boolean(stage.allowFraction)}
                 onDigit={handleDigit}
                 onDecimal={handleDecimal}
+                onSlash={handleSlash}
                 onToggleSign={handleToggleSign}
                 onBackspace={handleBackspace}
                 onClear={handleClear}

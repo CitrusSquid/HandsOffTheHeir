@@ -71,23 +71,126 @@ export function formatRational(r: Rational): string {
   return `${r.n}/${r.d}`;
 }
 
+type AstOp = 'num' | '+' | '-' | '×' | '÷';
+
 interface SolverNode {
   val: Rational;
-  expr: string;
+  op: AstOp;
+  num?: number;
+  left?: SolverNode;
+  right?: SolverNode;
+  hasFracStep: boolean;
+  hasNegStep: boolean;
+  divCount: number;
+  subCount: number;
+}
+
+function opPrecedence(op: AstOp): number {
+  if (op === 'num') return 3;
+  if (op === '×' || op === '÷') return 2;
+  return 1;
+}
+
+/**
+ * Renders a SolverNode into a properly-bracketed BODMAS expression using the
+ * minimum number of bracket pairs required to preserve exact evaluation order.
+ */
+function formatMinimalAst(node: SolverNode): { text: string; bracketPairs: number } {
+  if (node.op === 'num') {
+    return { text: String(node.num ?? node.val.n), bracketPairs: 0 };
+  }
+
+  const leftNode = node.left!;
+  const rightNode = node.right!;
+  const leftFmt = formatMinimalAst(leftNode);
+  const rightFmt = formatMinimalAst(rightNode);
+
+  const myPrec = opPrecedence(node.op);
+  const leftPrec = opPrecedence(leftNode.op);
+  const rightPrec = opPrecedence(rightNode.op);
+
+  const needLeftParens = leftPrec < myPrec;
+  const needRightParens =
+    rightPrec < myPrec ||
+    (rightPrec === myPrec && (node.op === '-' || node.op === '÷'));
+
+  const leftStr = needLeftParens ? `(${leftFmt.text})` : leftFmt.text;
+  const rightStr = needRightParens ? `(${rightFmt.text})` : rightFmt.text;
+  const opDisplay = node.op === '-' ? '−' : node.op;
+
+  return {
+    text: `${leftStr} ${opDisplay} ${rightStr}`,
+    bracketPairs:
+      leftFmt.bracketPairs +
+      rightFmt.bracketPairs +
+      (needLeftParens ? 1 : 0) +
+      (needRightParens ? 1 : 0),
+  };
+}
+
+function makeCombinedNode(
+  a: SolverNode,
+  op: '+' | '-' | '×' | '÷',
+  b: SolverNode
+): SolverNode | null {
+  const val = applyRationalOp(a.val, op, b.val);
+  if (!val) return null;
+  return {
+    val,
+    op,
+    left: a,
+    right: b,
+    hasFracStep: a.hasFracStep || b.hasFracStep || val.d !== 1,
+    hasNegStep: a.hasNegStep || b.hasNegStep || val.n < 0,
+    divCount: a.divCount + b.divCount + (op === '÷' ? 1 : 0),
+    subCount: a.subCount + b.subCount + (op === '-' ? 1 : 0),
+  };
 }
 
 /**
  * Exact rational solver for the 24 card game over +, -, ×, ÷.
+ * Searches solutions and returns the simplest valid BODMAS expression
+ * with the fewest bracket pairs (all brackets properly closed).
  */
 export function solve24(nums: number[]): string | null {
   const initial: SolverNode[] = nums.map((n) => ({
     val: makeRational(n, 1),
-    expr: String(n),
+    op: 'num',
+    num: n,
+    hasFracStep: false,
+    hasNegStep: false,
+    divCount: 0,
+    subCount: 0,
   }));
 
-  function search(nodes: SolverNode[]): string | null {
+  let bestExpr: string | null = null;
+  let bestScore = Number.POSITIVE_INFINITY;
+
+  function scoreCandidate(node: SolverNode, bracketPairs: number, textLen: number): number {
+    // Primary: fewest bracket pairs (huge weight so minimal brackets always win)
+    // Secondary: avoid fractional or negative intermediate steps
+    // Tertiary: prefer simpler operations (+, × over −, ÷) and shorter length
+    return (
+      bracketPairs * 100000 +
+      (node.hasFracStep ? 10000 : 0) +
+      (node.hasNegStep ? 5000 : 0) +
+      node.divCount * 400 +
+      node.subCount * 100 +
+      textLen
+    );
+  }
+
+  function search(nodes: SolverNode[]): void {
     if (nodes.length === 1) {
-      return isTwentyFour(nodes[0].val) ? nodes[0].expr : null;
+      if (isTwentyFour(nodes[0].val)) {
+        const formatted = formatMinimalAst(nodes[0]);
+        const s = scoreCandidate(nodes[0], formatted.bracketPairs, formatted.text.length);
+        if (s < bestScore) {
+          bestScore = s;
+          bestExpr = formatted.text;
+        }
+      }
+      return;
     }
 
     for (let i = 0; i < nodes.length; i++) {
@@ -99,28 +202,27 @@ export function solve24(nums: number[]): string | null {
           if (k !== i && k !== j) rest.push(nodes[k]);
         }
 
-        const ops: Array<{ val: Rational | null; expr: string }> = [
-          { val: applyRationalOp(a.val, '+', b.val), expr: `(${a.expr} + ${b.expr})` },
-          { val: applyRationalOp(a.val, '×', b.val), expr: `(${a.expr} × ${b.expr})` },
-          { val: applyRationalOp(a.val, '-', b.val), expr: `(${a.expr} - ${b.expr})` },
-          { val: applyRationalOp(b.val, '-', a.val), expr: `(${b.expr} - ${a.expr})` },
-          { val: applyRationalOp(a.val, '÷', b.val), expr: `(${a.expr} ÷ ${b.expr})` },
-          { val: applyRationalOp(b.val, '÷', a.val), expr: `(${b.expr} ÷ ${a.expr})` },
+        const candidates: Array<SolverNode | null> = [
+          makeCombinedNode(a, '+', b),
+          makeCombinedNode(a, '×', b),
+          makeCombinedNode(a, '-', b),
+          makeCombinedNode(b, '-', a),
+          makeCombinedNode(a, '÷', b),
+          makeCombinedNode(b, '÷', a),
         ];
 
-        for (const candidate of ops) {
-          if (!candidate.val) continue;
-          const found = search([...rest, { val: candidate.val, expr: candidate.expr }]);
-          if (found) return found;
+        for (const cand of candidates) {
+          if (!cand) continue;
+          search([...rest, cand]);
+          // Early exit if we already found an optimal 0-bracket, clean all-+ / × solution
+          if (bestScore < 50) return;
         }
       }
     }
-    return null;
   }
 
-  const raw = search(initial);
-  if (!raw) return null;
-  return raw.startsWith('(') && raw.endsWith(')') ? raw.slice(1, -1) : raw;
+  search(initial);
+  return bestExpr;
 }
 
 const SUITS: CardSuit[] = ['♠', '♥', '♦', '♣'];
@@ -254,8 +356,27 @@ export function evaluateEquation24(
     displayValue: null,
   };
 
-  const tokens = tokenize24(expression);
-  if (!tokens || tokens.length === 0) return empty;
+  const rawTokens = tokenize24(expression);
+  if (!rawTokens || rawTokens.length === 0) return empty;
+
+  // Silently append implied closing bracket(s) at the very end when evaluating
+  // so prompts like "(6-2)*(2*3" complete naturally without modifying user input.
+  let openDepth = 0;
+  let validNesting = true;
+  for (const t of rawTokens) {
+    if (t.kind === 'lparen') openDepth++;
+    else if (t.kind === 'rparen') {
+      openDepth--;
+      if (openDepth < 0) {
+        validNesting = false;
+        break;
+      }
+    }
+  }
+  const tokens: Tok[] =
+    validNesting && openDepth > 0
+      ? [...rawTokens, ...Array.from({ length: openDepth }, (): Tok => ({ kind: 'rparen' }))]
+      : rawTokens;
 
   const numbersUsed: number[] = [];
   for (const t of tokens) {

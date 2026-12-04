@@ -46,7 +46,7 @@ interface Game24ScreenProps {
 const MAX_MISTAKES = 3;
 const FLEE_MS = 650;
 const AUTOSKIP_MS = 640;
-const MISTAKE_FLASH_MS = 1600;
+const MISTAKE_FLASH_MS = 5000;
 
 type TokenKind = 'card' | 'op';
 
@@ -67,11 +67,12 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
   onExit,
 }) => {
   const mode = stage.game24Mode ?? 'classic';
+  const usedBoastsRef = useRef<Set<string>>(new Set());
 
   const [suitorsRemaining, setSuitorsRemaining] = useState(stage.suitorCount);
   const [suitorIndex, setSuitorIndex] = useState(1);
   const [currentSuitor, setCurrentSuitor] = useState<SuitorProfile>(() =>
-    generateProceduralSuitor(1)
+    generateProceduralSuitor(1, usedBoastsRef.current)
   );
   const [hand, setHand] = useState<Hand24>(() => dealHand24(mode, 1));
   const [tokens, setTokens] = useState<EquationToken[]>([]);
@@ -82,7 +83,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     text: string;
   } | null>(null);
   const [auraOverlayText, setAuraOverlayText] = useState<string | null>(null);
-  const [showHelperHint, setShowHelperHint] = useState(false);
 
   const [mistakes, setMistakes] = useState(0);
   const [streakCount, setStreakCount] = useState(0);
@@ -188,7 +188,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
     setTokens([]);
     setRawTyped('');
     setStageResult(null);
-    setShowHelperHint(false);
   }, [mode]);
 
   const concludeDance = useCallback(
@@ -266,7 +265,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
       phaseElapsedMsRef.current = 0;
       setSuitorsRemaining(remainingCount);
       setSuitorIndex(nextIdx);
-      setCurrentSuitor(generateProceduralSuitor(nextIdx));
+      setCurrentSuitor(generateProceduralSuitor(nextIdx, usedBoastsRef.current));
       dealFreshHand();
       setAuraOverlayText(null);
       setSuitorProgress(0);
@@ -294,7 +293,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
       setFastStreak(0);
       setAuraLevel(0);
       setAuraOverlayText(null);
-      setShowHelperHint(false);
       setStageResult({ status: 'wrong', text: message });
       setPhase('mistake-flash');
       setPhaseProgress(0);
@@ -376,7 +374,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
 
       setAuraLevel(nextAuraLevel);
       setFastStreak(nextFastStreak);
-      setShowHelperHint(false);
       setStageResult({ status: 'correct', text: winLabel });
 
       phaseElapsedMsRef.current = 0;
@@ -406,7 +403,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
 
         const shouldAutoSkipNext = isFast && nextAuraLevel >= 1 && remainingAfterSolved >= 1;
         if (shouldAutoSkipNext) {
-          const skippedSuitor = generateProceduralSuitor(nextSuitorIdx);
+          const skippedSuitor = generateProceduralSuitor(nextSuitorIdx, usedBoastsRef.current);
           const nextSkippedTotal = stateRef.current.suitorsSkipped + 1;
           phaseElapsedMsRef.current = 0;
           setSuitorsRemaining(remainingAfterSolved);
@@ -479,13 +476,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
           const pct = Math.max(0, Math.min(100, (elapsedMsRef.current / stage.suitorThinkMs) * 100));
           setSuitorProgress(pct);
 
-          // Adagio-only 1-heart helper dancer whispers the solution after 15 seconds (only if guests are still present!)
-          if (s.auraLevel === 2 || scatterProgressRef.current >= 0.25) {
-            setShowHelperHint(false);
-          } else if (stage.difficulty === 'adagio' && s.mistakes === 2 && elapsedMsRef.current >= 15000) {
-            setShowHelperHint(true);
-          }
-
           if (pct >= 100) {
             const h = s.hand;
             const note = h.solvable ? `${h.sampleSolution} = 24` : 'Impossible!';
@@ -523,9 +513,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
       const current = stateRef.current.auraLevel;
       const nextLevel = (current < 2 ? current + 1 : 2) as 0 | 1 | 2;
       setAuraLevel(nextLevel);
-      if (nextLevel === 2) {
-        setShowHelperHint(false);
-      }
       if (nextLevel >= 1) {
         audioEngine.playAuraLevelUp(nextLevel === 2 ? 2 : 1);
       }
@@ -729,20 +716,6 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                   );
                 })}
               </div>
-
-              {/* Adagio 1-Heart Helpful Background Dancer Speech Bubble (hidden when Aura Level 2 clears the floor) */}
-              {showHelperHint && auraLevel < 2 && phase === 'waltzing' && stage.difficulty === 'adagio' && (
-                <div
-                  role="status"
-                  className="pointer-events-none absolute top-[18%] left-[8%] max-w-[78%] border-2 border-[#0E070D] bg-[#FAF0E6] px-2 py-1 text-[10px] sm:text-xs font-extrabold text-[#1A0F18] shadow-[2px_2px_0_#0E070D]"
-                >
-                  Psst… {hand.solvable ? hand.sampleSolution : 'Impossible!'}
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1.5 left-4 h-2.5 w-2.5 rotate-45 border-r-2 border-b-2 border-[#0E070D] bg-[#FAF0E6]"
-                  />
-                </div>
-              )}
 
               {auraOverlayText && (
                 <div

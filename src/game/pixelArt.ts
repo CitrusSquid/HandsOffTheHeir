@@ -1054,20 +1054,6 @@ export function drawTitleScene(
   const pX = 64;
   const pY = 58;
 
-  // Floating crisp pixel math sparks near her (purely visual!)
-  const floatA = Math.round(Math.sin(frame * 0.08) * 2);
-  const floatB = Math.round(Math.cos(frame * 0.08) * 2);
-  px(ctx, 42, 40 + floatA, 2, 2, GOLD_BRIGHT);
-  px(ctx, 46, 40 + floatA, 2, 2, GOLD_BRIGHT);
-  px(ctx, 44, 42 + floatA, 2, 2, '#FFFFFF');
-  px(ctx, 42, 44 + floatA, 2, 2, GOLD_BRIGHT);
-  px(ctx, 46, 44 + floatA, 2, 2, GOLD_BRIGHT);
-  px(ctx, 84, 44 + floatB, 2, 6, ROSE_LIGHT);
-  px(ctx, 82, 46 + floatB, 6, 2, ROSE_LIGHT);
-  px(ctx, 84, 46 + floatB, 2, 2, '#FFFFFF');
-  px(ctx, 76, 34 - floatA, 6, 2, GOLD_BRIGHT);
-  px(ctx, 76, 38 - floatA, 6, 2, GOLD_BRIGHT);
-
   const pBob = Math.sin(frame * 0.09) > 0.35 ? -1 : 0;
   drawPrincessFront(ctx, pX, pY, appearance, {
     mood: 'confident',
@@ -1407,6 +1393,60 @@ export function drawDanceScene(
   }
 }
 
+// Metallic 24k Gold Palette & Helpers for unmistakable gleaming bullion ingots & coins
+const GOLD_SPEC = '#FFFBE0';
+const GOLD_24K = '#FFE135';
+const GOLD_FACE = '#F0AE19';
+const GOLD_SIDE = '#B8720C';
+const GOLD_DEEP = '#6E3E05';
+
+function drawGoldBar(ctx: CanvasRenderingContext2D, x: number, y: number, w = 16, h = 7) {
+  // Crisp dark outline trapezoidal ingot silhouette
+  px(ctx, x + 2, y, w - 4, 1, INK);
+  px(ctx, x + 1, y + 1, w - 2, h - 2, INK);
+  px(ctx, x, y + h - 2, w, 2, INK);
+
+  // Gleaming sloped top face (bright 24k yellow-gold + white specular ridge)
+  px(ctx, x + 2, y + 1, w - 4, 2, GOLD_24K);
+  px(ctx, x + 3, y + 1, Math.max(2, w - 8), 1, GOLD_SPEC);
+
+  // Sloped angled front face (warm metallic amber-gold + embossed glint)
+  px(ctx, x + 1, y + 3, w - 2, Math.max(1, h - 4), GOLD_FACE);
+  // Diagonal metallic sheen across the ingot
+  px(ctx, x + 4, y + 2, 2, 1, GOLD_SPEC);
+  px(ctx, x + 3, y + 3, 2, Math.max(1, h - 5), GOLD_24K);
+  // Right shaded bevel + deep base shadow
+  px(ctx, x + w - 4, y + 2, 2, Math.max(1, h - 3), GOLD_SIDE);
+  px(ctx, x + 1, y + h - 2, w - 2, 1, GOLD_DEEP);
+}
+
+function drawGoldCoin(ctx: CanvasRenderingContext2D, x: number, y: number) {
+  px(ctx, x + 1, y, 3, 1, INK);
+  px(ctx, x, y + 1, 5, 2, INK);
+  px(ctx, x + 1, y + 3, 3, 1, INK);
+  px(ctx, x + 1, y + 1, 3, 2, GOLD_24K);
+  px(ctx, x + 1, y + 1, 2, 1, GOLD_SPEC);
+  px(ctx, x + 2, y + 2, 2, 1, GOLD_FACE);
+}
+
+function drawGoldPyramid(
+  ctx: CanvasRenderingContext2D,
+  baseX: number,
+  baseY: number,
+  rows: number,
+  barW = 15,
+  barH = 7
+) {
+  for (let r = 0; r < rows; r++) {
+    const count = rows - r;
+    const rowY = baseY - r * (barH - 1);
+    const startX = baseX + Math.round((r * (barW - 1)) / 2);
+    for (let c = 0; c < count; c++) {
+      drawGoldBar(ctx, startX + c * (barW - 1), rowY, barW, barH);
+    }
+  }
+}
+
 /**
  * 4-PANEL PIXEL ART INTRO CUTSCENE (176x104)
  */
@@ -1419,30 +1459,161 @@ export function drawIntroCutscenePanel(
   const W = 176;
   const H = 104;
 
-  px(ctx, 0, 0, W, H, '#251422');
-  px(ctx, 0, 72, W, 32, '#351F30');
-  px(ctx, 0, 71, W, 2, INK);
-
   if (panelIndex === 0) {
-    px(ctx, 0, 0, W, 71, '#231320');
-    px(ctx, 50, 8, 76, 63, '#341D2F');
-    px(ctx, 50, 8, 76, 2, GOLD_MID);
-    for (const cx of [12, 134]) {
-      px(ctx, cx, 56, 30, 18, INK);
-      px(ctx, cx + 2, 58, 26, 14, '#7E4A28');
-      px(ctx, cx + 2, 62, 26, 3, GOLD_MID);
-      px(ctx, cx + 5, 52, 20, 6, GOLD_BRIGHT);
-      px(ctx, cx + 8, 49, 14, 4, GOLD_MID);
-      if (Math.floor(frame / 12) % 2 === 0) {
-        drawSparkle(ctx, cx + 14, 46, '#FFFFFF');
+    // Panel 1: Luminous Royal Treasury Hall (bright sapphire stained-glass, cream marble, crimson rug & gleaming 24k gold!)
+    px(ctx, 0, 0, W, 72, '#2B4A6E'); // royal sapphire-blue fresco wall
+    // Wainscoting & marble paneling
+    px(ctx, 0, 50, W, 22, '#DFD2C5');
+    px(ctx, 0, 49, W, 2, GOLD_24K);
+    px(ctx, 0, 51, W, 1, GOLD_SIDE);
+    for (let pxCol = 0; pxCol < W; pxCol += 22) {
+      px(ctx, pxCol + 2, 54, 18, 14, '#CBBAA9');
+      px(ctx, pxCol + 3, 55, 16, 12, '#E9DDD1');
+    }
+
+    // Two tall arched stained-glass palace windows with bright sky light
+    for (const wx of [18, 130]) {
+      px(ctx, wx - 2, 8, 32, 38, GOLD_SIDE);
+      px(ctx, wx - 1, 9, 30, 36, GOLD_24K);
+      px(ctx, wx, 10, 28, 34, '#6EC5F5');
+      px(ctx, wx + 2, 12, 24, 18, '#B6E6FF');
+      // Window mullions & stained-glass rosette
+      px(ctx, wx + 13, 10, 2, 34, GOLD_SIDE);
+      px(ctx, wx, 24, 28, 2, GOLD_SIDE);
+      px(ctx, wx + 10, 14, 8, 8, '#F6C65B');
+      px(ctx, wx + 12, 16, 4, 4, '#FFFBE0');
+    }
+
+    // Grand central ivory arch with crimson velvet drapes framing the princess
+    px(ctx, 56, 4, 64, 68, '#EDE2D6');
+    px(ctx, 58, 6, 60, 66, '#C8B6A6');
+    px(ctx, 62, 10, 52, 62, '#1E3554');
+    // Royal crimson velvet drapes on left and right of arch
+    px(ctx, 62, 10, 10, 56, '#8F2243');
+    px(ctx, 64, 10, 4, 54, '#B9355D');
+    px(ctx, 71, 10, 1, 56, GOLD_24K);
+    px(ctx, 104, 10, 10, 56, '#8F2243');
+    px(ctx, 108, 10, 4, 54, '#B9355D');
+    px(ctx, 104, 10, 1, 56, GOLD_24K);
+    // Warm sunlit skylight strip inside arch
+    px(ctx, 74, 12, 28, 34, '#4C8EC4');
+    px(ctx, 78, 15, 20, 22, '#9AD7FA');
+
+    // Polished cream & rose-marble checkered floor
+    px(ctx, 0, 71, W, 2, INK);
+    for (let fy = 73; fy < H; fy += 8) {
+      for (let fx = 0; fx < W; fx += 12) {
+        const even = (Math.floor(fx / 12) + Math.floor((fy - 73) / 8)) % 2 === 0;
+        px(ctx, fx, fy, 12, 8, even ? '#EFE4D8' : '#C9B1BE');
       }
     }
+    // Royal crimson carpet runner with 24k gold trim
+    px(ctx, 60, 73, 56, 31, '#8D2345');
+    px(ctx, 62, 73, 2, 31, GOLD_24K);
+    px(ctx, 112, 73, 2, 31, GOLD_24K);
+
+    // Left & Right overflowing treasure chests + unmistakable stacked 24k gold bullion bars & coins!
+    for (const cx of [8, 134]) {
+      // Ornate open treasure chest behind gold stacks
+      px(ctx, cx + 2, 54, 30, 19, INK);
+      px(ctx, cx + 3, 55, 28, 17, '#7A3E1D');
+      px(ctx, cx + 3, 61, 28, 3, GOLD_FACE);
+      px(ctx, cx + 3, 61, 28, 1, GOLD_24K);
+      px(ctx, cx + 15, 59, 4, 6, GOLD_24K);
+      px(ctx, cx + 16, 61, 2, 2, INK);
+      // Overflowing 24k gold coins & jewels spilling from lid
+      drawGoldCoin(ctx, cx + 5, 51);
+      drawGoldCoin(ctx, cx + 10, 49);
+      drawGoldCoin(ctx, cx + 15, 48);
+      drawGoldCoin(ctx, cx + 20, 49);
+      drawGoldCoin(ctx, cx + 24, 51);
+      drawGoldCoin(ctx, cx + 8, 52);
+      drawGoldCoin(ctx, cx + 18, 52);
+      px(ctx, cx + 13, 51, 3, 2, '#FF3E75'); // ruby
+      px(ctx, cx + 21, 52, 3, 2, '#5EE6FF'); // diamond
+    }
+
+    // Gleaming stacked 3D 24k Gold Bullion Pyramids on the marble floor!
+    drawGoldPyramid(ctx, 8, 86, 3, 14, 7);
+    drawGoldPyramid(ctx, 126, 86, 3, 14, 7);
+    // Scattered stamped 24k coins in foreground
+    drawGoldCoin(ctx, 48, 90);
+    drawGoldCoin(ctx, 53, 94);
+    drawGoldCoin(ctx, 120, 91);
+    drawGoldCoin(ctx, 115, 95);
+
+    // Princess standing happily amidst her dazzling treasury
     drawPrincessFront(ctx, 88, 36, appearance, {
       mood: 'happy',
       bob: Math.sin(frame * 0.1) > 0 ? -1 : 0,
     });
+
+    // Animated metallic glints on the gold bars & coins
+    const glintSpots = [
+      [18, 72],
+      [34, 80],
+      [138, 72],
+      [152, 82],
+      [22, 47],
+      [148, 47],
+    ];
+    glintSpots.forEach(([sx, sy], i) => {
+      if (Math.floor(frame / 8 + i) % 2 === 0) {
+        drawSparkle(ctx, sx, sy, '#FFFFFF', i % 2 === 0);
+      }
+    });
   } else if (panelIndex === 1) {
-    px(ctx, 0, 0, W, 71, '#291524');
+    // Panel 2: Bright Aristocratic Royal Salon (emerald/teal paneling, sunlit sky windows, cream marble & chandelier)
+    px(ctx, 0, 0, W, 72, '#2B5B63'); // rich emerald-teal royal wallpaper
+    // Delicate vertical wallpaper stripes
+    for (let sx = 0; sx < W; sx += 8) {
+      px(ctx, sx, 0, 3, 52, '#346B73');
+    }
+    // Ivory & gold dado rail / wainscoting
+    px(ctx, 0, 50, W, 22, '#E8DDD0');
+    px(ctx, 0, 49, W, 2, GOLD_24K);
+    px(ctx, 0, 51, W, 1, GOLD_SIDE);
+    for (let wx = 4; wx < W; wx += 22) {
+      px(ctx, wx, 54, 18, 14, '#D5C6B6');
+      px(ctx, wx + 1, 55, 16, 12, '#F2E8DC');
+    }
+
+    // Two bright arched daylight palace windows behind King & Queen
+    for (const wx of [12, 134]) {
+      px(ctx, wx - 2, 8, 32, 38, '#F2E8DC');
+      px(ctx, wx, 10, 28, 34, '#79C9F5');
+      px(ctx, wx + 2, 12, 24, 16, '#C4ECFF');
+      px(ctx, wx + 13, 10, 2, 34, '#F2E8DC');
+      px(ctx, wx, 25, 28, 2, '#F2E8DC');
+      // Crimson velvet window curtains
+      px(ctx, wx - 2, 8, 6, 38, '#962848');
+      px(ctx, wx + 26, 8, 6, 38, '#962848');
+      px(ctx, wx - 2, 7, 34, 4, GOLD_24K);
+    }
+
+    // Gilded chandelier hanging in center top
+    px(ctx, 87, 0, 2, 9, GOLD_SIDE);
+    px(ctx, 76, 9, 24, 2, GOLD_24K);
+    px(ctx, 80, 11, 16, 2, GOLD_FACE);
+    for (const cx of [77, 87, 97]) {
+      px(ctx, cx, 6, 2, 3, '#FFFBE0');
+      if ((frame + cx) % 10 < 7) px(ctx, cx, 4, 2, 2, GOLD_24K);
+    }
+
+    // Warm cream & sky-slate checkered marble floor + royal blue carpet
+    px(ctx, 0, 71, W, 2, INK);
+    for (let fy = 73; fy < H; fy += 8) {
+      for (let fx = 0; fx < W; fx += 12) {
+        const even = (Math.floor(fx / 12) + Math.floor((fy - 73) / 8)) % 2 === 0;
+        px(ctx, fx, fy, 12, 8, even ? '#F0E6D8' : '#C5CFD4');
+      }
+    }
+    px(ctx, 26, 77, 124, 22, '#2B4C7E');
+    px(ctx, 28, 79, 120, 18, '#3B64A1');
+    px(ctx, 27, 78, 122, 1, GOLD_24K);
+    px(ctx, 27, 97, 122, 1, GOLD_24K);
+
+    // King (left)
     const king: SuitorProfile = {
       id: 'king',
       title: 'King',
@@ -1450,31 +1621,35 @@ export function drawIntroCutscenePanel(
       boast: '',
       coatColor: '#8B3A57',
       coatShade: '#5C2238',
-      sashColor: GOLD_BRIGHT,
+      sashColor: GOLD_24K,
       hairColor: '#CFC6C0',
       skinTone: '#F3C9AC',
       skinShadow: '#D39E7E',
       hasMonocle: false,
       hasMustache: true,
     };
-    drawSuitorFront(ctx, 46, 34, king, { pose: 'groom' });
-    px(ctx, 41, 30, 10, 4, GOLD_BRIGHT);
-    px(ctx, 42, 28, 2, 2, GOLD_BRIGHT);
-    px(ctx, 45, 27, 2, 3, GOLD_BRIGHT);
-    px(ctx, 48, 28, 2, 2, GOLD_BRIGHT);
+    drawSuitorFront(ctx, 44, 34, king, { pose: 'groom' });
+    px(ctx, 39, 30, 10, 4, GOLD_24K);
+    px(ctx, 40, 28, 2, 2, GOLD_24K);
+    px(ctx, 43, 27, 2, 3, GOLD_24K);
+    px(ctx, 46, 28, 2, 2, GOLD_24K);
 
+    // Royal Matchmaking Scroll in center
     px(ctx, 72, 26, 32, 42, INK);
     px(ctx, 74, 28, 28, 38, CREAM);
-    px(ctx, 70, 24, 36, 4, GOLD_MID);
-    px(ctx, 70, 66, 36, 4, GOLD_MID);
+    px(ctx, 70, 24, 36, 4, GOLD_FACE);
+    px(ctx, 71, 24, 34, 1, GOLD_24K);
+    px(ctx, 70, 66, 36, 4, GOLD_FACE);
+    px(ctx, 71, 66, 34, 1, GOLD_24K);
     drawHeart(ctx, 84, 34, ROSE_DARK);
     px(ctx, 78, 44, 20, 2, INK);
     px(ctx, 78, 49, 16, 2, INK);
-    px(ctx, 78, 54, 18, 2, GOLD_DARK);
+    px(ctx, 78, 54, 18, 2, GOLD_SIDE);
 
+    // Queen (right)
     drawPrincessFront(
       ctx,
-      130,
+      132,
       34,
       {
         skinToneId: appearance.skinToneId,
@@ -1575,7 +1750,8 @@ export function drawIntroCutscenePanel(
 }
 
 /**
- * ROYAL WEDDING DEFEAT SCREEN (192x116) — NO BRIDAL VEIL!
+ * ROYAL WEDDING DEFEAT SCREEN (192x116) — NO BRIDAL VEIL, NO AURA!
+ * Features a multi-tier royal wedding cake and watching wedding guests in the pews.
  */
 export function drawWeddingScene(
   ctx: CanvasRenderingContext2D,
@@ -1586,44 +1762,151 @@ export function drawWeddingScene(
   const W = 192;
   const H = 116;
 
-  px(ctx, 0, 0, W, 78, '#281525');
-  px(ctx, 0, 78, W, 38, '#361E31');
-  px(ctx, 48, 14, 96, 66, '#3B2338');
-  px(ctx, 64, 78, 64, 38, '#7A2E4B');
-  px(ctx, 66, 78, 2, 38, GOLD_BRIGHT);
-  px(ctx, 124, 78, 2, 38, GOLD_BRIGHT);
+  // Festive royal cathedral backdrop & marble floor
+  px(ctx, 0, 0, W, 76, '#341D35');
+  px(ctx, 0, 76, W, 40, '#4A2B45');
+  // Stained-glass side windows
+  for (const wx of [10, 160]) {
+    px(ctx, wx, 14, 22, 34, '#241428');
+    px(ctx, wx + 2, 16, 18, 30, '#4E7AB5');
+    px(ctx, wx + 4, 18, 14, 12, '#8AD0F5');
+    px(ctx, wx + 10, 16, 2, 30, GOLD_BRIGHT);
+    px(ctx, wx + 2, 30, 18, 2, GOLD_BRIGHT);
+  }
 
-  px(ctx, 44, 12, 8, 68, GOLD_MID);
-  px(ctx, 140, 12, 8, 68, GOLD_MID);
-  px(ctx, 44, 10, 104, 8, GOLD_MID);
-  px(ctx, 48, 12, 96, 4, GOLD_BRIGHT);
+  // Central gilded wedding altar arch
+  px(ctx, 48, 14, 96, 64, '#4B2D4A');
+  px(ctx, 64, 76, 64, 40, '#852B4B');
+  px(ctx, 66, 76, 2, 40, GOLD_24K);
+  px(ctx, 124, 76, 2, 40, GOLD_24K);
 
+  px(ctx, 44, 12, 8, 66, GOLD_FACE);
+  px(ctx, 46, 12, 2, 66, GOLD_24K);
+  px(ctx, 140, 12, 8, 66, GOLD_FACE);
+  px(ctx, 142, 12, 2, 66, GOLD_24K);
+  px(ctx, 44, 10, 104, 8, GOLD_FACE);
+  px(ctx, 48, 12, 96, 4, GOLD_24K);
+
+  // Floral garland across arch
   for (let gx = 48; gx <= 140; gx += 10) {
     px(ctx, gx, 11, 5, 5, ROSE_DARK);
     px(ctx, gx + 1, 12, 2, 2, ROSE_LIGHT);
     px(ctx, gx + 5, 14, 4, 3, '#4E8F64');
   }
 
+  // Swinging golden wedding bell
   const bellSwing = Math.sin(frame * 0.14) * 2;
-  px(ctx, 91 + bellSwing, 20, 10, 9, GOLD_MID);
-  px(ctx, 93 + bellSwing, 21, 6, 7, GOLD_BRIGHT);
-  px(ctx, 94 + bellSwing, 29, 4, 2, GOLD_DARK);
+  px(ctx, 91 + bellSwing, 20, 10, 9, GOLD_FACE);
+  px(ctx, 93 + bellSwing, 21, 6, 7, GOLD_24K);
+  px(ctx, 94 + bellSwing, 29, 4, 2, GOLD_SIDE);
 
-  // Groom & Princess (NO bridal veil!)
-  drawSuitorFront(ctx, 76, 44, groom, { pose: 'groom', bob: 0 });
-  drawPrincessFront(ctx, 114, 44, appearance, {
+  // Groom & Princess (NO bridal veil, NO aura!)
+  drawSuitorFront(ctx, 76, 42, groom, { pose: 'groom', bob: 0 });
+  drawPrincessFront(ctx, 112, 42, appearance, {
     mood: 'amused',
     bouquet: true,
     bob: 0,
   });
 
   const heartBob = Math.round(Math.sin(frame * 0.12) * 2);
-  drawHeart(ctx, 92, 36 + heartBob, ROSE_MID);
+  drawHeart(ctx, 91, 34 + heartBob, ROSE_MID);
 
+  // Watching Wedding Guests seated in left & right pews (back row & front row)
+  const drawGuest = (
+    gx: number,
+    gy: number,
+    coat: string,
+    hair: string,
+    skin: string,
+    hasHat: boolean,
+    idx: number
+  ) => {
+    const cheerBob = Math.floor((frame + idx * 9) / 14) % 2 === 0 ? 0 : -1;
+    // Shoulders & formal attire
+    px(ctx, gx - 5, gy + 7 + cheerBob, 10, 9, INK);
+    px(ctx, gx - 4, gy + 8 + cheerBob, 8, 7, coat);
+    // Collar / necktie accent
+    px(ctx, gx - 1, gy + 8 + cheerBob, 2, 3, CREAM);
+    // Head
+    px(ctx, gx - 4, gy + cheerBob, 8, 8, INK);
+    px(ctx, gx - 3, gy + 1 + cheerBob, 6, 6, skin);
+    // Hair
+    px(ctx, gx - 4, gy - 1 + cheerBob, 8, 3, hair);
+    // Eyes looking inward toward the couple
+    px(ctx, gx - 2, gy + 4 + cheerBob, 1, 1, INK);
+    px(ctx, gx + 1, gy + 4 + cheerBob, 1, 1, INK);
+    if (hasHat) {
+      px(ctx, gx - 5, gy - 2 + cheerBob, 10, 2, ROSE_LIGHT);
+      px(ctx, gx - 3, gy - 4 + cheerBob, 6, 2, ROSE_MID);
+    }
+  };
+
+  // Back-row guests (left side)
+  drawGuest(14, 71, '#4C6B9E', '#3A231B', '#F1C6A8', false, 0);
+  drawGuest(30, 71, '#9E3E68', '#C79948', '#FCE1D2', true, 1);
+  drawGuest(46, 71, '#3D7A62', '#261E2B', '#8B573B', false, 2);
+  // Left back pew rail
+  px(ctx, 2, 82, 54, 4, INK);
+  px(ctx, 3, 83, 52, 2, '#7E4A28');
+
+  // Front-row guests (left side)
+  drawGuest(10, 88, '#7A4C8A', '#8A3E2D', '#D49A73', true, 3);
+  drawGuest(26, 88, '#3B5C8C', '#CFC6C0', '#FCE1D2', false, 4);
+  drawGuest(42, 88, '#C45B7A', '#3D261C', '#F1C6A8', true, 5);
+  // Left front pew rail
+  px(ctx, 2, 99, 54, 5, INK);
+  px(ctx, 3, 100, 52, 3, '#6B3D20');
+
+  // Back-row guests (right side)
+  drawGuest(146, 71, '#587854', '#C79948', '#FCE1D2', false, 6);
+  drawGuest(162, 71, '#B34D6E', '#231D29', '#D49A73', true, 7);
+  drawGuest(178, 71, '#4B5B91', '#6D5C54', '#F1C6A8', false, 8);
+  // Right back pew rail
+  px(ctx, 136, 82, 54, 4, INK);
+  px(ctx, 137, 83, 52, 2, '#7E4A28');
+
+  // Grand 3-Tier Frosted Royal Wedding Cake on a Gilded Stand (Right Foreground)
+  const cakeX = 148;
+  const cakeBaseY = 104;
+  // Gilded linen cake table & pedestal
+  px(ctx, cakeX - 3, cakeBaseY, 34, 12, INK);
+  px(ctx, cakeX - 2, cakeBaseY + 1, 32, 10, '#FAF0E6');
+  px(ctx, cakeX - 2, cakeBaseY + 2, 32, 2, ROSE_LIGHT);
+  px(ctx, cakeX + 2, cakeBaseY - 2, 24, 3, GOLD_FACE);
+  px(ctx, cakeX + 4, cakeBaseY - 2, 20, 1, GOLD_24K);
+  // Bottom Tier
+  px(ctx, cakeX + 2, cakeBaseY - 11, 24, 9, INK);
+  px(ctx, cakeX + 3, cakeBaseY - 10, 22, 7, '#FFFDF7');
+  px(ctx, cakeX + 3, cakeBaseY - 5, 22, 2, ROSE_LIGHT);
+  px(ctx, cakeX + 3, cakeBaseY - 10, 22, 2, '#F7DCE5');
+  // Frosting swags & roses on bottom tier
+  for (let rx = cakeX + 5; rx <= cakeX + 21; rx += 5) {
+    px(ctx, rx, cakeBaseY - 7, 2, 2, ROSE_DARK);
+  }
+  // Middle Tier
+  px(ctx, cakeX + 5, cakeBaseY - 19, 18, 8, INK);
+  px(ctx, cakeX + 6, cakeBaseY - 18, 16, 6, '#FFFDF7');
+  px(ctx, cakeX + 6, cakeBaseY - 14, 16, 2, GOLD_24K);
+  px(ctx, cakeX + 8, cakeBaseY - 16, 2, 2, ROSE_MID);
+  px(ctx, cakeX + 13, cakeBaseY - 16, 2, 2, ROSE_MID);
+  px(ctx, cakeX + 18, cakeBaseY - 16, 2, 2, ROSE_MID);
+  // Top Tier
+  px(ctx, cakeX + 8, cakeBaseY - 26, 12, 7, INK);
+  px(ctx, cakeX + 9, cakeBaseY - 25, 10, 5, '#FFFDF7');
+  px(ctx, cakeX + 9, cakeBaseY - 22, 10, 2, ROSE_LIGHT);
+  // Tiny golden crown/heart cake topper
+  px(ctx, cakeX + 12, cakeBaseY - 30, 4, 4, GOLD_24K);
+  px(ctx, cakeX + 13, cakeBaseY - 31, 2, 2, ROSE_DARK);
+  if (Math.floor(frame / 10) % 2 === 0) {
+    drawSparkle(ctx, cakeX + 6, cakeBaseY - 26, '#FFFFFF', false);
+    drawSparkle(ctx, cakeX + 23, cakeBaseY - 16, GOLD_24K, false);
+  }
+
+  // Falling wedding petals
   for (let p = 0; p < 14; p++) {
     const pxPos = (p * 17 + frame * (p % 2 === 0 ? 0.45 : 0.3)) % W;
     const pyPos = (p * 23 + frame * 0.65) % H;
-    px(ctx, pxPos, pyPos, 3, 2, p % 3 === 0 ? ROSE_LIGHT : p % 3 === 1 ? ROSE_MID : GOLD_BRIGHT);
+    px(ctx, pxPos, pyPos, 3, 2, p % 3 === 0 ? ROSE_LIGHT : p % 3 === 1 ? ROSE_MID : GOLD_24K);
   }
 }
 
@@ -1742,32 +2025,60 @@ export function drawLuxuryVictoryScene(
   const pBob = Math.sin(frame * 0.12) > 0.25 ? -1 : 0;
 
   if (luxuryTheme === 'gold') {
-    // ROYAL TREASURY VAULT: Towering mountains of gold coins, bullion bars & chests
-    px(ctx, 0, 0, W, 62, '#1D1221');
-    px(ctx, 0, 62, W, 50, '#2E1B2A');
-    px(ctx, 0, 60, W, 3, GOLD_MID);
-    // Vault arch in background
-    px(ctx, 36, 8, 120, 52, '#2B1A2B');
-    px(ctx, 38, 10, 116, 50, '#1A0F1A');
-    // Massive shimmering gold mountains
-    const drawMound = (gx: number, gy: number, w: number, h: number) => {
-      px(ctx, gx, gy + 8, w, h - 8, GOLD_DARK);
-      px(ctx, gx + 4, gy + 4, w - 8, h - 4, GOLD_MID);
-      px(ctx, gx + 10, gy, w - 20, h - 6, GOLD_BRIGHT);
-      px(ctx, gx + 14, gy + 2, w - 28, 4, '#FFF8D6');
-    };
-    drawMound(6, 52, 74, 46);
-    drawMound(112, 48, 76, 50);
-    // Stacked gold bullion ingots in foreground
-    for (let i = 0; i < 4; i++) {
-      px(ctx, 18 + i * 11, 94, 10, 6, GOLD_DARK);
-      px(ctx, 19 + i * 11, 93, 8, 4, GOLD_BRIGHT);
-      px(ctx, 134 + i * 11, 94, 10, 6, GOLD_DARK);
-      px(ctx, 135 + i * 11, 93, 8, 4, GOLD_BRIGHT);
+    // ROYAL TREASURY VAULT: Gleaming 24k Gold Bullion Pyramids & Stamped Gold Coins (NO Aura!)
+    px(ctx, 0, 0, W, 64, '#182842'); // deep royal sapphire vault walls
+    // Marble pilasters & gilded vault arch
+    px(ctx, 26, 6, 140, 58, '#233B5E');
+    px(ctx, 32, 10, 128, 54, '#142238');
+    px(ctx, 24, 6, 8, 58, '#DFD2C5');
+    px(ctx, 160, 6, 8, 58, '#DFD2C5');
+    px(ctx, 24, 6, 144, 4, GOLD_24K);
+    px(ctx, 24, 10, 144, 2, GOLD_SIDE);
+
+    // Polished marble vault floor + crimson royal runner
+    px(ctx, 0, 64, W, 48, '#2E1F33');
+    px(ctx, 0, 63, W, 2, GOLD_24K);
+    for (let fy = 66; fy < H; fy += 10) {
+      for (let fx = 0; fx < W; fx += 16) {
+        const even = (Math.floor(fx / 16) + Math.floor((fy - 66) / 10)) % 2 === 0;
+        px(ctx, fx, fy, 16, 10, even ? '#432D47' : '#311E36');
+      }
     }
-    drawPrincessFront(ctx, 96, 58, appearance, { mood: 'happy', bob: pBob, frame });
-    [[24, 54], [54, 66], [140, 52], [166, 68], [96, 44]].forEach(([sx, sy], i) => {
-      if (Math.floor(frame / 7 + i) % 2 === 0) drawSparkle(ctx, sx, sy, '#FFFFFF', i % 2 === 0);
+    px(ctx, 68, 65, 56, 47, '#872242');
+    px(ctx, 70, 65, 2, 47, GOLD_24K);
+    px(ctx, 120, 65, 2, 47, GOLD_24K);
+
+    // Back-row towering 3D 24k gold bullion pyramids (4 rows high!)
+    drawGoldPyramid(ctx, 4, 82, 4, 16, 7);
+    drawGoldPyramid(ctx, 126, 82, 4, 16, 7);
+
+    // Foreground 3-row gleaming 24k gold bullion stacks (large, crisp, unmistakable ingots!)
+    drawGoldPyramid(ctx, 10, 99, 3, 18, 8);
+    drawGoldPyramid(ctx, 126, 99, 3, 18, 8);
+
+    // Gleaming stamped 24k gold coins scattered near the ingots
+    drawGoldCoin(ctx, 64, 96);
+    drawGoldCoin(ctx, 70, 101);
+    drawGoldCoin(ctx, 59, 103);
+    drawGoldCoin(ctx, 118, 97);
+    drawGoldCoin(ctx, 124, 103);
+    drawGoldCoin(ctx, 113, 102);
+
+    drawPrincessFront(ctx, 96, 56, appearance, { mood: 'happy', bob: pBob, frame });
+
+    // Lively metallic specular glints across the gold bars
+    [
+      [26, 65],
+      [42, 83],
+      [18, 92],
+      [152, 65],
+      [142, 85],
+      [168, 93],
+      [96, 42],
+    ].forEach(([sx, sy], i) => {
+      if (Math.floor(frame / 6 + i) % 2 === 0) {
+        drawSparkle(ctx, sx, sy, '#FFFFFF', i % 2 === 0);
+      }
     });
     return;
   }
@@ -1915,10 +2226,19 @@ export function drawLuxuryVictoryScene(
       px(ctx, wx + 2, 27, 1, 9, '#33203D');
       px(ctx, wx, 42, 6, 9, '#F5C469');
     }
-    // Grand doorway
+    // Closed grand dark-wood double doorway (high contrast behind the princess & headgear)
+    px(ctx, 85, 35, 22, 29, '#24142B');
     px(ctx, 86, 36, 20, 28, INK);
-    px(ctx, 88, 38, 16, 26, GOLD_MID);
-    px(ctx, 90, 40, 12, 24, '#FFE8A3');
+    px(ctx, 88, 38, 16, 26, '#4A281B');
+    // Recessed dark walnut door panels & center seam
+    px(ctx, 90, 40, 5, 10, '#361C12');
+    px(ctx, 97, 40, 5, 10, '#361C12');
+    px(ctx, 90, 52, 5, 9, '#361C12');
+    px(ctx, 97, 52, 5, 9, '#361C12');
+    px(ctx, 95, 38, 2, 26, INK);
+    // Small brass doorknobs
+    px(ctx, 94, 51, 1, 2, GOLD_SIDE);
+    px(ctx, 97, 51, 1, 2, GOLD_SIDE);
     // Sparkling fountains left & right
     for (const fx of [28, 146]) {
       px(ctx, fx, 82, 20, 8, '#C9B8D1');

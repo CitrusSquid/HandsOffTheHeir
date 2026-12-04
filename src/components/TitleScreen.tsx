@@ -4,14 +4,12 @@ import {
   Crown,
   Download,
   ExternalLink,
-  Film,
   HelpCircle,
   Music,
   Play,
   RotateCcw,
   Settings,
   Smartphone,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -182,19 +180,17 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
               <button
                 type="button"
                 onClick={onOpenWardrobe}
-                className="pixel-btn inline-flex min-h-[44px] items-center justify-center gap-2 bg-[#4A253C] px-4 py-2 text-xs sm:text-sm font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] whitespace-nowrap cursor-pointer"
+                className="pixel-btn inline-flex min-h-[44px] items-center justify-center bg-[#2E1C2B] px-4 py-2 text-xs sm:text-sm font-bold text-[#FAF0E6] hover:bg-[#3A2437] whitespace-nowrap cursor-pointer"
               >
-                <Sparkles className="h-4 w-4 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
                 Wardrobe
               </button>
 
               <button
                 type="button"
                 onClick={onWatchIntro}
-                className="pixel-btn inline-flex min-h-[44px] items-center justify-center gap-2 bg-[#2E1C2B] px-4 py-2 text-xs sm:text-sm font-bold text-[#FAF0E6] hover:bg-[#3A2437] whitespace-nowrap cursor-pointer"
+                className="pixel-btn inline-flex min-h-[44px] items-center justify-center bg-[#2E1C2B] px-4 py-2 text-xs sm:text-sm font-bold text-[#FAF0E6] hover:bg-[#3A2437] whitespace-nowrap cursor-pointer"
               >
-                <Film className="h-4 w-4 shrink-0 text-[#F2B8C9]" aria-hidden="true" />
-                Watch Intro
+                Intro
               </button>
             </div>
           </div>
@@ -498,11 +494,11 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 </h3>
                 <p className="mt-1 text-[#CFAFB9]">
                   Every dance can be played on <strong className="text-[#F3CF7A]">Adagio</strong>{' '}
-                  (20s for Times Tables, 40s for Algebra &amp; Geometry, earns Yellow Stars) or{' '}
-                  <strong className="text-[#5CC8FF]">Allegro</strong> (6s for Times Tables, 20s for
-                  Algebra &amp; Geometry, earns Blue Stars layered over your yellow stars!). If you
-                  are down to your last heart on Adagio, a helpful background dancer whispers the
-                  answer after 15 seconds.
+                  (20s for Times Tables, 40s for Fractions, Algebra &amp; Geometry, earns Yellow
+                  Stars) or <strong className="text-[#5CC8FF]">Allegro</strong> (6s for Times
+                  Tables, 20s for Fractions, Algebra &amp; Geometry, earns Blue Stars layered over
+                  your yellow stars!). In Times Tables Adagio, if you are down to your last heart, a
+                  helpful background dancer whispers the answer after 15 seconds.
                 </p>
               </div>
 
