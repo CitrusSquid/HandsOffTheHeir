@@ -676,6 +676,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   </div>
                 )}
               </div>
+
+              <div className="flex justify-end pt-1">
+                <span className="font-[family-name:var(--font-pixel)] text-[10px] tracking-wider text-[#B698A8]">
+                  v1.0
+                </span>
+              </div>
             </div>
           </div>
         </div>

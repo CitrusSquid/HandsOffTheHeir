@@ -53,6 +53,10 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          cacheId: 'hands-off-the-heir-v1.0',
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           globIgnores: ['**/hands-off-the-heir-offline.html'],
           navigateFallbackDenylist: [/hands-off-the-heir-offline\.html$/],
