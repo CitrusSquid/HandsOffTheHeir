@@ -7,7 +7,6 @@ import {
   HelpCircle,
   Music,
   Play,
-  RotateCcw,
   Settings,
   Smartphone,
   Volume2,
@@ -38,6 +37,7 @@ interface TitleScreenProps {
 }
 
 declare const __OFFLINE_SINGLEFILE__: boolean | undefined;
+declare const __APP_VERSION__: string | undefined;
 
 export const TitleScreen: React.FC<TitleScreenProps> = ({
   profile,
@@ -596,13 +596,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   type="button"
                   onClick={onToggleMusic}
                   aria-pressed={profile.audioPrefs.musicEnabled}
-                  className="pixel-btn inline-flex min-h-[46px] items-center justify-center gap-2 bg-[#332030] px-3 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D] cursor-pointer"
+                  className="pixel-btn inline-flex min-h-[46px] items-center justify-center bg-[#332030] px-3 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D] cursor-pointer"
                 >
-                  {profile.audioPrefs.musicEnabled ? (
-                    <Volume2 className="h-4 w-4 text-[#F3CF7A]" aria-hidden="true" />
-                  ) : (
-                    <VolumeX className="h-4 w-4 text-[#CFAFB9]" aria-hidden="true" />
-                  )}
                   Music: {profile.audioPrefs.musicEnabled ? 'On' : 'Off'}
                 </button>
 
@@ -610,30 +605,20 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   type="button"
                   onClick={onToggleSfx}
                   aria-pressed={profile.audioPrefs.sfxEnabled}
-                  className="pixel-btn inline-flex min-h-[46px] items-center justify-center gap-2 bg-[#332030] px-3 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D] cursor-pointer"
+                  className="pixel-btn inline-flex min-h-[46px] items-center justify-center bg-[#332030] px-3 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D] cursor-pointer"
                 >
                   SFX: {profile.audioPrefs.sfxEnabled ? 'On' : 'Off'}
                 </button>
               </div>
 
               {!isStandaloneHtml && (
-                <div className="border-t border-[#5E3B54]/50 pt-3 flex flex-col gap-2">
+                <div className="border-t border-[#5E3B54]/50 pt-3">
                   <a
                     href={offlineBlobUrl ?? './hands-off-the-heir-offline.html'}
                     download="Hands-off-the-Heir-Offline.html"
-                    className="pixel-btn inline-flex min-h-[40px] w-full items-center justify-center gap-2 bg-[#F3CF7A] px-3 text-xs font-extrabold text-[#1A0F18] hover:bg-[#F7DC94]"
+                    className="pixel-btn inline-flex min-h-[40px] w-full items-center justify-center bg-[#F3CF7A] px-3 text-xs font-extrabold text-[#1A0F18] hover:bg-[#F7DC94]"
                   >
-                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Save All-in-One Offline .html
-                  </a>
-                  <a
-                    href="https://github.com/new"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="pixel-btn inline-flex min-h-[38px] w-full items-center justify-center gap-2 bg-[#332030] px-3 text-xs font-bold text-[#FAF0E6] hover:bg-[#41283D]"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
-                    GitHub Pages Setup
                   </a>
                 </div>
               )}
@@ -643,9 +628,8 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(true)}
-                    className="pixel-btn inline-flex min-h-[42px] w-full items-center justify-center gap-2 bg-[#2B1928] px-4 text-xs font-bold text-[#FC8181] hover:bg-[#3A2034] cursor-pointer"
+                    className="pixel-btn inline-flex min-h-[42px] w-full items-center justify-center bg-[#2B1928] px-4 text-xs font-bold text-[#FC8181] hover:bg-[#3A2034] cursor-pointer"
                   >
-                    <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Reset Saved Progress &amp; Wardrobe
                   </button>
                 ) : (
@@ -679,7 +663,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
 
               <div className="flex justify-end pt-1">
                 <span className="font-[family-name:var(--font-pixel)] text-[10px] tracking-wider text-[#B698A8]">
-                  v1.0
+                  v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : ''}
                 </span>
               </div>
             </div>

@@ -55,11 +55,16 @@ function offlineStandaloneHtmlFix(): Plugin {
   };
 }
 
+const pkg = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')
+) as { version: string };
+
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), viteSingleFile(), offlineStandaloneHtmlFix()],
   define: {
     __OFFLINE_SINGLEFILE__: JSON.stringify(true),
+    __APP_VERSION__: JSON.stringify(pkg.version),
   },
   resolve: {
     alias: {

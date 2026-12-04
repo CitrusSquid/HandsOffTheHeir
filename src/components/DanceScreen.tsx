@@ -947,14 +947,14 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 <button
                   type="button"
                   onClick={onToggleMusic}
-                  className="pixel-btn min-h-[44px] bg-[#332030] text-xs font-bold text-[#FAF0E6]"
+                  className="pixel-btn min-h-[44px] bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
                 >
                   Music: {audioPrefs.musicEnabled ? 'On' : 'Off'}
                 </button>
                 <button
                   type="button"
                   onClick={onToggleSfx}
-                  className="pixel-btn min-h-[44px] bg-[#332030] text-xs font-bold text-[#FAF0E6]"
+                  className="pixel-btn min-h-[44px] bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
                 >
                   SFX: {audioPrefs.sfxEnabled ? 'On' : 'Off'}
                 </button>
@@ -963,7 +963,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               <button
                 type="button"
                 onClick={onExit}
-                className="pixel-btn min-h-[44px] w-full bg-[#4A253C] text-xs font-bold text-[#FAF0E6]"
+                className="pixel-btn min-h-[44px] w-full bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
               >
                 Return to Stage Select
               </button>

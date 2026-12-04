@@ -5,9 +5,16 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const pkg = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')
+) as { version: string };
+
 export default defineConfig(() => {
   return {
     base: './',
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -53,7 +60,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'hands-off-the-heir-v1.0',
+          cacheId: `hands-off-the-heir-v${pkg.version}`,
           cleanupOutdatedCaches: true,
           skipWaiting: true,
           clientsClaim: true,
