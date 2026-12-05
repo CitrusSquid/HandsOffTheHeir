@@ -18,17 +18,17 @@ export const WeddingScreen: React.FC<WeddingScreenProps> = ({
 }) => {
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-4 py-6 sm:px-6">
-      <div className="pixel-frame w-full bg-[#261724] p-5 sm:p-7">
+      <div className="pixel-frame w-full bg-[var(--t-card)] p-5 sm:p-7">
         <div className="flex flex-col items-center text-center">
-          <span className="font-[family-name:var(--font-pixel)] text-xs text-[#F2B8C9]">
+          <span className="font-[family-name:var(--font-pixel)] text-xs text-[var(--t-soft)]">
             3 Mistakes · Wedding Bells Ring
           </span>
-          <h1 className="mt-1.5 font-[family-name:var(--font-pixel)] text-2xl text-[#FAF0E6] sm:text-3xl [text-wrap:balance]">
+          <h1 className="mt-1.5 font-[family-name:var(--font-pixel)] text-2xl text-[var(--t-ink)] sm:text-3xl [text-wrap:balance]">
             A Royal Wedding!
           </h1>
 
           {/* 16-Bit Pixel Art Royal Wedding Scene (No Bridal Veil) */}
-          <div className="mt-4 w-full border-2 border-[#0E070D] bg-[#1A0F18] p-2">
+          <div className="mt-4 w-full border-2 border-[var(--t-outline)] bg-[var(--t-bg)] p-2">
             <PixelCanvas
               width={192}
               height={116}
@@ -41,17 +41,17 @@ export const WeddingScreen: React.FC<WeddingScreenProps> = ({
           </div>
 
           {/* Princess's Varied "Oh Well" Remark from suitors.json */}
-          <div className="mt-4 w-full border-2 border-[#5E3B54] bg-[#332030] px-4 py-3.5 text-left">
-            <p className="text-xs font-bold text-[#F3CF7A]">
+          <div className="mt-4 w-full border-2 border-[var(--t-border-soft)] bg-[var(--t-elevated)] px-4 py-3.5 text-left">
+            <p className="text-xs font-bold text-[var(--t-accent)]">
               Groom: {summary.winningSuitor.fullName}
             </p>
-            <p className="mt-1 text-sm font-semibold text-[#FAF0E6] sm:text-base">
+            <p className="mt-1 text-sm font-semibold text-[var(--t-ink)] sm:text-base">
               Princess: “{summary.lossRemark}”
             </p>
           </div>
 
           {/* Clean minimal summary metadata (no Best Streak / Aura Skips) */}
-          <p className="mt-3.5 text-xs font-semibold text-[#CFAFB9] tabular-nums">
+          <p className="mt-3.5 text-xs font-semibold text-[var(--t-muted)] tabular-nums">
             Suitors Dismissed: {summary.suitorsDismissed}/{summary.totalSuitors} ·{' '}
             {summary.stage.name}
           </p>
@@ -60,14 +60,14 @@ export const WeddingScreen: React.FC<WeddingScreenProps> = ({
             <button
               type="button"
               onClick={onPlayAgain}
-              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center bg-[#F3CF7A] px-5 font-[family-name:var(--font-pixel)] text-xs text-[#1A0F18] hover:bg-[#F7DC94] cursor-pointer"
+              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center bg-[var(--t-accent)] px-5 font-[family-name:var(--font-pixel)] text-xs text-[var(--t-accent-ink)] hover:bg-[var(--t-accent-hover)] cursor-pointer"
             >
               Try Again
             </button>
             <button
               type="button"
               onClick={onChooseStage}
-              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center bg-[#4A253C] px-5 font-[family-name:var(--font-pixel)] text-xs text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
+              className="pixel-btn inline-flex min-h-[48px] flex-1 items-center justify-center bg-[var(--t-secondary)] px-5 font-[family-name:var(--font-pixel)] text-xs text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] cursor-pointer"
             >
               Ballroom
             </button>

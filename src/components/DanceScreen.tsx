@@ -14,6 +14,7 @@ import type {
   AudioPrefs,
   DanceSummary,
   MathProblem,
+  NumpadLayout,
   PrincessAppearance,
   StageDefinition,
   SuitorProfile,
@@ -26,6 +27,7 @@ interface DanceScreenProps {
   stage: StageDefinition;
   appearance: PrincessAppearance;
   audioPrefs: AudioPrefs;
+  numpadLayout: NumpadLayout;
   onToggleMusic: () => void;
   onToggleSfx: () => void;
   onFinish: (summary: DanceSummary) => void;
@@ -41,6 +43,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
   stage,
   appearance,
   audioPrefs,
+  numpadLayout,
   onToggleMusic,
   onToggleSfx,
   onFinish,
@@ -619,9 +622,9 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
     }
     return (
       <>
-        <span>{inputBuffer || <span className="text-[#FAF0E6]/25">?</span>}</span>
+        <span>{inputBuffer || <span className="text-[var(--t-ink)]/25">?</span>}</span>
         {showUnit && currentProblem.unit && (
-          <span className="text-[11px] font-semibold text-[#CFAFB9]">{currentProblem.unit}</span>
+          <span className="text-[11px] font-semibold text-[var(--t-muted)]">{currentProblem.unit}</span>
         )}
       </>
     );
@@ -630,14 +633,14 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
   return (
     <main className="mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden px-2.5 py-1.5 sm:px-5 sm:py-2.5">
       {/* Ultra-Compact Slim Stage Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#5E3B54]/70 pb-1">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--t-border-soft)]/70 pb-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
+          <span className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[var(--t-accent)]">
             {stage.name}
           </span>
           {showCalcIcon && (
             <Calculator
-              className="h-3.5 w-3.5 shrink-0 text-[#F3CF7A]"
+              className="h-3.5 w-3.5 shrink-0 text-[var(--t-accent)]"
               aria-label="Calculator permitted"
             />
           )}
@@ -648,12 +651,12 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
             type="button"
             onClick={onToggleMusic}
             aria-label={audioPrefs.musicEnabled ? 'Mute music' : 'Unmute music'}
-            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[#2E1C2B] text-[#FAF0E6]"
+            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[var(--t-btn)] text-[var(--t-ink)] cursor-pointer"
           >
             {audioPrefs.musicEnabled ? (
-              <Volume2 className="h-3.5 w-3.5 text-[#F3CF7A]" />
+              <Volume2 className="h-3.5 w-3.5 text-[var(--t-accent)]" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 text-[#CFAFB9]" />
+              <VolumeX className="h-3.5 w-3.5 text-[var(--t-muted)]" />
             )}
           </button>
 
@@ -661,7 +664,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
             type="button"
             onClick={() => setPaused(true)}
             aria-label="Pause game"
-            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[#4A253C] text-[#FAF0E6]"
+            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[var(--t-secondary)] text-[var(--t-ink)] cursor-pointer"
           >
             <Pause className="h-3.5 w-3.5" />
           </button>
@@ -672,11 +675,11 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
       <div className="mt-1.5 grid min-h-0 flex-1 grid-cols-1 gap-2 landscape:grid-cols-12 landscape:items-center landscape:gap-3 md:grid-cols-12 md:items-center md:gap-5">
         {/* Left Column: Ballroom Display with Overlaid Suitors (10/10) & Hearts */}
         <section className="flex min-h-0 flex-col justify-center landscape:col-span-6 md:col-span-6">
-          <div className="pixel-frame relative mx-auto w-full max-w-[330px] landscape:max-w-none md:max-w-none bg-[#261724] p-1">
+          <div className="pixel-frame relative mx-auto w-full max-w-[330px] landscape:max-w-none md:max-w-none bg-[var(--t-card)] p-1">
             <div
               ref={canvasBoxRef}
               onDoubleClick={handleCanvasDoubleClick}
-              className="relative cursor-pointer select-none overflow-hidden border-2 border-[#0E070D]"
+              className="relative cursor-pointer select-none overflow-hidden border-2 border-[var(--t-outline)]"
             >
               <PixelCanvas
                 width={192}
@@ -698,7 +701,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               {/* Top-Left Overlay: Suitors Remaining */}
               <div
                 aria-label={`Suitors remaining: ${suitorsRemaining} of ${stage.suitorCount}`}
-                className="pointer-events-none absolute top-1.5 left-1.5 border border-[#0E070D] bg-[#1A0F18]/85 px-2 py-0.5 font-[family-name:var(--font-pixel)] text-[10px] sm:text-xs text-[#F3CF7A] tabular-nums"
+                className="pointer-events-none absolute top-1.5 left-1.5 border border-[var(--t-outline)] bg-[var(--t-bg)]/85 px-2 py-0.5 font-[family-name:var(--font-pixel)] text-[10px] sm:text-xs text-[var(--t-accent)] tabular-nums"
               >
                 {suitorsRemaining}/{stage.suitorCount}
               </div>
@@ -706,7 +709,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               {/* Top-Right Overlay: 3 Hearts */}
               <div
                 aria-label={`Lives remaining: ${MAX_MISTAKES - mistakes} of ${MAX_MISTAKES}`}
-                className="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-1 border border-[#0E070D] bg-[#1A0F18]/85 px-1.5 py-0.5"
+                className="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-1 border border-[var(--t-outline)] bg-[var(--t-bg)]/85 px-1.5 py-0.5"
               >
                 {[0, 1, 2].map((i) => {
                   const lost = i < mistakes;
@@ -714,7 +717,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                     <Heart
                       key={i}
                       className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
-                        lost ? 'text-[#FAF0E6]/20' : 'fill-[#E07A9B] text-[#FAF0E6]'
+                        lost ? 'text-[var(--t-ink)]/20' : 'fill-[#E07A9B] text-[#FAF0E6]'
                       }`}
                       aria-hidden="true"
                     />
@@ -741,7 +744,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               {auraOverlayText && (
                 <div
                   role="status"
-                  className="pointer-events-none absolute inset-x-2 bottom-1.5 border border-[#D49B38] bg-[#1A0F18]/90 px-2 py-0.5 text-center font-[family-name:var(--font-pixel)] text-[10px] text-[#F3CF7A]"
+                  className="pointer-events-none absolute inset-x-2 bottom-1.5 border border-[var(--t-accent-deep)] bg-[var(--t-bg)]/90 px-2 py-0.5 text-center font-[family-name:var(--font-pixel)] text-[10px] text-[var(--t-accent)]"
                 >
                   {auraOverlayText}
                 </div>
@@ -753,14 +756,14 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
         {/* Right Column: Fixed-Height Suitor & Answer Strip + Fixed-Height Lower Pad/Question Box */}
         <section className="flex min-h-0 flex-col justify-center gap-1.5 landscape:col-span-6 md:col-span-6">
           <div
-            className={`pixel-frame bg-[#261724] px-3 py-1.5 sm:p-2.5 ${
+            className={`pixel-frame bg-[var(--t-card)] px-3 py-1.5 sm:p-2.5 ${
               phase === 'mistake-flash' ? 'animate-shake' : ''
             }`}
           >
             {/* Full-Width Suitor Name & 2-Line Boast */}
             <div className="min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
+                <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[var(--t-accent)]">
                   {currentSuitor.fullName}
                 </h2>
                 <span
@@ -771,15 +774,18 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                   {stage.difficulty}
                 </span>
               </div>
-              <p className="mt-0.5 line-clamp-2 h-[1.85rem] text-[11px] leading-tight sm:text-xs italic text-[#CFAFB9]">
+              <p className="mt-0.5 line-clamp-2 h-[1.85rem] text-[11px] leading-tight sm:text-xs italic text-[var(--t-muted)]">
                 “{currentSuitor.boast}”
               </p>
 
               {/* Slightly Thicker Suitor Progress Bar with "Prince Calculating" inside */}
-              <div className="relative mt-1 h-4 w-full overflow-hidden border border-[#0E070D] bg-[#1A0F18]">
+              <div className="relative mt-1 h-4 w-full overflow-hidden border border-[var(--t-outline)] bg-[var(--t-bg)]">
                 <div
-                  className={`h-full ${suitorProgress > 75 ? 'bg-[#F56565]' : 'bg-[#D88AA5]'}`}
-                  style={{ width: `${suitorProgress}%` }}
+                  className="h-full"
+                  style={{
+                    width: `${suitorProgress}%`,
+                    backgroundColor: suitorProgress > 75 ? '#F56565' : 'var(--t-progress)',
+                  }}
                 />
                 <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-[family-name:var(--font-pixel)] text-[9px] leading-none tracking-wide text-[#FAF0E6] drop-shadow-[1px_1px_0_#140912]">
                   Prince Calculating
@@ -788,7 +794,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
             </div>
 
             {/* Fixed-Height Equation / Question-Answer Strip (Answer box flush right, zero layout shift!) */}
-            <div className="mt-1.5 flex h-10 w-full items-center border-t border-[#5E3B54]/60 pt-1.5">
+            <div className="mt-1.5 flex h-10 w-full items-center border-t border-[var(--t-border-soft)]/60 pt-1.5">
               {usesQuestionPanel ? (
                 <div className="flex w-full items-center justify-between gap-3">
                   <button
@@ -796,8 +802,8 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                     onClick={() => setShowingQuestion((prev) => !prev)}
                     className={`pixel-btn inline-flex h-9 min-w-[96px] shrink-0 items-center justify-center px-3 font-[family-name:var(--font-pixel)] text-[11px] cursor-pointer ${
                       showingQuestion
-                        ? 'bg-[#F3CF7A] text-[#1A0F18] hover:bg-[#F7DC94]'
-                        : 'bg-[#4A253C] text-[#FAF0E6] hover:bg-[#5C2F4B]'
+                        ? 'bg-[var(--t-accent)] text-[var(--t-accent-ink)] hover:bg-[var(--t-accent-hover)]'
+                        : 'bg-[var(--t-secondary)] text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)]'
                     }`}
                   >
                     {showingQuestion ? 'Answer' : 'Question'}
@@ -807,12 +813,12 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                     type="button"
                     onClick={() => setShowingQuestion(false)}
                     aria-label="Current answer input"
-                    className={`flex h-9 min-w-[96px] sm:min-w-[108px] shrink-0 items-center justify-center gap-1 border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg font-bold text-[#F3CF7A] tabular-nums cursor-pointer ${
+                    className={`flex h-9 min-w-[96px] sm:min-w-[108px] shrink-0 items-center justify-center gap-1 border-2 bg-[var(--t-bg)] px-2.5 font-[family-name:var(--font-sans)] text-lg font-bold text-[var(--t-accent)] tabular-nums cursor-pointer ${
                       answerResult?.status === 'correct'
                         ? 'border-[#68D391]'
                         : answerResult?.status === 'wrong'
                           ? 'border-[#FC8181]'
-                          : 'border-[#6E4762]'
+                          : 'border-[var(--t-border)]'
                     }`}
                   >
                     {renderAnswerBoxContent(true)}
@@ -820,20 +826,20 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 </div>
               ) : currentProblem.answerLabel ? (
                 <div className="flex w-full items-center justify-between gap-4">
-                  <span className="min-w-0 truncate font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#FAF0E6] tabular-nums">
+                  <span className="min-w-0 truncate font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[var(--t-ink)] tabular-nums">
                     {currentProblem.prompt}
                   </span>
                   <div className="flex shrink-0 items-center gap-2 pl-2">
-                    <span className="font-[family-name:var(--font-sans)] text-base sm:text-lg font-bold text-[#F2B8C9] whitespace-nowrap">
+                    <span className="font-[family-name:var(--font-sans)] text-base sm:text-lg font-bold text-[var(--t-soft)] whitespace-nowrap">
                       {currentProblem.answerLabel}
                     </span>
                     <div
-                      className={`flex h-9 min-w-[84px] sm:min-w-[96px] items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[#F3CF7A] tabular-nums ${
+                      className={`flex h-9 min-w-[84px] sm:min-w-[96px] items-center justify-center border-2 bg-[var(--t-bg)] px-2.5 font-[family-name:var(--font-sans)] text-lg sm:text-xl font-bold text-[var(--t-accent)] tabular-nums ${
                         answerResult?.status === 'correct'
                           ? 'border-[#68D391]'
                           : answerResult?.status === 'wrong'
                             ? 'border-[#FC8181]'
-                            : 'border-[#6E4762]'
+                            : 'border-[var(--t-border)]'
                       }`}
                     >
                       {renderAnswerBoxContent(false)}
@@ -842,16 +848,16 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 </div>
               ) : (
                 <div className="flex w-full items-center justify-between gap-3">
-                  <span className="min-w-0 truncate font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-3xl font-bold tracking-tight text-[#FAF0E6] tabular-nums">
-                    {currentProblem.prompt} <span className="text-[#F3CF7A]">=</span>
+                  <span className="min-w-0 truncate font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-3xl font-bold tracking-tight text-[var(--t-ink)] tabular-nums">
+                    {currentProblem.prompt} <span className="text-[var(--t-accent)]">=</span>
                   </span>
                   <div
-                    className={`flex h-9 min-w-[92px] sm:min-w-[104px] shrink-0 items-center justify-center border-2 bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-2xl font-bold text-[#F3CF7A] tabular-nums ${
+                    className={`flex h-9 min-w-[92px] sm:min-w-[104px] shrink-0 items-center justify-center border-2 bg-[var(--t-bg)] px-2.5 font-[family-name:var(--font-sans)] text-2xl landscape:text-xl sm:text-2xl font-bold text-[var(--t-accent)] tabular-nums ${
                       answerResult?.status === 'correct'
                         ? 'border-[#68D391]'
                         : answerResult?.status === 'wrong'
                           ? 'border-[#FC8181]'
-                          : 'border-[#6E4762]'
+                          : 'border-[var(--t-border)]'
                     }`}
                   >
                     {renderAnswerBoxContent(false)}
@@ -862,28 +868,28 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
           </div>
 
           {/* Exact Fixed-Height Lower Panel: ZERO vertical movement between Question & Answer! */}
-          <div className="pixel-frame h-[228px] landscape:h-[188px] sm:h-[264px] bg-[#261724] p-2 sm:p-2.5">
+          <div className="pixel-frame h-[228px] landscape:h-[188px] sm:h-[264px] bg-[var(--t-card)] p-2 sm:p-2.5">
             {usesQuestionPanel && showingQuestion ? (
               <div className="flex h-full flex-col justify-center gap-2 overflow-y-auto px-1.5 py-1">
                 <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                  <span className="font-[family-name:var(--font-pixel)] text-[#F2B8C9]">
+                  <span className="font-[family-name:var(--font-pixel)] text-[var(--t-soft)]">
                     {currentProblem.category ?? 'Geometry'}
                   </span>
                   {showCalcIcon && (
                     <Calculator
-                      className="h-4 w-4 shrink-0 text-[#F3CF7A]"
+                      className="h-4 w-4 shrink-0 text-[var(--t-accent)]"
                       aria-label="Calculator permitted"
                     />
                   )}
                 </div>
 
                 {currentProblem.diagram && (
-                  <div className="flex justify-center border border-[#5E3B54]/60 bg-[#1A0F18] py-1">
+                  <div className="flex justify-center border border-[var(--t-border-soft)]/60 bg-[var(--t-bg)] py-1">
                     <GeometryDiagram diagram={currentProblem.diagram} />
                   </div>
                 )}
 
-                <p className="text-xs sm:text-sm font-semibold leading-snug text-[#FAF0E6]">
+                <p className="text-xs sm:text-sm font-semibold leading-snug text-[var(--t-ink)]">
                   {currentProblem.prompt}
                 </p>
               </div>
@@ -891,6 +897,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               <CustomNumpad
                 value={inputBuffer}
                 disabled={phase !== 'waltzing' || paused}
+                layout={numpadLayout}
                 allowDecimal={Boolean(stage.allowDecimal)}
                 allowNegative={Boolean(stage.allowNegative)}
                 allowFraction={Boolean(stage.allowFraction)}
@@ -913,13 +920,13 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="pause-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D070C]/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--t-overlay)] p-4"
         >
-          <div className="pixel-frame w-full max-w-sm bg-[#261724] p-6">
+          <div className="pixel-frame w-full max-w-sm bg-[var(--t-card)] p-6">
             <div className="flex items-center justify-between">
               <h2
                 id="pause-title"
-                className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]"
+                className="font-[family-name:var(--font-pixel)] text-base text-[var(--t-ink)]"
               >
                 Ballroom Paused
               </h2>
@@ -927,7 +934,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 type="button"
                 onClick={() => setPaused(false)}
                 aria-label="Resume game"
-                className="inline-flex h-10 w-10 items-center justify-center text-[#CFAFB9] hover:text-[#FAF0E6]"
+                className="inline-flex h-10 w-10 items-center justify-center text-[var(--t-muted)] hover:text-[var(--t-ink)] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -937,7 +944,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setPaused(false)}
-                className="pixel-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#F3CF7A] font-[family-name:var(--font-pixel)] text-sm text-[#1A0F18]"
+                className="pixel-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[var(--t-accent)] font-[family-name:var(--font-pixel)] text-sm text-[var(--t-accent-ink)] hover:bg-[var(--t-accent-hover)] cursor-pointer"
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
                 Resume Dance
@@ -947,14 +954,14 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
                 <button
                   type="button"
                   onClick={onToggleMusic}
-                  className="pixel-btn min-h-[44px] bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
+                  className="pixel-btn min-h-[44px] bg-[var(--t-secondary)] text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] cursor-pointer"
                 >
                   Music: {audioPrefs.musicEnabled ? 'On' : 'Off'}
                 </button>
                 <button
                   type="button"
                   onClick={onToggleSfx}
-                  className="pixel-btn min-h-[44px] bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
+                  className="pixel-btn min-h-[44px] bg-[var(--t-secondary)] text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] cursor-pointer"
                 >
                   SFX: {audioPrefs.sfxEnabled ? 'On' : 'Off'}
                 </button>
@@ -963,7 +970,7 @@ export const DanceScreen: React.FC<DanceScreenProps> = ({
               <button
                 type="button"
                 onClick={onExit}
-                className="pixel-btn min-h-[44px] w-full bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
+                className="pixel-btn min-h-[44px] w-full bg-[var(--t-secondary)] text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] cursor-pointer"
               >
                 Return to Stage Select
               </button>

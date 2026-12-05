@@ -106,7 +106,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           </button>
 
-          <h2 className="font-pixel text-sm sm:text-lg text-[#FAF0E6] leading-tight text-center">
+          <h2 className="font-pixel text-sm sm:text-lg text-[var(--t-ink)] leading-tight text-center">
             {activeWingMeta ? activeWingMeta.name : 'Royal Ball Schedule'}
           </h2>
 
@@ -136,7 +136,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                   onClick={() => setSelectedWing(wing.id)}
                   className="pixel-panel p-4 sm:p-5 text-left transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer flex items-center justify-between gap-3"
                 >
-                  <h3 className="font-pixel text-sm sm:text-base text-[#FAF0E6] leading-snug">
+                  <h3 className="font-pixel text-sm sm:text-base text-[var(--t-ink)] leading-snug">
                     {wing.name}
                   </h3>
 
@@ -159,7 +159,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
           <div className="flex flex-col gap-3">
             {/* Compact Timing Legend */}
             {activeWingTimings && (
-              <div className="bg-[#281524] border-2 border-[#522D48] px-3 py-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-[11px] sm:text-xs text-[#E3C8D6]">
+              <div className="bg-[var(--t-subtle)] border-2 border-[var(--t-border-card)] px-3 py-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-[11px] sm:text-xs text-[var(--t-muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <Star className="w-3.5 h-3.5 fill-[#F3CF7A] text-[#F3CF7A]" />
                   <strong className="text-[#F3CF7A]">Adagio</strong> ({activeWingTimings.adagio.shortTime}) — Yellow Stars
@@ -184,20 +184,20 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h3 className="font-pixel text-xs sm:text-sm text-[#FAF0E6] leading-snug">
+                          <h3 className="font-pixel text-xs sm:text-sm text-[var(--t-ink)] leading-snug">
                             {stage.name}
                           </h3>
-                          <p className="text-xs font-semibold text-[#F2B8C9] mt-0.5">
+                          <p className="text-xs font-semibold text-[var(--t-soft)] mt-0.5">
                             {stage.subtitle}
                           </p>
                         </div>
                         <SuperimposedStars record={record} />
                       </div>
 
-                      <div className="mt-2 flex items-center gap-2 text-[11px] text-[#C7A6B8] font-semibold">
+                      <div className="mt-2 flex items-center gap-2 text-[11px] text-[var(--t-muted)] font-semibold">
                         <span>{stage.suitorCount} Suitors</span>
                         {stage.calculatorRecommended && (
-                          <span className="inline-flex items-center gap-1 text-[#F3CF7A]">
+                          <span className="inline-flex items-center gap-1 text-[var(--t-accent)]">
                             · <Calculator className="w-3 h-3" /> Calculator permitted
                           </span>
                         )}
@@ -205,7 +205,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                     </div>
 
                     {/* Adagio & Allegro Launch Buttons (No stars) */}
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#522D48]">
+                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--t-border-card)]">
                       <button
                         type="button"
                         onClick={() => onStartStage(withDifficulty(stage, 'adagio'))}
@@ -230,21 +230,21 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
             {selectedWing === 'times-tables' && (
               <div className="pixel-panel p-4 flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-pixel text-xs sm:text-sm text-[#FAF0E6]">
+                  <h3 className="font-pixel text-xs sm:text-sm text-[var(--t-ink)]">
                     Custom Times Tables Ball
                   </h3>
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() => setCustomTables([...ALL_TABLES])}
-                      className="text-xs font-bold text-[#F3CF7A] underline cursor-pointer"
+                      className="text-xs font-bold text-[var(--t-accent)] underline cursor-pointer"
                     >
                       All
                     </button>
                     <button
                       type="button"
                       onClick={() => setCustomTables([])}
-                      className="text-xs font-bold text-[#F2B8C9] underline cursor-pointer"
+                      className="text-xs font-bold text-[var(--t-soft)] underline cursor-pointer"
                     >
                       Clear
                     </button>
@@ -261,8 +261,8 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                         onClick={() => toggleTable(n)}
                         className={`py-2 text-xs font-extrabold border-2 transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#C45D82] text-[#FAF0E6] border-[#FAF0E6]'
-                            : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
+                            ? 'bg-[var(--t-chip)] text-[#FAF0E6] border-[var(--t-ink)]'
+                            : 'bg-[var(--t-subtle)] text-[var(--t-muted)] border-[var(--t-border)]'
                         }`}
                       >
                         {n}×
@@ -272,7 +272,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                 </div>
 
                 <div>
-                  <span className="block text-xs font-bold text-[#FAF0E6] mb-1.5">
+                  <span className="block text-xs font-bold text-[var(--t-ink)] mb-1.5">
                     Suitors to Outsmart
                   </span>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -283,8 +283,8 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                         onClick={() => setCustomSuitors(count)}
                         className={`py-1.5 text-xs font-bold border-2 cursor-pointer ${
                           customSuitors === count
-                            ? 'bg-[#E5B852] text-[#2C1808] border-[#FAF0E6]'
-                            : 'bg-[#281524] text-[#D9B8C8] border-[#6B3E5E]'
+                            ? 'bg-[var(--t-accent)] text-[var(--t-accent-ink)] border-[var(--t-ink)]'
+                            : 'bg-[var(--t-subtle)] text-[var(--t-muted)] border-[var(--t-border)]'
                         }`}
                       >
                         {count}
@@ -294,7 +294,7 @@ export const StageSelectScreen: React.FC<StageSelectScreenProps> = ({
                 </div>
 
                 {/* Direct Adagio & Allegro Launch Buttons (No stars) */}
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#522D48]">
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--t-border-card)]">
                   <button
                     type="button"
                     disabled={customTables.length === 0}

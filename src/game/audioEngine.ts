@@ -717,9 +717,85 @@ class ChiptuneAudioEngine {
   private step = 0;
   private currentTrack: MusicTrackId = 'royal-waltz';
   private isRunning = false;
+  private isBlurred = false;
+  private resumeAfterDeactivate = false;
+
+  constructor() {
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      this.isBlurred = typeof document.hasFocus === 'function' ? !document.hasFocus() : false;
+
+      const onVisibilityChange = () => {
+        if (document.hidden || document.visibilityState === 'hidden') {
+          this.pauseForInactive();
+        } else {
+          this.isBlurred = typeof document.hasFocus === 'function' ? !document.hasFocus() : false;
+          this.maybeResumeAfterInactive();
+        }
+      };
+
+      const onBlur = () => {
+        this.isBlurred = true;
+        this.pauseForInactive();
+      };
+
+      const onFocus = () => {
+        this.isBlurred = false;
+        this.maybeResumeAfterInactive();
+      };
+
+      const onPageHide = () => {
+        this.pauseForInactive();
+      };
+
+      const onPageShow = () => {
+        this.isBlurred = typeof document.hasFocus === 'function' ? !document.hasFocus() : false;
+        this.maybeResumeAfterInactive();
+      };
+
+      const onUserGesture = () => {
+        if (!document.hidden && this.isBlurred) {
+          this.isBlurred = false;
+          this.maybeResumeAfterInactive();
+        }
+      };
+
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('focus', onFocus);
+      window.addEventListener('pagehide', onPageHide);
+      window.addEventListener('pageshow', onPageShow);
+      window.addEventListener('beforeunload', onPageHide);
+      window.addEventListener('pointerdown', onUserGesture, { capture: true });
+      window.addEventListener('keydown', onUserGesture, { capture: true });
+    }
+  }
+
+  private isInactive(): boolean {
+    if (typeof document === 'undefined') return false;
+    if (document.hidden || document.visibilityState === 'hidden') return true;
+    return this.isBlurred;
+  }
+
+  private pauseForInactive(): void {
+    if (this.isRunning) {
+      this.resumeAfterDeactivate = true;
+    }
+    this.stopMusicInternal(true);
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  private maybeResumeAfterInactive(): void {
+    if (this.isInactive()) return;
+    if (this.resumeAfterDeactivate && this.prefs.musicEnabled && !this.isRunning) {
+      this.resumeAfterDeactivate = false;
+      this.startMusic();
+    }
+  }
 
   private ensureContext(): AudioContext | null {
-    if (typeof window === 'undefined') return null;
+    if (typeof window === 'undefined' || this.isInactive()) return null;
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
@@ -728,7 +804,7 @@ class ChiptuneAudioEngine {
       this.ctx = new AudioCtx();
     }
     if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
   }
@@ -750,17 +826,22 @@ class ChiptuneAudioEngine {
 
   public setTrack(trackId: MusicTrackId): void {
     if (this.currentTrack === trackId) {
-      if (this.prefs.musicEnabled && !this.isRunning && this.ctx) {
+      if (this.prefs.musicEnabled && !this.isRunning && this.ctx && !this.isInactive()) {
         this.startMusic();
       }
       return;
     }
+    const wasActive = this.isRunning || this.resumeAfterDeactivate;
     this.currentTrack = trackId;
     this.step = 0;
-    if (this.isRunning) {
-      this.stopMusic();
+    if (wasActive) {
+      this.stopMusicInternal(false);
       if (this.prefs.musicEnabled) {
-        this.startMusic();
+        if (this.isInactive()) {
+          this.resumeAfterDeactivate = true;
+        } else {
+          this.startMusic();
+        }
       }
     }
   }
@@ -769,6 +850,9 @@ class ChiptuneAudioEngine {
    * Immediately plays a chosen track (used by the Royal Music Room jukebox!)
    */
   public playTrack(trackId: MusicTrackId): void {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      this.isBlurred = false;
+    }
     this.currentTrack = trackId;
     this.step = 0;
     this.ensureContext();
@@ -779,6 +863,9 @@ class ChiptuneAudioEngine {
   }
 
   public unlockAndMaybeStartMusic(trackId?: MusicTrackId): void {
+    if (typeof document !== 'undefined' && !document.hidden) {
+      this.isBlurred = false;
+    }
     if (trackId) {
       this.currentTrack = trackId;
       this.step = 0;
@@ -804,9 +891,14 @@ class ChiptuneAudioEngine {
 
   public startMusic(): void {
     if (!this.prefs.musicEnabled || this.isRunning) return;
+    if (this.isInactive()) {
+      this.resumeAfterDeactivate = true;
+      return;
+    }
     const ctx = this.ensureContext();
     if (!ctx) return;
 
+    this.resumeAfterDeactivate = false;
     const score = TRACKS[this.currentTrack] ?? TRACKS['royal-waltz'];
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(1, ctx.currentTime);
@@ -816,6 +908,10 @@ class ChiptuneAudioEngine {
 
     const tick = () => {
       if (!this.isRunning || !this.prefs.musicEnabled) return;
+      if (this.isInactive()) {
+        this.pauseForInactive();
+        return;
+      }
       const activeCtx = this.ctx;
       const activeBus = this.musicBus;
       if (!activeCtx || !activeBus || activeCtx.state !== 'running') return;
@@ -868,11 +964,23 @@ class ChiptuneAudioEngine {
       this.step += 1;
     };
 
-    tick();
+    if (ctx.state === 'running') {
+      tick();
+    } else {
+      const startStep = this.step;
+      void ctx
+        .resume()
+        .then(() => {
+          if (this.isRunning && !this.isInactive() && this.step === startStep) {
+            tick();
+          }
+        })
+        .catch(() => {});
+    }
     this.waltzTimer = window.setInterval(tick, score.beatMs);
   }
 
-  public stopMusic(): void {
+  private stopMusicInternal(immediateSilence: boolean): void {
     this.isRunning = false;
     if (this.waltzTimer !== null) {
       window.clearInterval(this.waltzTimer);
@@ -883,16 +991,30 @@ class ChiptuneAudioEngine {
       this.musicBus = null;
       const now = this.ctx.currentTime;
       oldBus.gain.cancelScheduledValues(now);
-      oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
-      oldBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-      window.setTimeout(() => {
+      if (immediateSilence) {
+        oldBus.gain.setValueAtTime(0.0001, now);
         try {
           oldBus.disconnect();
         } catch {
           // Already disconnected
         }
-      }, 80);
+      } else {
+        oldBus.gain.setValueAtTime(Math.max(0.0001, oldBus.gain.value), now);
+        oldBus.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        window.setTimeout(() => {
+          try {
+            oldBus.disconnect();
+          } catch {
+            // Already disconnected
+          }
+        }, 80);
+      }
     }
+  }
+
+  public stopMusic(): void {
+    this.resumeAfterDeactivate = false;
+    this.stopMusicInternal(false);
   }
 
   private playStringTone(

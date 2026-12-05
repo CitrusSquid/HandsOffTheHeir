@@ -633,8 +633,8 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
   return (
     <main className="mx-auto flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden px-2.5 py-1.5 sm:px-5 sm:py-2.5">
       {/* Ultra-Compact Slim Stage Bar */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#5E3B54]/70 pb-1">
-        <span className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--t-border-soft)]/70 pb-1">
+        <span className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[var(--t-accent)]">
           {stage.name}
         </span>
 
@@ -643,12 +643,12 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
             type="button"
             onClick={onToggleMusic}
             aria-label={audioPrefs.musicEnabled ? 'Mute music' : 'Unmute music'}
-            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[#2E1C2B] text-[#FAF0E6]"
+            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[var(--t-btn)] text-[var(--t-ink)] cursor-pointer"
           >
             {audioPrefs.musicEnabled ? (
-              <Volume2 className="h-3.5 w-3.5 text-[#F3CF7A]" />
+              <Volume2 className="h-3.5 w-3.5 text-[var(--t-accent)]" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 text-[#CFAFB9]" />
+              <VolumeX className="h-3.5 w-3.5 text-[var(--t-muted)]" />
             )}
           </button>
 
@@ -656,7 +656,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
             type="button"
             onClick={() => setPaused(true)}
             aria-label="Pause game"
-            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[#4A253C] text-[#FAF0E6]"
+            className="pixel-btn inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center bg-[var(--t-secondary)] text-[var(--t-ink)] cursor-pointer"
           >
             <Pause className="h-3.5 w-3.5" />
           </button>
@@ -667,11 +667,11 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
       <div className="mt-1.5 grid min-h-0 flex-1 grid-cols-1 gap-2 landscape:grid-cols-12 landscape:items-center landscape:gap-3 md:grid-cols-12 md:items-center md:gap-5">
         {/* Left Column: Ballroom Card Parlor Display */}
         <section className="flex min-h-0 flex-col justify-center landscape:col-span-6 md:col-span-6">
-          <div className="pixel-frame relative mx-auto w-full max-w-[330px] landscape:max-w-none md:max-w-none bg-[#261724] p-1">
+          <div className="pixel-frame relative mx-auto w-full max-w-[330px] landscape:max-w-none md:max-w-none bg-[var(--t-card)] p-1">
             <div
               ref={canvasBoxRef}
               onDoubleClick={handleCanvasDoubleClick}
-              className="relative cursor-pointer select-none overflow-hidden border-2 border-[#0E070D]"
+              className="relative cursor-pointer select-none overflow-hidden border-2 border-[var(--t-outline)]"
             >
               <PixelCanvas
                 width={192}
@@ -693,7 +693,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
               {/* Top-Left Overlay: Suitors Remaining */}
               <div
                 aria-label={`Suitors remaining: ${suitorsRemaining} of ${stage.suitorCount}`}
-                className="pointer-events-none absolute top-1.5 left-1.5 border border-[#0E070D] bg-[#1A0F18]/85 px-2 py-0.5 font-[family-name:var(--font-pixel)] text-[10px] sm:text-xs text-[#F3CF7A] tabular-nums"
+                className="pointer-events-none absolute top-1.5 left-1.5 border border-[var(--t-outline)] bg-[var(--t-bg)]/85 px-2 py-0.5 font-[family-name:var(--font-pixel)] text-[10px] sm:text-xs text-[var(--t-accent)] tabular-nums"
               >
                 {suitorsRemaining}/{stage.suitorCount}
               </div>
@@ -701,7 +701,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
               {/* Top-Right Overlay: 3 Hearts */}
               <div
                 aria-label={`Lives remaining: ${MAX_MISTAKES - mistakes} of ${MAX_MISTAKES}`}
-                className="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-1 border border-[#0E070D] bg-[#1A0F18]/85 px-1.5 py-0.5"
+                className="pointer-events-none absolute top-1.5 right-1.5 flex items-center gap-1 border border-[var(--t-outline)] bg-[var(--t-bg)]/85 px-1.5 py-0.5"
               >
                 {[0, 1, 2].map((i) => {
                   const lost = i < mistakes;
@@ -709,7 +709,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                     <Heart
                       key={i}
                       className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
-                        lost ? 'text-[#FAF0E6]/20' : 'fill-[#E07A9B] text-[#FAF0E6]'
+                        lost ? 'text-[var(--t-ink)]/20' : 'fill-[#E07A9B] text-[#FAF0E6]'
                       }`}
                       aria-hidden="true"
                     />
@@ -720,7 +720,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
               {auraOverlayText && (
                 <div
                   role="status"
-                  className="pointer-events-none absolute inset-x-2 bottom-1.5 border border-[#D49B38] bg-[#1A0F18]/90 px-2 py-0.5 text-center font-[family-name:var(--font-pixel)] text-[10px] text-[#F3CF7A]"
+                  className="pointer-events-none absolute inset-x-2 bottom-1.5 border border-[var(--t-accent-deep)] bg-[var(--t-bg)]/90 px-2 py-0.5 text-center font-[family-name:var(--font-pixel)] text-[10px] text-[var(--t-accent)]"
                 >
                   {auraOverlayText}
                 </div>
@@ -733,12 +733,12 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
         <section className="flex min-h-0 flex-col justify-center gap-1.5 landscape:col-span-6 md:col-span-6">
           {/* Suitor Name + 2-Line Boast + Prince Calculating Bar + Live BODMAS Equation Strip */}
           <div
-            className={`pixel-frame bg-[#261724] px-3 py-1.5 sm:p-2.5 ${
+            className={`pixel-frame bg-[var(--t-card)] px-3 py-1.5 sm:p-2.5 ${
               phase === 'mistake-flash' ? 'animate-shake' : ''
             }`}
           >
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[#F3CF7A]">
+              <h2 className="truncate font-[family-name:var(--font-pixel)] text-[11px] sm:text-xs text-[var(--t-accent)]">
                 {currentSuitor.fullName}
               </h2>
               <span
@@ -749,15 +749,18 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                 {stage.difficulty} · Target 24
               </span>
             </div>
-            <p className="mt-0.5 line-clamp-2 h-[1.85rem] text-[11px] leading-tight sm:text-xs italic text-[#CFAFB9]">
+            <p className="mt-0.5 line-clamp-2 h-[1.85rem] text-[11px] leading-tight sm:text-xs italic text-[var(--t-muted)]">
               “{currentSuitor.boast}”
             </p>
 
             {/* Thicker Progress Bar with "Prince Calculating" inside */}
-            <div className="relative mt-1 h-4 w-full overflow-hidden border border-[#0E070D] bg-[#1A0F18]">
+            <div className="relative mt-1 h-4 w-full overflow-hidden border border-[var(--t-outline)] bg-[var(--t-bg)]">
               <div
-                className={`h-full ${suitorProgress > 75 ? 'bg-[#F56565]' : 'bg-[#D88AA5]'}`}
-                style={{ width: `${suitorProgress}%` }}
+                className="h-full"
+                style={{
+                  width: `${suitorProgress}%`,
+                  backgroundColor: suitorProgress > 75 ? '#F56565' : 'var(--t-progress)',
+                }}
               />
               <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-[family-name:var(--font-pixel)] text-[9px] leading-none tracking-wide text-[#FAF0E6] drop-shadow-[1px_1px_0_#140912]">
                 Prince Calculating
@@ -765,7 +768,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
             </div>
 
             {/* Live Silently-Evaluated BODMAS Equation Bar (Fixed Height, Zero Penalties) */}
-            <div className="mt-1.5 flex h-10 items-center justify-between gap-2 border-t border-[#5E3B54]/60 pt-1.5">
+            <div className="mt-1.5 flex h-10 items-center justify-between gap-2 border-t border-[var(--t-border-soft)]/60 pt-1.5">
               {stageResult?.status === 'correct' ? (
                 <div className="flex w-full items-center justify-center gap-1.5 font-[family-name:var(--font-pixel)] text-xs sm:text-sm text-[#68D391]">
                   <Check className="h-4 w-4 stroke-[3] shrink-0" aria-label="Correct" />
@@ -778,18 +781,18 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                 </div>
               ) : (
                 <>
-                  <div className="flex h-8 min-w-0 flex-1 items-center justify-center overflow-hidden border-2 border-[#6E4762] bg-[#1A0F18] px-2.5 font-[family-name:var(--font-sans)] text-base sm:text-lg font-extrabold tracking-wide text-[#FAF0E6] tabular-nums">
+                  <div className="flex h-8 min-w-0 flex-1 items-center justify-center overflow-hidden border-2 border-[var(--t-border)] bg-[var(--t-bg)] px-2.5 font-[family-name:var(--font-sans)] text-base sm:text-lg font-extrabold tracking-wide text-[var(--t-ink)] tabular-nums">
                     {expression ? (
                       <span className="truncate">{expression}</span>
                     ) : (
-                      <span className="text-xs font-semibold text-[#CFAFB9]/50">
+                      <span className="text-xs font-semibold text-[var(--t-muted)]/55">
                         Tap cards &amp; ops to reach 24…
                       </span>
                     )}
                   </div>
                   <div
                     aria-live="polite"
-                    className="flex h-8 min-w-[58px] shrink-0 items-center justify-center border border-[#5E3B54] bg-[#1A0F18] px-2 font-[family-name:var(--font-sans)] text-xs sm:text-sm font-extrabold tabular-nums text-[#F3CF7A]"
+                    className="flex h-8 min-w-[58px] shrink-0 items-center justify-center border border-[var(--t-border-soft)] bg-[var(--t-bg)] px-2 font-[family-name:var(--font-sans)] text-xs sm:text-sm font-extrabold tabular-nums text-[var(--t-accent)]"
                   >
                     {liveValueText !== null ? `= ${liveValueText}` : '= ?'}
                   </div>
@@ -854,7 +857,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                   type="button"
                   disabled={phase !== 'waltzing' || paused}
                   onClick={() => appendOpToken(sym)}
-                  className="pixel-btn flex h-full items-center justify-center bg-[#362233] font-[family-name:var(--font-sans)] text-lg sm:text-xl font-extrabold text-[#FAF0E6] hover:bg-[#4A2F46] cursor-pointer"
+                  className="pixel-btn flex h-full items-center justify-center bg-[var(--t-key)] font-[family-name:var(--font-sans)] text-lg sm:text-xl font-extrabold text-[var(--t-ink)] hover:bg-[var(--t-key-hover)] cursor-pointer"
                 >
                   {sym}
                 </button>
@@ -867,7 +870,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                 type="button"
                 disabled={phase !== 'waltzing' || paused || expression.length === 0}
                 onClick={handleDelete}
-                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[#2B1928] px-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2236] cursor-pointer"
+                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[var(--t-key-alt)] px-2 text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-key-alt-hover)] cursor-pointer"
               >
                 <Delete className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Del
@@ -877,7 +880,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                 type="button"
                 disabled={phase !== 'waltzing' || paused || expression.length === 0}
                 onClick={handleClear}
-                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[#2B1928] px-2 text-xs font-bold text-[#FAF0E6] hover:bg-[#3A2236] cursor-pointer"
+                className="pixel-btn inline-flex h-full flex-1 items-center justify-center gap-1.5 bg-[var(--t-key-alt)] px-2 text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-key-alt-hover)] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 Clear
@@ -888,9 +891,9 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                   type="button"
                   disabled={phase !== 'waltzing' || paused}
                   onClick={handleCallImpossible}
-                  className="pixel-btn inline-flex h-full flex-[1.5] items-center justify-center gap-1.5 bg-[#8C2F4D] px-3 font-[family-name:var(--font-pixel)] text-[11px] text-[#FAF0E6] hover:bg-[#A63A5D] whitespace-nowrap cursor-pointer"
+                  className="pixel-btn inline-flex h-full flex-[1.5] items-center justify-center gap-1.5 bg-[var(--t-secondary)] px-3 font-[family-name:var(--font-pixel)] text-[11px] text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] whitespace-nowrap cursor-pointer"
                 >
-                  <Ban className="h-3.5 w-3.5 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
+                  <Ban className="h-3.5 w-3.5 shrink-0 text-[var(--t-accent)]" aria-hidden="true" />
                   Impossible
                 </button>
               )}
@@ -905,13 +908,13 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="pause-24-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D070C]/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--t-overlay)] p-4"
         >
-          <div className="pixel-frame w-full max-w-sm bg-[#261724] p-6">
+          <div className="pixel-frame w-full max-w-sm bg-[var(--t-card)] p-6">
             <div className="flex items-center justify-between">
               <h2
                 id="pause-24-title"
-                className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]"
+                className="font-[family-name:var(--font-pixel)] text-base text-[var(--t-ink)]"
               >
                 Card Parlor Paused
               </h2>
@@ -919,7 +922,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                 type="button"
                 onClick={() => setPaused(false)}
                 aria-label="Resume game"
-                className="inline-flex h-10 w-10 items-center justify-center text-[#CFAFB9] hover:text-[#FAF0E6]"
+                className="inline-flex h-10 w-10 items-center justify-center text-[var(--t-muted)] hover:text-[var(--t-ink)] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -929,7 +932,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setPaused(false)}
-                className="pixel-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[#F3CF7A] font-[family-name:var(--font-pixel)] text-sm text-[#1A0F18]"
+                className="pixel-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 bg-[var(--t-accent)] font-[family-name:var(--font-pixel)] text-sm text-[var(--t-accent-ink)] hover:bg-[var(--t-accent-hover)] cursor-pointer"
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden="true" />
                 Resume Parlor
@@ -939,14 +942,14 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
                 <button
                   type="button"
                   onClick={onToggleMusic}
-                  className="pixel-btn min-h-[44px] bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
+                  className="pixel-btn min-h-[44px] bg-[var(--t-secondary)] text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] cursor-pointer"
                 >
                   Music: {audioPrefs.musicEnabled ? 'On' : 'Off'}
                 </button>
                 <button
                   type="button"
                   onClick={onToggleSfx}
-                  className="pixel-btn min-h-[44px] bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
+                  className="pixel-btn min-h-[44px] bg-[var(--t-secondary)] text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] cursor-pointer"
                 >
                   SFX: {audioPrefs.sfxEnabled ? 'On' : 'Off'}
                 </button>
@@ -955,7 +958,7 @@ export const Game24Screen: React.FC<Game24ScreenProps> = ({
               <button
                 type="button"
                 onClick={onExit}
-                className="pixel-btn min-h-[44px] w-full bg-[#4A253C] text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] cursor-pointer"
+                className="pixel-btn min-h-[44px] w-full bg-[var(--t-secondary)] text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] cursor-pointer"
               >
                 Return to Stage Select
               </button>

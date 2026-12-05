@@ -219,6 +219,15 @@ export interface AudioPrefs {
   sfxEnabled: boolean;
 }
 
+export type NumpadLayout = 'default' | 'alternative';
+
+export type ColorSchemeId =
+  | 'royal-velvet'
+  | 'obsidian'
+  | 'cyberpunk'
+  | 'emerald-court'
+  | 'midnight-sapphire';
+
 export interface PlayerProfile {
   appearance: PrincessAppearance;
   unlockedIds: string[];
@@ -228,6 +237,8 @@ export interface PlayerProfile {
   totalWins: number;
   hasSeenIntro: boolean;
   audioPrefs: AudioPrefs;
+  numpadLayout: NumpadLayout;
+  colorScheme: ColorSchemeId;
 }
 
 export interface DanceSummary {

@@ -15,7 +15,7 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={() => void install()}
-        className="pixel-btn inline-flex min-h-[40px] items-center gap-2 bg-[#F3CF7A] px-4 py-1.5 text-xs font-bold text-[#1A0F18] hover:bg-[#F7DC94] whitespace-nowrap shrink-0"
+        className="pixel-btn inline-flex min-h-[40px] items-center gap-2 bg-[var(--t-accent)] px-4 py-1.5 text-xs font-bold text-[var(--t-accent-ink)] hover:bg-[var(--t-accent-hover)] whitespace-nowrap shrink-0"
       >
         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
         Install App
@@ -29,29 +29,29 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="pixel-btn inline-flex min-h-[40px] items-center gap-2 bg-[#4A253C] px-4 py-1.5 text-xs font-bold text-[#FAF0E6] hover:bg-[#5C2F4B] whitespace-nowrap shrink-0"
+          className="pixel-btn inline-flex min-h-[40px] items-center gap-2 bg-[var(--t-secondary)] px-4 py-1.5 text-xs font-bold text-[var(--t-ink)] hover:bg-[var(--t-secondary-hover)] whitespace-nowrap shrink-0"
         >
-          <Download className="h-4 w-4 shrink-0 text-[#F3CF7A]" aria-hidden="true" />
+          <Download className="h-4 w-4 shrink-0 text-[var(--t-accent)]" aria-hidden="true" />
           Install on iOS
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D070C]/80 p-4">
-            <div className="pixel-frame w-full max-w-sm bg-[#261724] p-6">
-              <h3 className="font-[family-name:var(--font-pixel)] text-base text-[#FAF0E6]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--t-overlay)] p-4">
+            <div className="pixel-frame w-full max-w-sm bg-[var(--t-card)] p-6">
+              <h3 className="font-[family-name:var(--font-pixel)] text-base text-[var(--t-ink)]">
                 Install on iPhone or iPad
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#CFAFB9]">
-                1. Tap the <strong className="text-[#FAF0E6]">Share</strong> button in Safari.
+              <p className="mt-3 text-sm leading-relaxed text-[var(--t-muted)]">
+                1. Tap the <strong className="text-[var(--t-ink)]">Share</strong> button in Safari.
                 <br />
-                2. Scroll down and choose <strong className="text-[#FAF0E6]">Add to Home Screen</strong>.
+                2. Scroll down and choose <strong className="text-[var(--t-ink)]">Add to Home Screen</strong>.
                 <br />
                 3. Launch Hands off the Heir anytime, even completely offline.
               </p>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="pixel-btn mt-5 w-full min-h-[44px] bg-[#F3CF7A] px-4 py-2 text-sm font-bold text-[#1A0F18]"
+                className="pixel-btn mt-5 w-full min-h-[44px] bg-[var(--t-accent)] px-4 py-2 text-sm font-bold text-[var(--t-accent-ink)]"
               >
                 Close
               </button>

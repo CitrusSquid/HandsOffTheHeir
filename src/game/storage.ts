@@ -1,7 +1,18 @@
-import type { PlayerProfile, StageRecord } from './types';
+import { COLOR_SCHEME_IDS } from './themes';
+import type { ColorSchemeId, NumpadLayout, PlayerProfile, StageRecord } from './types';
 import { DEFAULT_APPEARANCE, getStarterUnlockedIds } from './wardrobeData';
 
 const STORAGE_KEY = 'hands_off_the_heir_profile_v1';
+
+function parseNumpadLayout(value: unknown): NumpadLayout {
+  return value === 'alternative' ? 'alternative' : 'default';
+}
+
+function parseColorScheme(value: unknown): ColorSchemeId {
+  return typeof value === 'string' && COLOR_SCHEME_IDS.includes(value as ColorSchemeId)
+    ? (value as ColorSchemeId)
+    : 'royal-velvet';
+}
 
 export function createDefaultProfile(): PlayerProfile {
   return {
@@ -16,6 +27,8 @@ export function createDefaultProfile(): PlayerProfile {
       musicEnabled: true,
       sfxEnabled: true,
     },
+    numpadLayout: 'default',
+    colorScheme: 'royal-velvet',
   };
 }
 
@@ -67,6 +80,8 @@ export function loadProfile(): PlayerProfile {
         musicEnabled: parsed.audioPrefs?.musicEnabled ?? true,
         sfxEnabled: parsed.audioPrefs?.sfxEnabled ?? true,
       },
+      numpadLayout: parseNumpadLayout(parsed.numpadLayout),
+      colorScheme: parseColorScheme(parsed.colorScheme),
     };
   } catch {
     return fallback;

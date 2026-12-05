@@ -11,7 +11,9 @@ import { WeddingScreen } from './components/WeddingScreen';
 import { audioEngine, pickRandomMusicTrack } from './game/audioEngine';
 import { BALLROOM_STAGES } from './game/mathEngine';
 import { createDefaultProfile, loadProfile, saveProfile } from './game/storage';
+import { getColorSchemeOption } from './game/themes';
 import type {
+  ColorSchemeId,
   DanceSummary,
   GameScreen,
   PlayerProfile,
@@ -110,6 +112,15 @@ export default function App() {
   }, [profile]);
 
   useEffect(() => {
+    document.documentElement.dataset.theme = profile.colorScheme;
+    const scheme = getColorSchemeOption(profile.colorScheme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', scheme.metaThemeColor);
+    }
+  }, [profile.colorScheme]);
+
+  useEffect(() => {
     if (screen === 'STAGES' || screen === 'WARDROBE' || screen === 'INTRO') {
       audioEngine.setTrack('royal-waltz');
     }
@@ -145,9 +156,27 @@ export default function App() {
     }));
   };
 
+  const handleCycleNumpadLayout = () => {
+    audioEngine.playKeyClick();
+    setProfile((prev) => ({
+      ...prev,
+      numpadLayout: prev.numpadLayout === 'default' ? 'alternative' : 'default',
+    }));
+  };
+
+  const handleSelectColorScheme = (schemeId: ColorSchemeId) => {
+    audioEngine.playKeyClick();
+    setProfile((prev) => ({
+      ...prev,
+      colorScheme: schemeId,
+    }));
+  };
+
   const handleResetProgress = () => {
     const fresh = createDefaultProfile();
     fresh.audioPrefs = { ...profile.audioPrefs };
+    fresh.numpadLayout = profile.numpadLayout;
+    fresh.colorScheme = profile.colorScheme;
     setProfile(fresh);
     setLastSummary(null);
   };
@@ -236,7 +265,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#1A0F18] text-[#FAF0E6]">
+    <div className="min-h-screen bg-[var(--t-bg)] text-[var(--t-ink)]">
       {screen === 'TITLE' && (
         <TitleScreen
           profile={profile}
@@ -248,6 +277,8 @@ export default function App() {
           }}
           onToggleMusic={handleToggleMusic}
           onToggleSfx={handleToggleSfx}
+          onCycleNumpadLayout={handleCycleNumpadLayout}
+          onSelectColorScheme={handleSelectColorScheme}
           onResetProgress={handleResetProgress}
         />
       )}
@@ -270,6 +301,7 @@ export default function App() {
           stage={activeStage}
           appearance={profile.appearance}
           audioPrefs={profile.audioPrefs}
+          numpadLayout={profile.numpadLayout}
           onToggleMusic={handleToggleMusic}
           onToggleSfx={handleToggleSfx}
           onFinish={handleDanceFinish}

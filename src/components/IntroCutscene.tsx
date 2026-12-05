@@ -77,14 +77,14 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
 
   return (
     <main className="mx-auto flex min-h-[100dvh] w-full max-w-3xl flex-col items-center justify-center px-4 py-6 sm:px-6">
-      <div className="pixel-frame w-full bg-[#261724] p-4 sm:p-6">
+      <div className="pixel-frame w-full bg-[var(--t-card)] p-4 sm:p-6">
         <div className="flex items-center justify-between gap-4 pb-3">
-          <span className="font-[family-name:var(--font-pixel)] text-xs text-[#F3CF7A]">
+          <span className="font-[family-name:var(--font-pixel)] text-xs text-[var(--t-accent)]">
             {current.chapter}
           </span>
         </div>
 
-        <div className="border-2 border-[#0E070D] bg-[#1A0F18] p-2">
+        <div className="border-2 border-[var(--t-outline)] bg-[var(--t-bg)] p-2">
           <PixelCanvas
             width={176}
             height={104}
@@ -95,21 +95,21 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
         </div>
 
         <div className="mt-5">
-          <h1 className="font-[family-name:var(--font-pixel)] text-lg text-[#FAF0E6] sm:text-xl">
+          <h1 className="font-[family-name:var(--font-pixel)] text-lg text-[var(--t-ink)] sm:text-xl">
             {current.title}
           </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#CFAFB9] sm:text-base">
+          <p className="mt-2.5 text-sm leading-relaxed text-[var(--t-muted)] sm:text-base">
             {current.caption}
           </p>
         </div>
 
-        <div className="mt-6 flex items-center justify-between gap-4 border-t-2 border-[#5E3B54]/60 pt-4">
+        <div className="mt-6 flex items-center justify-between gap-4 border-t-2 border-[var(--t-border-soft)]/60 pt-4">
           <button
             type="button"
             onClick={handlePrev}
             aria-label={isFirst ? 'Return to Title' : 'Previous scene'}
             title={isFirst ? 'Return to Title' : 'Previous scene'}
-            className="pixel-btn inline-flex h-11 w-12 items-center justify-center bg-[#3A2437] text-[#FAF0E6] hover:bg-[#4D3049] cursor-pointer"
+            className="pixel-btn inline-flex h-11 w-12 items-center justify-center bg-[var(--t-btn)] text-[var(--t-ink)] hover:bg-[var(--t-btn-hover)] cursor-pointer"
           >
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -121,8 +121,12 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
             {PANELS.map((_, i) => (
               <span
                 key={i}
-                className={`h-3 w-3 border border-[#0E070D] ${
-                  i === index ? 'bg-[#F3CF7A]' : i < index ? 'bg-[#C46F8B]' : 'bg-[#3A2437]'
+                className={`h-3 w-3 border border-[var(--t-outline)] ${
+                  i === index
+                    ? 'bg-[var(--t-accent)]'
+                    : i < index
+                      ? 'bg-[var(--t-soft)]'
+                      : 'bg-[var(--t-btn)]'
                 }`}
               />
             ))}
@@ -133,7 +137,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ appearance, onComp
             onClick={handleNext}
             aria-label={isLast ? 'Return to Title' : 'Next scene'}
             title={isLast ? 'Return to Title' : 'Next scene'}
-            className="pixel-btn inline-flex h-11 w-12 items-center justify-center bg-[#F3CF7A] text-[#1A0F18] hover:bg-[#F7DC94] cursor-pointer"
+            className="pixel-btn inline-flex h-11 w-12 items-center justify-center bg-[var(--t-accent)] text-[var(--t-accent-ink)] hover:bg-[var(--t-accent-hover)] cursor-pointer"
           >
             <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </button>
